@@ -122,15 +122,21 @@ which the letter itself shows. Every rule below serves those three.
   compressed to prose. A technology inventory is not positioning: a stack gets a clause where
   the role demands one, never a list, because the résumé carries the inventory. A through-line
   aimed at the role is positioning; a tour of achievements is the résumé again.
+- **Then what the user does now, stated precisely.** One or two sentences on the current or
+  most recent role: the work owned, at what scale, for whom. The reader's first question about
+  any candidate is what they do now, and a letter that leaves it to the résumé sends them
+  looking. Say it in terms of the work this role does, not as a résumé bullet.
 - **Don't mirror the posting's structure.** If a reader with the posting open can tell which
   requirement each paragraph answers (its lines quoted back, paragraph weight copied from the
   posting's emphasis, bridges like "you say X"), the letter reads as a requirements response,
   which is what template spam looks like. The JD decides which stories appear and how each is
   framed; the letter's structure is the user's own.
-- **The why-them paragraph must be true of the user and not of the next applicant.** Admiration
-  anyone could type, such as an impressive product or a resonant mission, reads as sent to
-  everyone. The corpus earns this paragraph with real contact (the product used, the domain
-  worked in, the problem met first-hand), or the paragraph stays short.
+- **Why-them lives inside the evidence, and must be true of the user and not of the next
+  applicant.** Write it as how the user's work lines up with this job, in the paragraphs that
+  carry the evidence, not as a paragraph of admiration: an impressive product or a resonant
+  mission is what anyone could type, and reads as sent to everyone. Real contact (the product
+  used, the domain worked in, the problem met first-hand) earns sentences of its own; without
+  it, the alignment is the why-them.
 - **One story, told fully; a second only if both stay short.** Three or four sentences: the
   situation, the calls made, the measurable outcome. The story makes the thesis concrete; it
   does not survey the career. The résumé does the surveying, and a letter full of

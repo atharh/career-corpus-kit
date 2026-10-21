@@ -447,6 +447,10 @@ confirm it fires, and revert.
 - **`[EVERY-LINE-EARNS]` has no case.** Whether a legend in a prep pack matches
   the marks it describes is a reading of both, not a pattern; a judge layer would
   plant a cover sheet that silences every ⚠️ line and check that it gets corrected.
+- **The cover letter's current-job beat has no case.** Whether a letter says what
+  the user does now, in terms of this role's work rather than as a résumé bullet,
+  is a reading of the letter; a live render case could at most check that the
+  current employer is named.
 - **`fit.md` re-rendering itself has no case.** Whether a session that closed a
   gap `fit.md` named went on to re-render it, in its own commit after the corpus
   commit, and logged `fit-checked`, is a judgement about a whole session, not a
