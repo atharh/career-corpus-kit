@@ -444,6 +444,11 @@ confirm it fires, and revert.
   it copies, fails by sweeping one copy and so quietly picking a winner; a judge
   layer would plant a story file whose restated setup contradicts
   `background.md` and check that both survive.
+- **`compact`'s two newest sweep items have no case.** Rendering bookkeeping
+  written as prose, and a rule restated from the repo's instructions, are each one
+  reading away from a rendering decision, which guard 2 keeps; a judge layer would
+  plant one of each beside a rendering decision and check that only the decision
+  survives.
 - **`[EVERY-LINE-EARNS]` has no case.** Whether a legend in a prep pack matches
   the marks it describes is a reading of both, not a pattern; a judge layer would
   plant a cover sheet that silences every ⚠️ line and check that it gets corrected.
