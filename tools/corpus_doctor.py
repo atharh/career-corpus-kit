@@ -57,7 +57,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import appthread as at  # noqa: E402
 from application_status import (  # noqa: E402
-    binary_findings, findings, read_thread, tracked_binaries,
+    binary_findings, findings, read_thread, thread_folders, tracked_binaries,
 )
 
 # A log entry that has grown into session narration. The number is a heuristic
@@ -382,7 +382,7 @@ def check_caution(f: Findings, root: Path) -> None:
     This cannot tell a justified gate from an accumulated one and does not try —
     it names the files and stops.
     """
-    for folder in sorted(p for p in (root / "applications").iterdir() if p.is_dir()):
+    for folder in thread_folders(root / "applications"):
         # Blockquoted lines are quoted material or a file header, not the file's
         # own caution about the candidate. Counting them makes every folder look
         # anxious and the check useless — measured, not assumed.
@@ -558,7 +558,7 @@ def main(argv: list[str]) -> int:
     f = Findings()
     if (root / "applications").is_dir():
         tracked = tracked_binaries(root)
-        for folder in sorted(p for p in (root / "applications").iterdir() if p.is_dir()):
+        for folder in thread_folders(root / "applications"):
             thread = folder / "application.md"
             if not thread.is_file():
                 f.blocking.append(f"{folder.name} — no application.md. There is no thread to read.")

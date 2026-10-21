@@ -39,6 +39,17 @@ QUIET_DAYS = 14
 SHA256_LINE = re.compile(r"^\s+sha256:\s*\S")
 
 
+def thread_folders(apps: Path) -> list[Path]:
+    """Every folder under `applications/` that should be a thread, sorted.
+
+    A dotfolder is a tool's scratch space (a browser driver's snapshots, an
+    editor's settings), never a thread, so it is skipped. Anything else without
+    an `application.md` is still reported: `applications/` is flat, and a
+    `sent/` folder is a broken thread rather than a container.
+    """
+    return sorted(p for p in apps.iterdir() if p.is_dir() and not p.name.startswith("."))
+
+
 def listed_markdown(listed: set[str]) -> set[str]:
     """The Markdown artifacts `sent.artifacts` designates, as folder-relative paths.
 
@@ -250,7 +261,7 @@ def main(argv: list[str]) -> int:
     problems: list[str] = []
     quiet: list[str] = []
 
-    for folder in sorted(p for p in apps.iterdir() if p.is_dir()):
+    for folder in thread_folders(apps):
         if not (folder / "application.md").is_file():
             problems.append(f"{folder.name} — no application.md. The folder has no thread to read.")
             continue

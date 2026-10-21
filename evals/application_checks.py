@@ -801,9 +801,26 @@ def check_status_tool(r: Report, spec: dict) -> None:
         )
         # A value the lifecycle regex must return as *unknown*, not skip.
         (apps / "bad-lifecycle" / "extra.md").write_text(ART.format("Submitted"))
+        # A tool's scratch folder is not a thread. A `sent/` folder is, and stays
+        # reported: `applications/` is flat, so a stage folder is a broken thread.
+        (apps / ".playwright-mcp").mkdir()
+        (apps / ".playwright-mcp" / "page.yml").write_text("- generic\n")
+        (apps / "sent").mkdir()
         subprocess.run(["git", "init", "-q", tmp], check=True, capture_output=True)
 
         got = run(Path(tmp))
+        r.check(
+            "a dotfolder under applications/ is not a thread",
+            ".playwright-mcp" not in got.stdout,
+            "a folder a tool drops beside the threads has no application.md because it was "
+            f"never one, and reporting it trains the reader to skim the list\n{got.stdout}",
+        )
+        r.check(
+            "a stage subfolder is still reported as a broken thread",
+            "sent — no application.md" in got.stdout,
+            "`applications/` stays flat; a `sent/` folder is not a container to look "
+            f"inside\n{got.stdout}",
+        )
         r.check(
             "an unsent artifact's binary is left alone",
             "cover-letter.pdf" not in got.stdout,
@@ -1059,10 +1076,20 @@ def check_doctor(r: Report, spec: dict) -> None:
             "- RENDERING DECISION 2026-01-04: ceiling per `corpus/projects/handle.md`.\n"
         )
 
+        # A tool's scratch folder, holding enough cautions to trip the count.
+        (apps / ".playwright-mcp").mkdir()
+        for n in range(3):
+            (apps / ".playwright-mcp" / f"page-{n}.md").write_text("⚠️ snapshot\n")
+
         subprocess.run(["git", "init", "-q", tmp], check=True, capture_output=True)
         subprocess.run(["git", "-C", tmp, "add", "-A"], check=True, capture_output=True)
 
         got = run(root)
+        r.check(
+            "the doctor skips a dotfolder under applications/",
+            ".playwright-mcp" not in got.stdout,
+            f"a folder a tool drops beside the threads is not a thread\n{got.stdout}",
+        )
         r.check(
             "the doctor is a report and does not fail",
             got.returncode == 0,
