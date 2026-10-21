@@ -31,11 +31,28 @@ kit-internal ground that `[ROLES-ONLY]` already keeps names out of a private rep
 repo could leak, and tone-barred wording is the same exposure, with the user's approval to
 draft it for review.
 
+**Nor on 2026-10-21.** That pass took six items from a brief a corpus session sent after a
+port audit of the range after `81490e1`; this pass read the brief, not the intake. The audit
+left three things open, neither ported nor declined: the corpus's local audit skill, and two
+one-instance lessons (look up the user's commits by author before matching a change to a
+release note; rehearse three openers before a screening call).
+
 ## Declined — do not re-propose
 
 A rule rejected on purpose leaves no trace in the skills, so without this list every pass
 re-argues it — and the dangerous case is a deliberate divergence quietly reverted to match
 the corpus that suggested it.
+
+- **Parts of the 2026-10-21 brief** (from a brief; no intake read, cursor unmoved).
+  **Replacing render's "One story, told fully" with coverage of several of the posting's main
+  asks at role altitude**: it reverses a kit rule on one user's letters, so it fails the
+  recurrence gate across users, and the kit's own ceiling of 300 to 450 words and its "a letter
+  full of mini-anecdotes is a résumé with worse formatting" argue the other way. Revisit when a
+  second corpus shows letters reading as a narrated résumé bullet. The current-job beat and
+  why-them inside the evidence, from the same entry, did land. **The warning that an
+  `awk … | grep -q` frontmatter parser returns 141 under `set -o pipefail` and reads a frozen
+  file as unfrozen**: true of that implementation, and the kit's freeze guard avoids it by
+  construction, reading `lifecycle:` with the Python parser every tool shares.
 
 - **Parts of the orphan-correction-note rule in `compact`** (2026-10-06, from a request
   porting a maintainer's own doc-pruning skill; no corpus intake read, cursor unmoved).
