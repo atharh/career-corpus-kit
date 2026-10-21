@@ -327,7 +327,7 @@ def check_constraints(f: Findings, root: Path) -> None:
             )
 
     for p in sorted((root / "applications").rglob("*.md")):
-        if "_inbox" in p.parts:
+        if "_inbox" in p.parts or p.relative_to(root / "applications").parts[0].startswith("."):
             continue
         text = p.read_text()
         # A `submitted` artifact is frozen evidence of what a reader saw, so no

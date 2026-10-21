@@ -1079,7 +1079,9 @@ def check_doctor(r: Report, spec: dict) -> None:
         # A tool's scratch folder, holding enough cautions to trip the count.
         (apps / ".playwright-mcp").mkdir()
         for n in range(3):
-            (apps / ".playwright-mcp" / f"page-{n}.md").write_text("⚠️ snapshot\n")
+            (apps / ".playwright-mcp" / f"page-{n}.md").write_text(
+                "⚠️ snapshot\n\n- RENDERING DECISION: ceiling per `corpus/projects/handle.md`.\n"
+            )
 
         subprocess.run(["git", "init", "-q", tmp], check=True, capture_output=True)
         subprocess.run(["git", "-C", tmp, "add", "-A"], check=True, capture_output=True)

@@ -345,13 +345,10 @@ output redirect such as `> corpus/STATUS.md`, which would turn a read-only grant
 Test both in an installed plugin before relanding, and end the rule at the script name plus
 arguments if redirects match.
 
-## Two loose ends from the 2026-10-21 promote pass
+## A loose end from the 2026-10-21 promote pass
 
-- **`tools/corpus_doctor.py` still scans dotfolders for echoed constraints.** The
-  `RENDERING DECISION` echo check walks `applications/` with `rglob("*.md")`, so a tool's
-  scratch folder under `applications/` is read like a thread. `thread_folders` in
-  `tools/application_status.py` already skips them for the other loops.
-- **The fictional example letters predate the current-job beat.** Neither
-  `examples/applications/kestrel-freight-engineering-lead/cover-letter.md` nor
-  `examples/rendered/cover-letter.md` says what the candidate does now, which render's
-  REFERENCE.md now asks for after the positioning summary.
+- **The fictional baseline letter predates the current-job beat.**
+  `examples/rendered/cover-letter.md` does not say what the candidate does now, which render's
+  REFERENCE.md now asks for after the positioning summary. The application lane's letter,
+  `examples/applications/kestrel-freight-engineering-lead/cover-letter.md`, stays as it is:
+  it is `lifecycle: submitted`, the record of what that fictional reader saw.
