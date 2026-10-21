@@ -65,11 +65,13 @@ recovers each of them as it stood. A per-file pin invites recording the commit t
 
 ## Enforcing the freeze
 
-The plugin ships a PreToolUse hook, `tools/freeze_guard.py`, that refuses an Edit or Write to
-any file whose frontmatter says `lifecycle: submitted`. It reads the field, never the folder,
-so a sent thread's `fit.md` and prep pack stay writable, and it reads the file as it is on disk,
-so the edit that sets `submitted` goes through. When it refuses, render a new artifact; a file
-frozen by mistake is unfrozen by the user, by hand.
+The plugin ships a PreToolUse hook, `tools/freeze_guard.py`, that refuses an Edit, Write or
+MultiEdit which would change the body of a file whose frontmatter says `lifecycle: submitted`,
+or move that field off `submitted`. The body is what the reader saw; the frontmatter never
+reaches one, so a `submitted:` block and its `sha256` can still be recorded after the freeze.
+It reads the field, never the folder, so a sent thread's `fit.md` and prep pack stay writable,
+and it reads the file as it is on disk, so the edit that sets `submitted` goes through. When it
+refuses, render a new artifact; a file frozen by mistake is unfrozen by the user, by hand.
 
 It cannot see a shell command, a rename or a delete. A git pre-commit gate covers those, and a
 plugin cannot install one, so it is the user's to add. Built right, it reads each file's freeze

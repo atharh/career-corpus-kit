@@ -213,6 +213,9 @@ three places:
 - each artifact's own `lifecycle: submitted` plus its `submitted:` block (`date`, `as`,
   `sha256`).
 
+Dropping the third now also costs `tools/freeze_guard.py`, the PreToolUse hook, which reads
+each artifact's own `lifecycle:` to know what is frozen.
+
 **The kit's own test condemns the third.** `[NO-ROLLUP]` asks whether a value can be recomputed
 from what is already on disk. Since `sent.artifacts` shipped, an in-folder artifact's
 lifecycle can be: `submitted` if its thread's `sent.artifacts` lists it, `baseline` if it

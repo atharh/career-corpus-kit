@@ -1229,7 +1229,8 @@ def check_freeze_guard(r: Report) -> None:
              if any("freeze_guard.py" in h.get("command", "") for h in e.get("hooks", []))]
     r.check(
         "the hook is wired to Edit and Write",
-        any({"Edit", "Write"} <= set(e.get("matcher", "").split("|")) for e in wired),
+        any({"Edit", "Write", "MultiEdit"} <= set(e.get("matcher", "").split("|"))
+            for e in wired),
         f"a guard no tool call reaches guards nothing\n{entries}",
     )
 
@@ -1239,8 +1240,14 @@ def check_freeze_guard(r: Report) -> None:
             capture_output=True, text=True, timeout=30,
         ).returncode
 
-    def payload(path: Path, tool: str = "Edit") -> str:
-        return json.dumps({"tool_name": tool, "tool_input": {"file_path": str(path)}})
+    def payload(path: Path, tool: str = "Edit", old: str = "body", new: str = "new body") -> str:
+        if tool == "Write":
+            change = {"content": new}
+        elif tool == "MultiEdit":
+            change = {"edits": [{"old_string": old, "new_string": new}]}
+        else:
+            change = {"old_string": old, "new_string": new}
+        return json.dumps({"tool_name": tool, "tool_input": {"file_path": str(path), **change}})
 
     with tempfile.TemporaryDirectory() as tmp:
         sent = Path(tmp) / "applications" / "c-r"
@@ -1253,6 +1260,20 @@ def check_freeze_guard(r: Report) -> None:
                 "the freeze is a rule nothing enforces")
         r.check("a Write over a submitted artifact is refused",
                 run(payload(frozen, "Write")) == 2, "Write replaces the file whole")
+        r.check("a MultiEdit to a submitted artifact's body is refused",
+                run(payload(frozen, "MultiEdit")) == 2, "MultiEdit is a third way in")
+        pin = "generated: 2026-01-02\n"
+        r.check(
+            "a pin added to a submitted artifact's frontmatter goes through",
+            run(payload(frozen, old=pin, new=pin + "submitted:\n  sha256: 0f0f\n")) == 0,
+            "the frontmatter never reaches a reader, and application_status asks for "
+            "`submitted.sha256` after the freeze",
+        )
+        r.check(
+            "unfreezing a submitted artifact through Edit is refused",
+            run(payload(frozen, old="lifecycle: submitted", new="lifecycle: in-flight")) == 2,
+            "an edit that flips the field back would make every later edit pass",
+        )
         r.check(
             "an in-flight file in a sent thread stays writable", run(payload(working)) == 0,
             "keyed on the folder, not the field: a sent thread's fit.md and prep pack must "
