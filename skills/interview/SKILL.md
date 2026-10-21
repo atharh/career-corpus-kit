@@ -232,9 +232,11 @@ factual call that was theirs, and a model settles on the vaguer version. The mov
   re-render offered separately. Never say *the corpus now knows*, because nothing re-reads a
   rendered artifact. The artifact's lifecycle bounds what happens next: a **submitted** one is
   frozen evidence of what a reader saw, superseded and never rewritten; an **in-flight** one is
-  re-rendered on request, with the diff shown; a **baseline** is refreshed as its own
-  deliberate act, in its own commit. And **once per corpus, not once per session, diff the whole
-  résumé against the corpus**, asking of each claim what vouches for it *now*.
+  re-rendered on request, with the diff shown, except `fit.md`: it is never sent and only says
+  what the corpus backs now, so a session that closes a gap it named re-renders it unasked, in
+  its own commit after the corpus commit, and logs `fit-checked`; a **baseline** is refreshed
+  as its own deliberate act, in its own commit. And **once per corpus, not once per session,
+  diff the whole résumé against the corpus**, asking of each claim what vouches for it *now*.
 - **The change rewrites a line already on disk** → new information usually *adds*. **If the
   proposed line says less than the one it replaces, it is not a fix**: add a sentence beside
   the original rather than merging both, because the detail that looked like clutter answers

@@ -444,6 +444,10 @@ confirm it fires, and revert.
   it copies, fails by sweeping one copy and so quietly picking a winner; a judge
   layer would plant a story file whose restated setup contradicts
   `background.md` and check that both survive.
+- **`fit.md` re-rendering itself has no case.** Whether a session that closed a
+  gap `fit.md` named went on to re-render it, in its own commit after the corpus
+  commit, and logged `fit-checked`, is a judgement about a whole session, not a
+  pattern in one file.
 - **Nothing runs against a real corpus.** Deliberate: a live corpus moves while
   the skills that write to it are under test, so a failure can't be attributed.
   For that, diff *claim sets* between two kit versions rather than diffing text.

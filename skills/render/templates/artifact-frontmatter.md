@@ -22,7 +22,8 @@ which files it drew on, what actually went out. Nothing here is a rollup of stat
 elsewhere. Lifecycle is the exception and it is not derived either — it is a property of this
 file, and it decides what may be done to it (the interview skill's surface-the-change rule
 `[MARK-DONT-FIX]`): a `submitted` artifact is frozen evidence of what a reader saw, an
-`in-flight` one is re-rendered on request with the diff shown, a `baseline` one is refreshed as
+`in-flight` one is re-rendered on request with the diff shown (except `fit.md`, which
+re-renders itself once a session closes a gap it named), a `baseline` one is refreshed as
 its own deliberate act.>
 
 <This block is repository-only, because raw Markdown is not a sending format: what goes out is
