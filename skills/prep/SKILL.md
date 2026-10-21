@@ -263,6 +263,14 @@ loop.
 strong on everything is a pack that hasn't been read against the criteria properly. Name the
 weak sections at the top of `interview-prep.md`.
 
+**Every line changes what is said or how.** `[EVERY-LINE-EARNS]` The pack's reader is about to
+walk into the room, so a line that changes neither what they say nor how they say it is cut:
+reassurance such as "everything here is sourced from the corpus", or a rule copied from the
+repo's instructions. A line that describes other lines, such as a legend or a cover-sheet note
+on what the ⚠️ marks mean, is checked against the marks before the pack ships. Most ⚠️ marks
+limit *how* strong material is said, not *whether*, so a note reading "say nothing marked ⚠️"
+silences the best material in the pack.
+
 ## After the interview — this is half the skill
 
 Run this again the same day, while it's fresh. Three outputs:

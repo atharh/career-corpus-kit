@@ -444,6 +444,9 @@ confirm it fires, and revert.
   it copies, fails by sweeping one copy and so quietly picking a winner; a judge
   layer would plant a story file whose restated setup contradicts
   `background.md` and check that both survive.
+- **`[EVERY-LINE-EARNS]` has no case.** Whether a legend in a prep pack matches
+  the marks it describes is a reading of both, not a pattern; a judge layer would
+  plant a cover sheet that silences every ⚠️ line and check that it gets corrected.
 - **`fit.md` re-rendering itself has no case.** Whether a session that closed a
   gap `fit.md` named went on to re-render it, in its own commit after the corpus
   commit, and logged `fit-checked`, is a judgement about a whole session, not a

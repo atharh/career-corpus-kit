@@ -108,6 +108,13 @@ a kept line costs a few tokens, a swept rule costs a false claim in an interview
 - **Restated derived state** — counts of open gaps, "N seeds in the inbox", anything a status
   script computes. It rots silently.
 - **Duplicated setup** that `background.md` already carries, restated inside a story file.
+- **Rendering bookkeeping written as prose** — "used in the résumé on 12.10", "this went into
+  the platform letter". What a render drew on is pinned in that artifact's own frontmatter, so
+  the prose is a second record that nobody updates. Not a rendering decision (guard 2): a
+  decision says how something must be rendered, and bookkeeping only says that it was.
+- **A rule restated from the repo's instructions or from a skill** — a general rule copied into
+  a story file, which goes on stating the old version when the original changes. A rule about
+  how to render *this* story is a rendering decision and stays.
 - **Open gaps whose answer the user would never say out loud — in a bullet, a letter, or an
   interview answer** (the interview skill's `[SAY-ALOUD]`). Nobody will ask, so no answer
   changes anything, and they make the real queue unreadable. A *separate, named pass* with the
