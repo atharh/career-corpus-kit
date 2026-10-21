@@ -277,6 +277,11 @@ and **additive**, where nothing is wrong and the list is the whole migration. It
 a corpus that predates a rule isn't a corpus breaking one, and nothing records which version
 you've reached, because that marker would be the first thing to go stale.
 
+One part of the kit runs without being asked: a hook that refuses any edit to a file marked
+`lifecycle: submitted`, because a sent artifact is the record of what an employer saw. A file
+frozen by mistake you unfreeze by hand. `skills/apply/SENT.md` says what the hook cannot see, and
+the optional git check that covers it.
+
 `render` also works outside a lane — baselines, self-reviews, promo packets, bios. Those belong
 to no application, so no folder gets opened for them.
 

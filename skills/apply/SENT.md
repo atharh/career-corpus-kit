@@ -62,3 +62,18 @@ freezing one would be wrong rather than merely noisy. One `baseline_pin` covers 
 the list, because it pins a repo commit and not a file version — `git show <pin>:<path>`
 recovers each of them as it stood. A per-file pin invites recording the commit that last
 *touched* that file, which quietly asserts nothing else in the send had moved.
+
+## Enforcing the freeze
+
+The plugin ships a PreToolUse hook, `tools/freeze_guard.py`, that refuses an Edit or Write to
+any file whose frontmatter says `lifecycle: submitted`. It reads the field, never the folder,
+so a sent thread's `fit.md` and prep pack stay writable, and it reads the file as it is on disk,
+so the edit that sets `submitted` goes through. When it refuses, render a new artifact; a file
+frozen by mistake is unfrozen by the user, by hand.
+
+It cannot see a shell command, a rename or a delete. A git pre-commit gate covers those, and a
+plugin cannot install one, so it is the user's to add. Built right, it reads each file's freeze
+from `HEAD`, not from the staged copy, so the commit that sets the field passes; it counts a
+rename or a deletion of a frozen file as a change; and it reads `lifecycle:` with
+`lifecycle_of` in `tools/appthread.py`, the parser the hook and the status checker share, so
+no two of them can disagree about what is frozen.

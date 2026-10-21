@@ -1,0 +1,17 @@
+{
+  "description": "Refuse edits to artifacts frozen as lifecycle: submitted.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/tools/freeze_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

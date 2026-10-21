@@ -1207,6 +1207,65 @@ def check_doctor(r: Report, spec: dict) -> None:
             )
 
 
+FREEZE_GUARD = ROOT / "tools" / "freeze_guard.py"
+HOOKS = ROOT / "hooks" / "hooks.json"
+
+
+def check_freeze_guard(r: Report) -> None:
+    """The PreToolUse hook refuses a frozen file and nothing else.
+
+    Each case is a way the guard can fail silently: wired to no tool, keyed on
+    the folder instead of the field, refusing the edit that sets the freeze, or
+    failing closed on a payload it cannot read and so blocking every edit.
+    """
+    if not r.check("the freeze guard ships", FREEZE_GUARD.is_file(), f"no {FREEZE_GUARD}"):
+        return
+    try:
+        entries = json.loads(HOOKS.read_text())["hooks"]["PreToolUse"]
+    except (OSError, ValueError, KeyError) as e:
+        entries = []
+        r.check("hooks.json parses", False, str(e))
+    wired = [e for e in entries
+             if any("freeze_guard.py" in h.get("command", "") for h in e.get("hooks", []))]
+    r.check(
+        "the hook is wired to Edit and Write",
+        any({"Edit", "Write"} <= set(e.get("matcher", "").split("|")) for e in wired),
+        f"a guard no tool call reaches guards nothing\n{entries}",
+    )
+
+    def run(stdin: str) -> int:
+        return subprocess.run(
+            [sys.executable, str(FREEZE_GUARD)], input=stdin,
+            capture_output=True, text=True, timeout=30,
+        ).returncode
+
+    def payload(path: Path, tool: str = "Edit") -> str:
+        return json.dumps({"tool_name": tool, "tool_input": {"file_path": str(path)}})
+
+    with tempfile.TemporaryDirectory() as tmp:
+        sent = Path(tmp) / "applications" / "c-r"
+        sent.mkdir(parents=True)
+        frozen = sent / "resume.md"
+        frozen.write_text(ART.format("submitted"))
+        working = sent / "fit.md"
+        working.write_text(ART.format("in-flight"))
+        r.check("an Edit to a submitted artifact is refused", run(payload(frozen)) == 2,
+                "the freeze is a rule nothing enforces")
+        r.check("a Write over a submitted artifact is refused",
+                run(payload(frozen, "Write")) == 2, "Write replaces the file whole")
+        r.check(
+            "an in-flight file in a sent thread stays writable", run(payload(working)) == 0,
+            "keyed on the folder, not the field: a sent thread's fit.md and prep pack must "
+            "stay writable",
+        )
+        r.check("a new file is writable", run(payload(sent / "new.md", "Write")) == 0,
+                "a file that does not exist yet has no freeze to honour")
+        r.check(
+            "an unreadable payload lets the call through", run("not json") == 0,
+            "a guard that fails closed on its own bug blocks every edit in the repo",
+        )
+
+
 def check_documented(r: Report, spec: dict) -> None:
     """Each group is explained by a sentence in the example README.
 
@@ -1242,6 +1301,7 @@ def main() -> int:
     check_documented(r, spec)
     check_status_tool(r, spec)
     check_doctor(r, spec)
+    check_freeze_guard(r)
     check_templates_conform(r, spec, fixture)
     check_event_vocabulary(r, spec, fixture)
     check_sent_block(r, spec, fixture)
