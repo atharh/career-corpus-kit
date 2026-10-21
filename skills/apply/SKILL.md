@@ -135,6 +135,10 @@ folds on GitHub and stops dead material from reading as live.
 recomputed from what's already on disk. An open-application count, a "3 live, 1 stalled" summary
 line, a `status:` field beside a log that already ends in the current stage — all recomputable,
 so all of them rot silently and then lie. Read the folders and compute those each time.
+The same goes for folders: `applications/` stays flat, because a `sent/` or `closed/` subfolder
+is a second copy of the stage `events:` holds and goes stale the first time a thread isn't
+moved, and moving a thread breaks the repo paths pointing into it, which in a submitted
+artifact's `sources:` can never be repaired (`[PIN-THE-INPUTS]`).
 
 So `application.md` carries no `status:` field: its `events:` list **is** the status — the
 stage being the furthest pipeline event reached, since `inbound` and `routed` land after
