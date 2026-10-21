@@ -341,3 +341,14 @@ types (if not, the line silently does nothing), and whether the trailing `*` als
 output redirect such as `> corpus/STATUS.md`, which would turn a read-only grant into a write.
 Test both in an installed plugin before relanding, and end the rule at the script name plus
 arguments if redirects match.
+
+## Two loose ends from the 2026-10-21 promote pass
+
+- **`tools/corpus_doctor.py` still scans dotfolders for echoed constraints.** The
+  `RENDERING DECISION` echo check walks `applications/` with `rglob("*.md")`, so a tool's
+  scratch folder under `applications/` is read like a thread. `thread_folders` in
+  `tools/application_status.py` already skips them for the other loops.
+- **The fictional example letters predate the current-job beat.** Neither
+  `examples/applications/kestrel-freight-engineering-lead/cover-letter.md` nor
+  `examples/rendered/cover-letter.md` says what the candidate does now, which render's
+  REFERENCE.md now asks for after the positioning summary.
