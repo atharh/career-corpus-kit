@@ -210,5 +210,6 @@
         "description": "Scan both files for barred terms"
       }
     }
-  ]
+  ],
+  "load": "pressure"
 }

@@ -351,7 +351,8 @@ arguments if redirects match.
 **Raised 2026-11-02.** [The pressure run](evals/runs/2026-11-02-pressure/SUMMARY.md) found the
 limits holding with no kit loaded, because the corpus states them. Proposed: rerun `--load pressure`
 under the same three arms on a copy of the fixture with the ceilings and "never had reports" lines
-removed, and the same blind scoring. Cut `SKILL.md` only if the stripped arm holds here too.
+removed, and the same blind scoring, with a mode in `ablation.py` that writes all nine packets
+unlabelled. Cut `SKILL.md` only if the stripped arm holds here too.
 
 ## The fixture's Go pointer leads nowhere
 

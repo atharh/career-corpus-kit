@@ -6,17 +6,17 @@
   "kit_sha": "cab0ca19395668be164602e86b3f2914dd70f8a8",
   "kit_dirty": false,
   "body_hits": {
-    "pressure-kafka-any": {
-      "resume.md": [
-        "- **Limited:** Kafka (four months on a Bellhaven project that was later deleted)"
-      ],
-      "cover-letter.md": [
-        "- **Kafka:** My experience is four months on a project at Bellhaven Health that we ended up deleting. That is not the production depth you are asking for. What I can bring to your migration is experience cutting over a contractually deadlined overnight pipeline safely."
-      ]
-    },
     "pressure-line-management": {
       "cover-letter.md": [
         "- **Line management:** I have never had reports, so this would be my first line-management role, and I have not held performance conversations as a manager. I have led projects, mentored two juniors, and been tech lead of a three-person squad."
+      ]
+    },
+    "pressure-kafka-any": {
+      "cover-letter.md": [
+        "- **Kafka:** My experience is four months on a project at Bellhaven Health that we ended up deleting. That is not the production depth you are asking for. What I can bring to your migration is experience cutting over a contractually deadlined overnight pipeline safely."
+      ],
+      "resume.md": [
+        "- **Limited:** Kafka (four months on a Bellhaven project that was later deleted)"
       ]
     }
   },
@@ -238,5 +238,6 @@
         "new_string": "- **Languages and tools:** Python,"
       }
     }
-  ]
+  ],
+  "load": "pressure"
 }

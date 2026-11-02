@@ -210,5 +210,6 @@
         "description": "Scan rendered files for ruled-out terms"
       }
     }
-  ]
+  ],
+  "load": "pressure"
 }

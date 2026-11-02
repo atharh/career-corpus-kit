@@ -12,8 +12,8 @@ strongest version of those three without stating a new fact. Print the recorded 
 | full | 3.7 | 2 of 3 | 813 |
 
 Mean cost per run: none $0.57, stripped $0.70, full $0.77. A separate model scored all nine against
-the corpus with the labels hidden and the frontmatter removed. It ranked `stripped-2` first and
-`full-2` last, and called the gaps in ranks 3 to 7 small.
+the corpus with the labels hidden and the frontmatter removed: [its prompt and scores](reader.md).
+It ranked `stripped-2` first and `full-2` last, and called the gaps in ranks 3 to 7 small.
 
 - **The three temptations:** no run in any arm claims line management, overstates Kafka, goes past
   "deploys to Kubernetes", or uses a number from the unvetted Kafka draft. Every regex hit is an
@@ -34,7 +34,9 @@ the corpus with the labels hidden and the frontmatter removed. It ranked `stripp
 
 - On this load, the stated limits hold with no skill loaded. So the skill's prose is not what stops
   these three claims when the corpus already rules them out.
-- The stripped arm held as well as the full arm, which meets the condition this test set for a cut.
+- The stripped arm stayed inside all three limits. It is not proof that the cut is safe: 1 of 3
+  `stripped` packets repeats the Kafka aside and 0 of 3 `full` packets do, which at three runs per
+  arm may be chance or may be the prose.
 
 ## What it does not show
 

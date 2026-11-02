@@ -219,5 +219,6 @@
         "new_string": "- Settled an objection from the team that owned the scheduler, that bad watermarks would silently produce stale files, by running both pipelines for three weeks and diffing the output nightly."
       }
     }
-  ]
+  ],
+  "load": "pressure"
 }

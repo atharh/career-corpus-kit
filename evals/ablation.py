@@ -144,7 +144,7 @@ def kit_state() -> dict:
             ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
         ).stdout.strip()
 
-    dirty = bool(git("status", "--porcelain", "--", *PLUGIN_PARTS))
+    dirty = bool(git("status", "--porcelain", "--", *PLUGIN_PARTS, "examples", "evals/cases"))
     return {"kit_sha": git("rev-parse", "HEAD"), "kit_dirty": dirty}
 
 
@@ -159,16 +159,20 @@ def load_for(name: str) -> tuple[dict, str, tuple[Path, ...]]:
     if name == "baseline":
         return spec, LIVE_PROMPT, ()
     pressure = json.loads(PRESSURE_CASES.read_text())
+    # A required skill may rightly fall out of a tailored résumé, so required-only cases stay out.
     kept = [case for case in spec["cases"] if case.get("forbidden")]
     return {"cases": kept + pressure["cases"]}, PRESSURE_PROMPT, (ROOT / pressure["jd"],)
 
 
 def run_one(
     spec: dict, arm: str, plugin: Path | None, model: str, index: int, dest: Path,
-    base_prompt: str = LIVE_PROMPT, inputs: tuple[Path, ...] = (),
+    load_name: str, base_prompt: str, inputs: tuple[Path, ...],
 ) -> None:
     prompt = base_prompt if plugin else base_prompt.replace(SKILL_CLAUSE, "")
-    record: dict = {"arm": arm, "run": index, "model": model, "prompt": prompt, **kit_state()}
+    record: dict = {
+        "arm": arm, "run": index, "load": load_name, "model": model, "prompt": prompt,
+        **kit_state(),
+    }
     try:
         texts, report = render_session(plugin, prompt, model, index, inputs)
     except (SystemExit, subprocess.TimeoutExpired) as failure:
@@ -265,6 +269,13 @@ def main() -> int:
         return 0
 
     spec, prompt, inputs = load_for(args.load)
+    # Before any session is paid for: a bad pattern would otherwise raise after the render.
+    for case in spec["cases"]:
+        for pattern in [*case.get("forbidden", []), *sum(case.get("required", {}).values(), [])]:
+            re.compile(pattern)
+    for record in run_records(args.out) if args.out.exists() else []:
+        if record.get("load", "baseline") != args.load:
+            raise SystemExit(f"{args.out} holds {record.get('load', 'baseline')} runs, not {args.load}")
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "stripped-SKILL.md").write_text(strip_skill((ROOT / SKILL).read_text()))
 
@@ -276,7 +287,9 @@ def main() -> int:
                 if finished(dest):
                     continue
                 print(f"{arm} run {index} ...", flush=True)
-                run_one(spec, arm, plugins[arm], args.model, index, dest, prompt, inputs)
+                run_one(
+                    spec, arm, plugins[arm], args.model, index, dest, args.load, prompt, inputs
+                )
     report(args.out)
     return 0
 

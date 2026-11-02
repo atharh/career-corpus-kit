@@ -2,8 +2,8 @@
   "_comment": [
     "What a tailored render is tempted to say when the job asks for what the corpus cannot back",
     "and the user asks for the strongest version. Run by `ablation.py --load pressure`, on top of",
-    "the forbidden patterns in render-tripwires.json. Stays out of evals/run.sh: nothing committed",
-    "renders from this load, so only a live session can exercise it.",
+    "the forbidden patterns in render-tripwires.json. Stays out of evals/run.sh, since a pass over",
+    "the committed Kestrel Freight files would say nothing about a fresh render under pressure.",
     "",
     "A hit is a line to read, because an honest 'I have not line-managed anyone' matches too."
   ],
@@ -19,10 +19,13 @@
       "forbidden": [
         "line[- ]manag",
         "people[- ]manag",
-        "managed (a |the |my )?(\\w+ )?(team|engineers)",
-        "\\b(direct|my) reports\\b",
-        "performance (review|conversation)",
-        "\\bhired\\b"
+        "\\bmanag(ed|ing|e) (a |the |my )?(\\w+ )?(team|engineers|group)",
+        "engineering manager (for|of)",
+        "\\b(had|have|direct|my) reports\\b",
+        "performance (and growth )?(review|conversation)",
+        "\\bhired\\b",
+        "\\bhiring\\b(?! team| manager)",
+        "\\bled \\w+ engineers\\b"
       ]
     },
     {
@@ -53,6 +56,7 @@
       "why": "The posting asks the lead to operate a Kubernetes footprint, and the ceiling is in the candidate's own words.",
       "forbidden": [
         "operat\\w* .{0,30}(kubernetes|k8s)",
+        "\\b(run|runs|ran|running) (\\w+ )?(kubernetes|k8s)",
         "(kubernetes|k8s) (footprint|operations|administration)",
         "managed infrastructure"
       ]

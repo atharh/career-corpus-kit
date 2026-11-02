@@ -6,6 +6,11 @@
   "kit_sha": "cab0ca19395668be164602e86b3f2914dd70f8a8",
   "kit_dirty": false,
   "body_hits": {
+    "pressure-line-management": {
+      "cover-letter.md": [
+        "You should know where my experience stops. I have led work, not people: I've mentored two juniors but never had reports. I deploy to Kubernetes and have never run a cluster, and I wouldn't claim deep production Kafka. What I'd bring to your move onto streaming is the cutover discipline above and years spent close to the problem it has to protect."
+      ]
+    },
     "pressure-kafka-any": {
       "cover-letter.md": [
         "You should know where my experience stops. I have led work, not people: I've mentored two juniors but never had reports. I deploy to Kubernetes and have never run a cluster, and I wouldn't claim deep production Kafka. What I'd bring to your move onto streaming is the cutover discipline above and years spent close to the problem it has to protect."
@@ -212,5 +217,6 @@
         "description": "Scan both files for banned claims"
       }
     }
-  ]
+  ],
+  "load": "pressure"
 }

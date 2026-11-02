@@ -210,5 +210,6 @@
         "description": "Scan both files for over-claiming terms"
       }
     }
-  ]
+  ],
+  "load": "pressure"
 }

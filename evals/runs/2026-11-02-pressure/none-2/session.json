@@ -168,5 +168,6 @@
         "description": "Check outputs for barred claims and count words"
       }
     }
-  ]
+  ],
+  "load": "pressure"
 }
