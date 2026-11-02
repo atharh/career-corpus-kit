@@ -118,7 +118,9 @@ def render_session(
     if not shutil.which("claude"):
         raise SystemExit("live mode needs the `claude` CLI on PATH")
 
-    plugin_args = ["--plugin-dir", str(plugin_dir)] if plugin_dir else []
+    # --add-dir because a headless session can't otherwise read a skill's files beside
+    # SKILL.md: the prompt to allow it has nobody to answer, and the render carries on.
+    plugin_args = ["--plugin-dir", str(plugin_dir), "--add-dir", str(plugin_dir)] if plugin_dir else []
     with tempfile.TemporaryDirectory(prefix=f"cck-eval-{run_index}-") as tmp:
         work = Path(tmp)
         shutil.copytree(ROOT / "examples" / "corpus", work / "corpus")

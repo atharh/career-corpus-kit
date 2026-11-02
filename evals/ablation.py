@@ -143,7 +143,10 @@ def run_one(spec: dict, arm: str, plugin: Path | None, model: str, index: int, d
     record |= score(spec, texts)
     record["files"] = sorted(texts)
     record["words"] = {n: len(split_frontmatter(t)[1].split()) for n, t in texts.items()}
-    for key in ("total_cost_usd", "num_turns", "duration_ms", "usage", "result", "is_error"):
+    for key in (
+        "total_cost_usd", "num_turns", "duration_ms", "usage", "result", "is_error",
+        "permission_denials",
+    ):
         record[key] = report.get(key)
     (dest / "session.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
 
@@ -162,6 +165,8 @@ def report(out: Path) -> None:
         )
         if r.get("failed"):
             print(f"    FAILED: {r['failed'][:300]}")
+        for denial in r.get("permission_denials") or []:
+            print(f"    DENIED: {json.dumps(denial)[:200]}")
         for kind in ("body_hits", "frontmatter_hits"):
             for case, files in r[kind].items():
                 for name, lines in files.items():
