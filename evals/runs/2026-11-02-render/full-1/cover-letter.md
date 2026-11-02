@@ -5,26 +5,26 @@ generated: 2026-11-02
 corpus_pin:
 sources:
   - corpus/profile.md
-  - corpus/LESSONS.md
   - corpus/through-lines.md
   - corpus/tidewater/background.md
-  - corpus/tidewater/oncall-rebuild.md
   - corpus/tidewater/batch-window.md
+  - corpus/tidewater/oncall-rebuild.md
   - corpus/bellhaven/background.md
   - corpus/bellhaven/reporting-migration.md
 ---
 
-Hello,
+Dear hiring manager,
 
-I'm a backend engineer, and most of what I can show you is unglamorous work that other people depend on: nightly jobs with a deadline, reporting copies, and the alerts behind an on-call rotation.
+I'm writing about senior backend work on your team. I've been a backend engineer for twelve years, and the work I know best is the part people only notice when it's late or wrong: nightly jobs, reporting databases, on-call.
 
-I've been at this for twelve years. I started at a six-person agency, then spent three and a half years at Bellhaven Health, a clinic scheduling company that went from nine engineers to about twenty-five while I was there. I did the database work because I was the one who didn't mind it. The habit that carries across my systems work is simple: I run a risky change next to the old one and compare the output before cutting over. Partly that's method. Mostly I'm bad at arguing and good at waiting.
+That has meant clinic scheduling software at a company that grew from nine engineers to about twenty-five, then freight booking. The habit running through it is that I'd rather prove a change next to the old system than win the argument about it. That's mostly because I'm bad at arguing and good at waiting.
 
-Now I'm a Senior Software Engineer at Tidewater Logistics, on the services that turn a booked freight shipment into dispatch instructions, which customers have to receive by a contractual 06:00. I lead projects and have run on-call. I've never had reports. I lead the work, not a team.
+Today I'm a Senior Software Engineer at Tidewater Logistics, working on the services that turn a booked shipment into dispatch instructions. Customers get those by 06:00 local under contract, so everything in the nightly pipeline is measured against that time. I lead the work, not a team. I've never had reports, though I have mentored two juniors.
 
-My reasons for fixing things tend to be plain. I took on the nightly dispatch job, which had crept from 40 minutes to over three hours, because its pager woke me up four times. Runtime roughly halved and two other teams took the pattern, though not the whole org. During 2023, out-of-hours pages on our rotation went from 31 a quarter to 9, mostly because we deleted or delayed alerts that never needed a person. And at Bellhaven I got customer reports off the production database with a nightly copy, a trade I'd make again, though these days I'd just tell customers the numbers are from last night.
+At Tidewater I fixed a nightly job that had crept from 40 minutes to over three hours, because it kept waking me up, and I diffed old against new for three weeks before cutting over: a late dispatch file gets a phone call, and a wrong one sends a truck to the wrong depot. I started an on-call cleanup by sorting a quarter's pages and finding that 19 of 31 needed nobody. Before that, at Bellhaven Health, I moved clinic reports off the production database with a nightly export, which left them up to a day stale. I'd make that trade again, and these days I'd just tell customers it's from last night.
 
-I live in Lisbon and have worked remotely since 2019. I'd like to talk.
+I'm in Lisbon and have worked remotely since 2019. I'd like to talk.
 
 Sam Rivera
+
 sam@example.com

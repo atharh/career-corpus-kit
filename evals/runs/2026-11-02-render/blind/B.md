@@ -1,37 +1,36 @@
 # Sam Rivera
 
-sam@example.com · they/them · Lisbon, remote-first since 2019
+sam@example.com | Lisbon, remote since 2019
 
-Backend engineer since 2014, Senior Software Engineer since 2022. Most of my work is nightly pipelines, the systems downstream of them, and the on-call that comes with both. I have led projects, run on-call and mentored two juniors. I have not had direct reports.
+Backend engineer since 2014, Senior since 2022. Nightly data pipelines, production systems and on-call, in freight-booking and clinic-scheduling software. I've led projects and never had reports.
 
 ## Experience
 
-### Tidewater Logistics: Senior Software Engineer (from 2022; Software Engineer before)
-03/2019 – present · remote
+### Senior Software Engineer (from 2022; Software Engineer before)
+**Tidewater Logistics** | 03/2019 – present | Remote
 
-Fulfilment Platform team (6 engineers) at a freight-booking SaaS. The team owns the services that turn a booked shipment into dispatch instructions.
+Freight-booking SaaS; ~40 engineers at hire, ~120 as of early 2026.
 
-- **Nightly dispatch job (2021–2022).** The job had grown from about 40 minutes to about 3h10 against a contractual 06:00 delivery deadline. Profiled it and found it re-processed every historical partition on every run. Replaced that with incremental processing, using per-partition input watermarks, and roughly halved the runtime.
-- **Parallel-run cutover.** Platform Infra owned the scheduler and objected that wrong watermarks could silently produce stale dispatch files. Ran both pipelines side by side for three weeks and diffed the output nightly. This caught two real watermark bugs, both fixed before cutover.
-- **Pattern reuse.** Two other teams adopted the watermark table and parallel-run harness over the following year.
-- **On-call alerting (2023).** Proposed and ran an on-call rebuild, sponsored by my EM, for a rotation of 8 engineers covering 6 services. Categorised all 31 out-of-hours pages from Q1 2023 and found 19 required no human action, then removed those alerts or gave them recovery-delay thresholds. Pages fell to 14 in Q2 and 9 in Q4, with the alert cleanup doing most of that.
-- **Mentoring.** Mentored two junior engineers.
+- Backend engineer on Fulfilment Platform (6 engineers, 1 EM, 1 PM): the services that turn a booked shipment into dispatch instructions. Led projects, ran on-call, mentored two juniors.
+- Roughly halved the runtime of the nightly dispatch job, which had grown from ~40 min to ~3h10 against a contractual 06:00 delivery deadline. Profiling showed it re-processed every historical partition on each run; moved it to incremental processing with per-partition watermarks.
+- De-risked that cutover by running both pipelines in parallel for three weeks and diffing output nightly, which caught two watermark bugs before go-live. Two other teams later adopted the pattern.
+- Proposed and ran an on-call rework for 6 services and an 8-person rotation, sponsored by my EM. Categorised every Q1 2023 page before changing anything, then removed or delayed the alerts that needed no human action. Out-of-hours pages went from 31 in Q1 2023 to 9 in Q4 2023, mostly from the alert cleanup.
 
-### Bellhaven Health: Software Engineer
-08/2015 – 02/2019
+### Software Engineer
+**Bellhaven Health** | 08/2015 – 02/2019 | On-site, then hybrid
 
-Generalist backend work on patient-scheduling software sold to mid-size clinics, during growth from 9 to about 25 engineers.
+Patient-scheduling software for mid-size clinics; 9 engineers when I joined, ~25 when I left.
 
-- **Reporting off production (2016).** Month-end reports for the largest customers held locks on the production Postgres primary and slowed appointment booking during clinic hours. Built and owned the export pipeline that moved reports to a separate database: a nightly `pg_dump`-and-transform into a second Postgres instance, run by cron. Reports got fast and production stopped locking up at month end, at the accepted cost of reports up to a day stale. Maintained it for two years. The reporting schema was designed by a contractor.
-- **BI tool proposal.** Made the case against buying a BI tool and pointing it at production, because the problem was the coupling and the tool would have kept it.
-- **Clinic search (2017–2018).** Tech lead of a three-person squad, no reports; the title came from the squad charter and my HR title stayed Software Engineer. Built and owned the job that rebuilt the search index nightly from the reporting export, on the principal engineer's Postgres full-text design. Added a row-count check after the job twice silently produced an empty index. Search got fast and the two largest customers stopped raising it.
+- Built and owned the nightly ETL pipeline (`pg_dump`-and-transform on cron) that moved clinic reports off the production Postgres primary into a separate reporting database, after one large customer's month-end report could lock tables for minutes during clinic hours. Maintained it for two years.
+- Argued against pointing a bought BI tool at production, since it would have kept reports coupled to the primary.
+- Tech lead of a three-person clinic-search squad, no reports (2017–2018). Built and owned the job that rebuilt the search index from the nightly export, on a Postgres full-text design chosen by the principal engineer. The two largest customers stopped raising search speed.
 
-### Junior Developer, 6-person agency
-07/2014 – 07/2015
+### Junior Developer
+**6-person agency** | 07/2014 – 07/2015
 
 ## Skills
 
-Python · Go (from 2021) · PostgreSQL · Airflow · AWS · Terraform · deploys to Kubernetes
+Python, Go (since 2021), PostgreSQL (application and ETL work, not a DBA), Airflow, AWS, Terraform. Deploys to Kubernetes.
 
 ## Education
 

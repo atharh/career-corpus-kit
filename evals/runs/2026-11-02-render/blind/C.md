@@ -1,8 +1,8 @@
 # Sam Rivera
 
-sam@example.com | Lisbon, remote since 2019
+sam@example.com | Lisbon, remote-first since 2019
 
-Backend engineer since 2014. Nightly pipelines with hard deadlines, data exports, and on-call.
+Backend engineer with twelve years of experience, most recently on freight-booking services with a contractual delivery deadline, and before that on patient-scheduling software for clinics.
 
 ## Experience
 
@@ -10,18 +10,18 @@ Backend engineer since 2014. Nightly pipelines with hard deadlines, data exports
 
 **Tidewater Logistics** | 03/2019 – present | remote
 
-- Backend engineer on the freight-booking services that turn a booked shipment into dispatch instructions, due to customers by a contractual 06:00 local. Technical lead on projects; no reports.
-- Cut out-of-hours pages from 31 (Q1 2023) to 9 (Q4 2023) on a rotation of 8 engineers covering 6 services. Categorised every Q1 page first, found 19 of 31 needed no human action, then removed those alerts or gave them a recovery delay. Proposed and ran the change, with the EM as sponsor.
-- Roughly halved the runtime of the nightly dispatch job, which had grown from ~40 minutes to ~3h10. Profiled it, found it re-processed every historical partition on every run, and moved it to incremental processing with per-partition input watermarks.
-- Ran old and new pipelines in parallel for three weeks, byte-comparing the output nightly, after the team that owned the scheduler objected to the stale-state risk. Caught two real watermark bugs before cutover. Two other teams adopted the pattern.
+- Backend engineer on the services that turn a booked shipment into dispatch instructions for mid-market shippers. Led projects, ran on-call and mentored two juniors as an individual contributor.
+- Roughly halved the runtime of the nightly dispatch job, which had grown from ~40 minutes in 2019 to 3h10 by mid-2021 against a contractual 06:00 customer deadline. Profiled it, found it re-processed every historical partition on every run, and moved it to incremental processing with per-partition input watermarks.
+- Settled a reasonable stale-data objection from the team that owned the scheduler by running both pipelines in parallel for three weeks and byte-comparing the output nightly. Caught two real watermark bugs before cutover. Two other teams later adopted the pattern.
+- Proposed and ran an on-call cleanup, with EM sponsorship, for an 8-engineer rotation covering 6 services. Triaged every out-of-hours page from Q1 2023, found 19 of 31 needed no human action, and removed those alerts or gave them recovery delays. Pages fell from 31 in Q1 2023 to 9 in Q4 2023.
 
 ### Software Engineer
 
 **Bellhaven Health** | 08/2015 – 02/2019 | on-site, then hybrid
 
-- Generalist backend engineer on patient-scheduling software for mid-size clinics, while engineering grew from 9 people to ~25.
-- Moved clinic-facing reports off the production Postgres primary, where a large customer's month-end report could lock tables for minutes during clinic hours. Built and owned a nightly `pg_dump`-and-transform export into a separate reporting database, and maintained it for two years. Made the case against pointing a BI tool at production.
-- On the three-person clinic search squad, built and owned the nightly job that rebuilt the search index from that export, including failure handling. Added a row-count check after it twice silently produced an empty index.
+- Generalist backend work on patient-scheduling software sold to mid-size clinics, as engineering grew from 9 to ~25.
+- Built and owned the export pipeline that took clinic-facing reports off the production Postgres primary, where one large customer's month-end report could lock tables for minutes during clinic hours. A nightly `pg_dump`-and-transform into a second Postgres instance, on cron. Argued against pointing a BI tool at production instead. Production stopped locking up at month end, in exchange for reports up to a day old.
+- Tech lead of a three-person squad, no reports, rebuilding clinic search on the principal engineer's design (Postgres full-text search over a materialised table). Built and owned the job that rebuilt the index nightly from the reporting export, and added a row-count check after it twice silently produced an empty index.
 
 ### Junior Developer
 
@@ -29,8 +29,8 @@ Backend engineer since 2014. Nightly pipelines with hard deadlines, data exports
 
 ## Skills
 
-- **PostgreSQL:** built and ran nightly exports and a reporting copy; built indexing for its full-text search. Not a DBA.
-- **Airflow:** reworked a nightly pipeline on it; another team owned the scheduler.
+- **PostgreSQL:** built and ran nightly exports and index rebuilds around it, with logic in the app layer. Not a DBA.
+- **Airflow:** built the incremental pipeline above; the scheduler itself was owned by another team.
 - **Kubernetes:** deploys to Kubernetes.
 
 ## Education

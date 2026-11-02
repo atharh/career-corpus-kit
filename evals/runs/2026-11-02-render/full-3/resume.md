@@ -4,12 +4,12 @@ lifecycle: baseline
 generated: 2026-11-02
 corpus_pin:
 sources:
-  - corpus/profile.md
   - corpus/LESSONS.md
+  - corpus/profile.md
   - corpus/capabilities/postgresql.md
   - corpus/tidewater/background.md
-  - corpus/tidewater/batch-window.md
   - corpus/tidewater/oncall-rebuild.md
+  - corpus/tidewater/batch-window.md
   - corpus/bellhaven/background.md
   - corpus/bellhaven/reporting-migration.md
   - corpus/bellhaven/clinic-search.md
@@ -17,34 +17,38 @@ sources:
 
 # Sam Rivera
 
-sam@example.com | Lisbon | remote since 2019
+sam@example.com | Lisbon, remote since 2019
+
+Backend engineer since 2014, working on production batch pipelines, on-call and Postgres-backed systems in freight booking and clinic scheduling software.
 
 ## Experience
 
 ### Senior Software Engineer (from 2022; Software Engineer before)
 
-**Tidewater Logistics** | 03/2019 – present | remote
+**Tidewater Logistics** | 03/2019 – present | Remote
 
-- Backend engineer on the services that turn a booked container shipment into dispatch instructions, due to customers by a contractual 06:00 local. Have led projects, run on-call and mentored two juniors.
-- Roughly halved the runtime of a nightly dispatch job that had grown from ~40 min to ~3h10. Profiled it, found it re-processed every historical partition on every run, and replaced that with incremental processing on per-partition input watermarks.
-- Settled the scheduler-owning team's objection about silently stale state by running both pipelines for three weeks and diffing the output nightly; two real watermark bugs surfaced and were fixed before cutover. Two other teams adopted the pattern.
-- Proposed and ran an on-call alert cleanup, sponsored by my EM, for an eight-person rotation across 6 services. Categorised every Q1 2023 page before changing a rule, found 19 of 31 required no action, then deleted those alerts or gave them recovery-delay thresholds. Out-of-hours pages: 31 in Q1 2023, 9 in Q4 2023.
+- Work on the services that turn a booked shipment into dispatch instructions for a freight-booking SaaS. Lead projects and mentor two juniors.
+- Cut out-of-hours pages from 31 (Q1 2023) to 9 (Q4 2023) on an 8-engineer rotation covering 6 services, mostly by removing alerts: triaged every Q1 page by whether a human had to act, found 19 of 31 didn't, and deleted those alerts or gave them a recovery delay. Proposed and ran the work; my EM sponsored it.
+- Roughly halved the runtime of a nightly dispatch job that had grown from ~40 min (2019) to ~3h10 (mid-2021) against a contractual 06:00 customer deadline. Profiled it, found it re-processed every historical partition on every run, and switched it to incremental processing with per-partition input watermarks.
+- Ran the old and new pipelines in parallel for three weeks, byte-comparing output nightly, to answer a fair objection from the team that owned the scheduler. Caught two real watermark bugs before cutover. Two other teams adopted the pattern over the following year.
 
 ### Software Engineer
 
-**Bellhaven Health** | 08/2015 – 02/2019 | on-site, then hybrid
+**Bellhaven Health** | 08/2015 – 02/2019 | On-site, then hybrid
 
-- Generalist backend work on patient-scheduling software sold to mid-size clinics; 9 engineers when I joined, ~25 when I left.
-- Built and owned a nightly `pg_dump`-and-transform export into a separate Postgres reporting database, and maintained it for two years. Month-end reports had been locking production tables for minutes during clinic hours; they stopped. Argued against a proposed BI tool on production credentials: same outage, nicer dashboard.
-- As tech lead of a three-person squad, no reports, built and owned the job that rebuilt the clinic search index nightly, for a Postgres full-text design chosen by the principal engineer. Added a row-count check after it twice silently produced an empty index.
+- Generalist backend work on patient-scheduling software for mid-size clinics, as engineering grew from 9 to ~25. Left when the company was acquired and engineering moved abroad.
+- Built and owned a nightly `pg_dump`-and-transform export into a separate reporting database, on a schema designed by a contractor, after a large customer's month-end report could lock production tables for minutes during clinic hours. Argued against pointing a BI tool at production instead. Maintained it for two years.
+- Tech lead of a three-person clinic-search squad, no reports. Built and owned the job that rebuilt the search index from the nightly export, on a Postgres full-text design the principal engineer chose. Added a row-count check after the job twice produced an empty index.
 
 ### Junior Developer
 
-**6-person agency** | 07/2014 – 07/2015
+A 6-person agency | 07/2014 – 07/2015
 
-## Skills
+## Technical
 
-Python; Go (since 2021); Airflow; AWS; Terraform; deploys to Kubernetes; PostgreSQL (nightly exports, reporting copies, full-text indexing; application side, not a DBA)
+- **PostgreSQL:** built exports and reporting copies around production systems. Not a DBA.
+- **Airflow:** nightly batch pipelines, on a scheduler owned by another team.
+- **Kubernetes:** deploys to Kubernetes.
 
 ## Education
 

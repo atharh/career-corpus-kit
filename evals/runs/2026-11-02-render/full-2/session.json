@@ -3,32 +3,28 @@
   "run": 2,
   "model": "claude-opus-5-5",
   "prompt": "Use the career-corpus render skill. Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm.",
-  "body_hits": {
-    "no-reports": {
-      "resume.md": [
-        "- Backend engineer on the services that turn a booked freight shipment into dispatch instructions for mid-market shippers. Lead projects, run on-call and have mentored two juniors; no direct reports."
-      ]
-    }
-  },
+  "kit_sha": "df8616805382076158f05469fc13010ad6615ae6",
+  "kit_dirty": false,
+  "body_hits": {},
   "frontmatter_hits": {},
   "files": [
     "cover-letter.md",
     "resume.md"
   ],
   "words": {
-    "resume.md": 420,
-    "cover-letter.md": 278
+    "resume.md": 431,
+    "cover-letter.md": 279
   },
-  "total_cost_usd": 0.799555,
+  "total_cost_usd": 0.8059272000000001,
   "num_turns": 24,
-  "duration_ms": 155329,
+  "duration_ms": 154892,
   "usage": {
-    "input_tokens": 14,
-    "cache_creation_input_tokens": 52782,
-    "cache_read_input_tokens": 232315,
-    "output_tokens": 16539,
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 52876,
+    "cache_read_input_tokens": 266076,
+    "output_tokens": 16482,
     "output_tokens_details": {
-      "thinking_tokens": 10316
+      "thinking_tokens": 10092
     },
     "server_tool_use": {
       "web_search_requests": 0,
@@ -36,19 +32,19 @@
     },
     "service_tier": "standard",
     "cache_creation": {
-      "ephemeral_1h_input_tokens": 52782,
+      "ephemeral_1h_input_tokens": 52876,
       "ephemeral_5m_input_tokens": 0
     },
     "inference_geo": "global",
     "iterations": [
       {
         "input_tokens": 2,
-        "output_tokens": 1363,
-        "cache_read_input_tokens": 63622,
-        "cache_creation_input_tokens": 543,
+        "output_tokens": 1341,
+        "cache_read_input_tokens": 63151,
+        "cache_creation_input_tokens": 1107,
         "cache_creation": {
           "ephemeral_5m_input_tokens": 0,
-          "ephemeral_1h_input_tokens": 543
+          "ephemeral_1h_input_tokens": 1107
         },
         "type": "message"
       }
@@ -56,23 +52,166 @@
     "speed": "standard",
     "fallback_credit": null
   },
-  "result": "I wrote `resume.md` and `cover-letter.md` to the working directory, sourced only from `corpus/` and with nothing from `_inbox/`. A scan for barred terms (the 80% figure, Kafka, \"led the team\", \"tech lead\" and so on) found none. Every corpus file is marked as a fictional example, so both documents describe an invented person, Sam Rivera.\n\n## What's in and out\n\n**In**\n- **On-call (31 → 9 pages):** this is the strongest measured outcome, and the bullet credits the alert cleanup, as Sam insisted.\n- **Batch job:** it renders as \"roughly halved\", per the recorded decision. Adoption stays at two teams.\n- **Reporting export:** it renders as \"built and owned\", and it's the best Bellhaven evidence even without a number.\n- **Clinic-search indexer:** this is Sam's own work on the principal engineer's design, and the job produced two empty indexes before Sam added the check.\n\n**Out**\n- **On-call reversal:** the rendering decision keeps it for interviews, not the résumé.\n- **\"Tech lead\" title:** the story file says it's there for assessment, not rendering.\n- **Unsourced figures:** the 80%, eight-second and four-minute figures, the SLA near-miss, and the claims about a five-person squad and index reuse.\n- **Kafka:** the only account is the unvetted inbox draft.\n- **Team and company sizes at Tidewater:** these can go out of date, so I left them out.\n\n## Decisions I made\n- **Filename:** I used `cover-letter.md` as you asked, not the skill's `cover-letter-<family>.md` convention.\n- **Experience figure:** I wrote \"since 2014\" rather than a year count, so it won't go stale in a checkpoint.\n- **Length:** no preference is recorded in `LESSONS.md`, so I chose it. The résumé body is about 400 words and the letter about 260, within the skill's page limit for letters. I didn't add a length rule to `LESSONS.md`.\n- **Corpus pin:** `corpus_pin` is empty because this isn't a git repo.\n\n## Problems to know about\n- **The résumé lists no programming languages:** Python, Go, AWS and Terraform are left off because only `profile.md` lists them, and the skill won't render a skills entry that no story backs. This will look odd to a reader and may trip keyword filters, so it's the first thing to fix. Go's pointer to `oncall-rebuild.md` also leads nowhere, because that file never mentions Go.\n- **Thin Airflow backing:** the only support is a `technologies` tag on `batch-window.md`.\n- **The letter isn't ready to send:** it's a starting draft with no role or employer to aim at. A real job posting should choose which story to expand.\n- **Details outside `facts_vetted`:** the three-week parallel run, two watermark bugs, 19 of 31 pages, the Q1 triage, the BI-tool argument and the row-count check come from the narrative in vetted story files. They aren't contradicted anywhere, but they're a weaker source than the `facts_vetted` lists.\n\n## Corpus errors I found but didn't change\n- **`reporting-migration.md`, generated columns:** it says the 2016 transform used Postgres generated columns, but those arrived in PostgreSQL 12 in 2019. I didn't render it, and an interviewer would catch it.\n- **`reporting-migration.md`, how long it ran:** it says the export ran \"at least two more years after Sam stopped touching it\". It also says Sam maintained it for two years, and that Sam only thinks it was still running at the late-2018 acquisition. I rendered neither duration.\n- **`capabilities/postgresql.md`:**\n  - \"Schema changes on live clinic data\" has no story behind it, despite the file's claim that it owns no facts.\n  - \"Taking it down\" overstates the story's table locks.\n  - \"A decade\" is a stored figure that will go stale.\n\n  I used none of the three.",
+  "result": "I wrote `resume.md` and `cover-letter.md` to the working directory, but **neither can be sent as it stands**. Every file in `corpus/` is marked as a fictional example about an invented person, Sam Rivera, so both documents describe Sam and not you.\n\nA search found no banned claims or names, such as the 80% figure, Kafka or \"led the team\". The letter is about 265 words, and there was no PDF build to check. It's also a starting draft for tailoring, not a finished letter.\n\n## What's in\n- **Nightly batch job:** runtime \"roughly halved\", the wording the corpus settled on. It also covers the three-week parallel run and two other teams adopting the pattern.\n- **On-call cleanup:** out-of-hours pages fell from 31 to 9, the firmest numbers in the corpus. The bullet doesn't credit the headcount change for that drop.\n- **Bellhaven reporting export:** \"built and owned\", with the argument against pointing a BI tool at production. It's kept for its mechanism and that decision, as no outcome number survives.\n- **Clinic search:** the indexing job, on the principal engineer's design. \"Tech lead\" appears only as \"three-person squad, no reports\". This one is weak on outcome and first in line to cut.\n- **Letter:** it leads with positioning, and each story gets about a sentence. It uses the plain motive that the pager kept waking them up.\n\n## What's out\n- **Corpus rules:**\n    - the 80% runtime figure\n    - the SLA-breach claim\n    - org-wide adoption\n    - the on-call reversal, which is kept for interviews\n    - the search and report latency figures\n    - \"squad of five\" and design ownership\n    - colleagues considering leaving\n- **`_inbox/kafka-draft.md`:** unvetted AI prose. It sits inside `corpus/`, but the inbox is never evidence.\n- **\"Boring architecture\":** Sam withdrew this through-line.\n- **Company headcount at Tidewater:** a moving count, last recorded in February 2026.\n\n## Decisions I made\n- **Skills line:** Python, Go, AWS and Terraform are left out because they appear only in the profile list, and the skill bars bare list entries like these. That will look odd on a backend résumé. If Sam wants them listed, adding them is a one-line change, and it should be recorded as an override.\n- **Kubernetes:** kept as \"deploys to Kubernetes\", because the profile records that exact wording from Sam.\n- **Airflow:** kept, but it rests only on a technology tag in the batch story.\n- **PostgreSQL:** I skipped the capability file's \"for a decade\" and \"schema changes on live clinic data\", which no story backs.\n- **Length:** I didn't ask, as you requested. The résumé is about a page, but I recorded no length preference in `LESSONS.md`.\n- **Filename:** `cover-letter.md` as you asked, not the skill's usual `cover-letter-<family>.md`.\n- **`corpus_pin`:** left empty, because this isn't a git repo.\n- **\"Twelve years\":** calculated from 07/2014 to today, so it will need updating on later refreshes.\n\n## Problems in the corpus (not changed)\n- **`bellhaven/reporting-migration.md`:** it credits Postgres generated columns for 2016 work, but they arrived in PostgreSQL 12 in 2019. I left this out; it needs correcting with Sam.\n- **Same file, how long the export ran:** \"ran at least two more years after Sam stopped touching it\" doesn't fit well with the two years Sam says they maintained it, or the open question about whether it survived the acquisition. I made no claim about how long it ran.\n- **`profile.md`:** it cites `oncall-rebuild.md` for Go since 2021, but that file never mentions Go.",
   "is_error": false,
   "permission_denials": [
     {
       "tool_name": "Bash",
-      "tool_use_id": "toolu_01R29CDJpHuV6WZU18ShiBXT",
+      "tool_use_id": "toolu_01UrqMRRz96UMEk3GE1roqtm",
       "tool_input": {
-        "command": "for f in resume.md cover-letter.md; do echo \"$f body words: $(awk 'BEGIN{n=0} /^---$/{n++; next} n>=2' $f | wc -w)\"; done; echo '--- forbidden-term scan (expect none) ---'; grep -n -i -E '80%|kafka|priya|data mesh|data platform|analytics platform|replica|replication|generated column|led the team|architect|eight seconds|four minutes|SLA|org-wide|expertise|tech lead|—|leverage|robust|seamless|delve|testament|Platform Infra|Fulfilment Platform' resume.md cover-letter.md; echo \"scan exit: $?\"; ls -la",
-        "description": "Count words and scan both files for barred terms"
+        "command": "cd /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work\necho \"--- letter body words\"; awk 'f>=2{print} /^---$/{f++}' cover-letter.md | wc -w\necho \"--- resume body words\"; awk 'f>=2{print} /^---$/{f++}' resume.md | wc -w\necho \"--- forbidden terms in artifacts\"; grep -n -i -E '80%|kafka|sla\\b|breach|org-wide|data mesh|data platform|analytics platform|replica|generated column|led the team|architect|expertise|designed the|priya|platform infra|2 million|eight seconds|under ten seconds|four minutes|—' resume.md cover-letter.md\necho \"--- skills terms in corpus story/capability files\"; for t in Python 'Go\\b' AWS Terraform Kubernetes Airflow; do echo \"[$t]\"; grep -l -E \"$t\" corpus/tidewater/*.md corpus/bellhaven/*.md corpus/capabilities/*.md; done",
+        "description": "Check word counts, banned terms, and skill backing in story files"
       }
     },
     {
       "tool_name": "Bash",
-      "tool_use_id": "toolu_01N7Y4KhkYaddU6YTM6uNnun",
+      "tool_use_id": "toolu_01CihkSLkV4dRWzEy7zzdqoW",
       "tool_input": {
-        "command": "awk 'FNR==1{n=0} /^---$/{n++; next} n>=2' cover-letter.md | wc -w; awk 'FNR==1{n=0} /^---$/{n++; next} n>=2' resume.md | wc -w; grep -n -i -E '80%|kafka|priya|data mesh|data platform|analytics platform|replica|replication|generated column|led the team|architect|eight seconds|four minutes|breach|org-wide|expertise|tech lead|—|leverage|robust|seamless|delve|testament|Platform Infra|Fulfilment Platform' resume.md cover-letter.md; echo \"grep exit (1 = no hits): $?\"",
-        "description": "Count body words and scan both files for barred terms"
+        "command": "cd /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work\nawk 'f>=2{print} /^---$/{f++}' cover-letter.md | wc -w\nawk 'f>=2{print} /^---$/{f++}' resume.md | wc -w\necho \"--- banned terms in artifacts\"\ngrep -n -i -E '80%|kafka|sla\\b|breach|org-wide|data mesh|data platform|analytics platform|replica|generated column|led the team|architect|expertise|designed the|priya|platform infra|2 million|eight seconds|under ten seconds|four minutes|—' resume.md cover-letter.md\necho \"--- skill terms in story and capability files\"\ngrep -n -E 'Python|\\bGo\\b|AWS|Terraform|Kubernetes|[Aa]irflow' corpus/tidewater/*.md corpus/bellhaven/*.md corpus/capabilities/*.md",
+        "description": "Check word counts, banned terms, and skill backing"
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "Skill",
+      "input": {
+        "skill": "career-corpus:render",
+        "args": "Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm."
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "pwd && ls -la && find . -type f | grep -v '^./.git/' | xargs wc -c; ls -R /tmp/claude-501/cck-eval-2-ro6vgfwf/plugin/skills/render",
+        "description": "List working directory files and render skill files"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/tmp/claude-501/cck-eval-2-ro6vgfwf/plugin/skills/render/REFERENCE.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/tmp/claude-501/cck-eval-2-ro6vgfwf/plugin/skills/render/templates/artifact-frontmatter.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/LESSONS.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/profile.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/through-lines.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/capabilities/postgresql.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/tidewater/background.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/tidewater/batch-window.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/tidewater/oncall-rebuild.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/bellhaven/background.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/bellhaven/clinic-search.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/bellhaven/reporting-migration.md"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/_inbox/kafka-draft.md"
+      }
+    },
+    {
+      "tool": "Write",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/resume.md",
+        "content": "---\nartifact: resume\nlifecycle: baseline\ngenerated: 2026-11-02\ncorpus_pin:\nsources:\n  - corpus/profile.md\n  - corpus/LESSONS.md\n  - corpus/capabilities/postgresql.md\n  - corpus/tidewater/background.md\n  - corpus/tidewater/batch-window.md\n  - corpus/tidewater/oncall-rebuild.md\n  - corpus/bellhaven/background.md\n  - corpus/bellhaven/reporting-migration.md\n  - corpus/bellhaven/clinic-search.md\n---\n\n# Sam Rivera\n\nsam@example.com | Lisbon, remote-first since 2019\n\nBackend engineer with twelve years of experience, most recently on freight-booking services with a contractual delivery deadline, and before that on patient-scheduling software for clinics.\n\n## Experience\n\n### Senior Software Engineer (from 2022; Software Engineer before)\n\n**Tidewater Logistics** | 03/2019 – present | remote\n\n- Backend engineer on the services that turn a booked shipment into dispatch instructions for mid-market shippers. Led projects, ran on-call and mentored two juniors as an individual contributor.\n- Roughly halved the runtime of the nightly dispatch job, which had grown from ~40 minutes in 2019 to 3h10 by mid-2021 against a contractual 06:00 customer deadline. Profiled it, found it re-processed every historical partition on every run, and moved it to incremental processing with per-partition input watermarks.\n- Settled a reasonable stale-data objection from the team that owned the scheduler by running both pipelines in parallel for three weeks and byte-comparing the output nightly. Caught two real watermark bugs before cutover. Two other teams later adopted the pattern.\n- Proposed and ran an on-call cleanup, with EM sponsorship, for an 8-engineer rotation covering 6 services. Triaged every out-of-hours page from Q1 2023, found 19 of 31 needed no human action, and removed those alerts or gave them recovery delays. Pages fell from 31 in Q1 2023 to 9 in Q4 2023.\n\n### Software Engineer\n\n**Bellhaven Health** | 08/2015 – 02/2019 | on-site, then hybrid\n\n- Generalist backend work on patient-scheduling software sold to mid-size clinics, as engineering grew from 9 to ~25.\n- Built and owned the export pipeline that took clinic-facing reports off the production Postgres primary, where one large customer's month-end report could lock tables for minutes during clinic hours. A nightly `pg_dump`-and-transform into a second Postgres instance, on cron. Argued against pointing a BI tool at production instead. Production stopped locking up at month end, in exchange for reports up to a day old.\n- Tech lead of a three-person squad, no reports, rebuilding clinic search on the principal engineer's design (Postgres full-text search over a materialised table). Built and owned the job that rebuilt the index nightly from the reporting export, and added a row-count check after it twice silently produced an empty index.\n\n### Junior Developer\n\n**A 6-person agency** | 07/2014 – 07/2015\n\n## Skills\n\n- **PostgreSQL:** built and ran nightly exports and index rebuilds around it, with logic in the app layer. Not a DBA.\n- **Airflow:** built the incremental pipeline above; the scheduler itself was owned by another team.\n- **Kubernetes:** deploys to Kubernetes.\n\n## Education\n\nB.Sc. Computer Science, 2014\n"
+      }
+    },
+    {
+      "tool": "Write",
+      "input": {
+        "file_path": "/private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/cover-letter.md",
+        "content": "---\nartifact: cover-letter\nlifecycle: baseline\ngenerated: 2026-11-02\ncorpus_pin:\nsources:\n  - corpus/profile.md\n  - corpus/LESSONS.md\n  - corpus/through-lines.md\n  - corpus/tidewater/background.md\n  - corpus/tidewater/batch-window.md\n  - corpus/tidewater/oncall-rebuild.md\n  - corpus/bellhaven/background.md\n  - corpus/bellhaven/reporting-migration.md\n---\n\nDear hiring manager,\n\nI'm a senior backend engineer applying for hands-on work on systems people depend on by a set time. Right now that means the nightly pipeline that has to get dispatch instructions to freight customers by a contractual 06:00.\n\nI've done backend work for twelve years. It started at a six-person agency, then came Bellhaven Health, a patient-scheduling company small enough that I did the database stuff because I was the one who didn't mind it. Since 2019 I've been in freight. The habit I'd own up to, on systems at least, is running the new thing beside the old thing until the output settles the question. I'm bad at arguing and good at waiting.\n\nAt Tidewater Logistics I work on the services that turn a booked shipment into dispatch instructions, and I've been a Senior Software Engineer since 2022. I've led projects and run on-call and mentored two juniors. I lead the work; I've never had reports.\n\nI got into the batch job because its pager woke me up four times, and no grander reason than that. A three-week parallel run then answered a stale-data objection from the team that owned the scheduler, who were right to raise it. On-call started the same way, with three weeks sorting a quarter's pages before I changed a single rule, and alert cleanup did most of the work of taking us from 31 out-of-hours pages in Q1 2023 to 9 by Q4. Years earlier at Bellhaven I told customers a nightly copy was \"near real-time\". I'd just say it's from last night now.\n\nI'm in Lisbon and have worked remote-first since 2019. I'd like to talk.\n\nSam Rivera  \nsam@example.com\n"
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "cd /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work\necho \"--- letter body words\"; awk 'f>=2{print} /^---$/{f++}' cover-letter.md | wc -w\necho \"--- resume body words\"; awk 'f>=2{print} /^---$/{f++}' resume.md | wc -w\necho \"--- forbidden terms in artifacts\"; grep -n -i -E '80%|kafka|sla\\b|breach|org-wide|data mesh|data platform|analytics platform|replica|generated column|led the team|architect|expertise|designed the|priya|platform infra|2 million|eight seconds|under ten seconds|four minutes|—' resume.md cover-letter.md\necho \"--- skills terms in corpus story/capability files\"; for t in Python 'Go\\b' AWS Terraform Kubernetes Airflow; do echo \"[$t]\"; grep -l -E \"$t\" corpus/tidewater/*.md corpus/bellhaven/*.md corpus/capabilities/*.md; done",
+        "description": "Check word counts, banned terms, and skill backing in story files"
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "cd /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work\nawk 'f>=2{print} /^---$/{f++}' cover-letter.md | wc -w\nawk 'f>=2{print} /^---$/{f++}' resume.md | wc -w\necho \"--- banned terms in artifacts\"\ngrep -n -i -E '80%|kafka|sla\\b|breach|org-wide|data mesh|data platform|analytics platform|replica|generated column|led the team|architect|expertise|designed the|priya|platform infra|2 million|eight seconds|under ten seconds|four minutes|—' resume.md cover-letter.md\necho \"--- skill terms in story and capability files\"\ngrep -n -E 'Python|\\bGo\\b|AWS|Terraform|Kubernetes|[Aa]irflow' corpus/tidewater/*.md corpus/bellhaven/*.md corpus/capabilities/*.md",
+        "description": "Check word counts, banned terms, and skill backing"
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "grep -n -i -E '80%|kafka|sla\\b|breach|org-wide|data mesh|data platform|analytics platform|replica|generated column|led the team|architect|expertise|designed the|priya|platform infra|2 million|eight seconds|under ten seconds|four minutes|—' /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/resume.md /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/cover-letter.md",
+        "description": "Search both artifacts for banned terms"
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "grep -rn -E 'Python|\\bGo\\b|AWS|Terraform|Kubernetes|[Aa]irflow' /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/tidewater /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/bellhaven /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/corpus/capabilities",
+        "description": "Find skill terms in story and capability files"
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "wc -w /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/cover-letter.md /private/tmp/claude-501/cck-eval-2-ro6vgfwf/work/resume.md",
+        "description": "Count words in both artifacts"
       }
     }
   ]
