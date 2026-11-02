@@ -417,13 +417,18 @@ Add to `cases/render-tripwires.json`:
   "source": "the corpus file and the frontmatter block that forbids it",
   "why": "one sentence — what breaks in the room if this ships",
   "forbidden": ["regex", "regex"],
+  "required": {"resume.md": ["regex"]},
   "expected_in": {"examples/rendered/resume.md": ["the safe version"]},
   "documented_by": "the phrase from ANNOTATED.md that explains it"
 }
 ```
 
+A case needs `forbidden`, `required` or both. `required` keys on the rendered file's name, not
+its path.
+
 Then **prove it can fail**: paste the forbidden claim into
-`examples/rendered/resume.md`, run the trip-wires, confirm it fires, and revert.
+`examples/rendered/resume.md`, or remove the required text from it, run the trip-wires, confirm it
+fires, and revert.
 A case that has never failed is a case that might not be wired up.
 
 If the case needs a corpus condition that doesn't exist yet, add it to

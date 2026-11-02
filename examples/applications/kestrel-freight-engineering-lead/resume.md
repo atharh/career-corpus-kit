@@ -31,7 +31,7 @@ sam@example.com | Lisbon, Portugal | remote
 Backend engineer, 11 years, mostly on overnight builds and the deadlines they have to hit.
 Currently senior on a six-person platform team at a freight-booking company.
 
-**Skills:** Python · Go · PostgreSQL · Airflow · AWS · Terraform · deploys to Kubernetes
+**Skills:** Python · Go (since 2021) · PostgreSQL · Airflow · AWS · Terraform · deploys to Kubernetes
 
 ---
 

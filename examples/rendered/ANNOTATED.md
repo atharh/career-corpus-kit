@@ -31,8 +31,8 @@ night before an application, when they don't.
 
 Worth noting what *did* survive: the 31→9 page reduction, the three-week parallel run, the
 contractual 06:00 deadline, "19 of 31 required no human action." Specific, sourced, and
-defensible. So did Python, Go, AWS and Terraform, named bare from `profile.md`, because a bare name
-claims use and nothing about depth. **The true version is usually the stronger one.** That's not a moral claim, it's a
+defensible. So did Python, Go, AWS and Terraform, named bare from `profile.md`, with Go's date limit,
+because a bare name claims use and nothing about depth. **The true version is usually the stronger one.** That's not a moral claim, it's a
 practical one — vague inflation reads as filler, and precise detail reads as someone who was
 actually there.
 

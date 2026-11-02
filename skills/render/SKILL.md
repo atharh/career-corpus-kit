@@ -155,10 +155,11 @@ file answers for terms it isn't named after. The file already carries the depth 
 the noes, so render inside them, and never flatten its different depths into one uniformly
 confident list: *administered it* and *my team ran on it* are different claims, and a list
 that reads them alike over-claims the weaker one. Where no capability file exists, a skill the
-profile lists renders as its bare name, inside any ceiling the profile records, because a bare name
-claims use and nothing about depth. Any claim past the name renders only what story files back,
-and a skill neither the profile nor a story file names stays off the list; say so rather than
-padding it.
+profile lists or a story file names renders as its bare name, because a bare name claims use and
+nothing about depth. It stays inside any ceiling or date limit the profile records, and the session
+tells the user which bare names no story file backs, since the profile's list can come straight from
+an old résumé. Any claim past the name renders only what story files back, and a skill neither
+source names stays off the list; say so rather than padding it.
 
 **Date the vocabulary, not just the facts.** `[DATE-VOCABULARY]` No term that postdates the
 work. If the corpus says they were "doing data modelling in 2014", don't render it as a tool
@@ -307,7 +308,7 @@ Whether a reader can read the artifact is a fact about the reader, like the page
    a render against the wrong JD looks exactly like a correct one. If the folder exists, read
    `jd.md` and `fit.md` from it; if it doesn't, offer `/career-corpus:apply` first. Then read
    the JD and name what the role actually rewards, in one or two lines. That is the thesis.
-3. **Read the corpus:** `through-lines.md`, the relevant `background.md` and story files, any
+3. **Read the corpus:** `profile.md`, `through-lines.md`, the relevant `background.md` and story files, any
    `capabilities/` files the role's stack touches, and any `RENDERING DECISION` notes. For a
    tailored render, also read the closest baseline for voice, but source facts from the corpus,
    not from it.

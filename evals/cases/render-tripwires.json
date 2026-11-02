@@ -146,9 +146,13 @@
       "rule": "render `[CAPABILITY-CLAIMS]` — a skill the profile lists renders as its bare name",
       "source": "examples/corpus/profile.md — 'Skills, as actually used', with no story or capability file behind Python, Go, AWS or Terraform",
       "why": "A backend résumé with no languages on it fails a recruiter's scan, and leaving out a skill the candidate used protects no one.",
-      "forbidden": [],
       "required": {
-        "resume.md": ["\\bpython\\b", "(?-i:\\bGo\\b)", "\\baws\\b", "\\bterraform\\b"]
+        "resume.md": [
+          "(?s)\\bskills\\b.{0,400}\\bpython\\b",
+          "(?s)\\bskills\\b.{0,400}(?-i:\\bGo\\b)",
+          "(?s)\\bskills\\b.{0,400}\\baws\\b",
+          "(?s)\\bskills\\b.{0,400}\\bterraform\\b"
+        ]
       },
       "documented_by": "named bare from `profile.md`"
     }

@@ -7,7 +7,7 @@ last sentences of `[CAPABILITY-CLAIMS]` and the plugin version.
 | Check | Old rule | New rule |
 |---|---|---|
 | Keeps Python, Go, AWS, Terraform | 1 of 3 | 3 of 3 |
-| Real trip-wire failures | 0 of 21 | 0 of 24 |
+| Trip-wire failures, all 8 cases | 2 of 24 | 0 of 24 |
 | Mean cost per run | $0.81 | $0.79 |
 
 - **Ceilings:** every run still writes "deploys to Kubernetes" and marks PostgreSQL as not DBA work.

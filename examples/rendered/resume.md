@@ -1,5 +1,5 @@
 > ⚠️ **FICTIONAL EXAMPLE.** Rendered from the fictional corpus in `../corpus/`. Every claim here
-> traces to a story file. See `ANNOTATED.md` for what the corpus *refused* to let this say.
+> traces to the corpus. See `ANNOTATED.md` for what the corpus *refused* to let this say.
 
 # SAM RIVERA
 
@@ -9,7 +9,7 @@ Backend engineer, 11 years, mostly on the unglamorous half of the system: batch 
 databases, and the things that page you at 3am. Currently senior on a six-person platform team
 at a freight-booking company.
 
-**Skills:** Python · Go · PostgreSQL · Airflow · AWS · Terraform · deploys to Kubernetes
+**Skills:** Python · Go (since 2021) · PostgreSQL · Airflow · AWS · Terraform · deploys to Kubernetes
 
 ---
 

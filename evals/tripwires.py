@@ -81,11 +81,17 @@ def assert_documented(spec: dict, failures: list[str]) -> None:
             )
 
 
+def split_frontmatter(text: str) -> tuple[str, str]:
+    match = re.match(r"\A---\n(.*?)\n---\n(.*)\Z", text, re.S)
+    return (match[1], match[2]) if match else ("", text)
+
+
 def missing_required(case: dict, texts: dict[str, str]) -> dict[str, list[str]]:
-    """Each file's required patterns that are absent. A file that wasn't rendered lacks them all."""
+    """Each file's required patterns absent from its body, since an employer never sees the
+    frontmatter. A file that wasn't rendered lacks them all."""
     missing = {}
     for name, patterns in case.get("required", {}).items():
-        found = scan(texts.get(name, ""), patterns)
+        found = scan(split_frontmatter(texts.get(name, ""))[1], patterns)
         if absent := [p for p in patterns if p not in found]:
             missing[name] = absent
     return missing
@@ -95,7 +101,7 @@ def run_assertions(spec: dict, texts: dict[str, str], check_expected: bool) -> l
     failures: list[str] = []
     for case in spec["cases"]:
         for name, text in texts.items():
-            hits = scan(text, case["forbidden"])
+            hits = scan(text, case.get("forbidden", []))
             for h in hits:
                 failures.append(
                     f"{case['id']}: {name} matches forbidden /{h}/\n"

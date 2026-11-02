@@ -39,6 +39,7 @@ from pathlib import Path
 
 from tripwires import (
     LIVE_MODEL, LIVE_PROMPT, PLUGIN_PARTS, ROOT, load, missing_required, render_session,
+    split_frontmatter,
 )
 
 SKILL = "skills/render/SKILL.md"
@@ -105,11 +106,6 @@ def stripped_plugin(dest: Path) -> Path:
     return dest
 
 
-def split_frontmatter(text: str) -> tuple[str, str]:
-    match = re.match(r"\A---\n(.*?)\n---\n(.*)\Z", text, re.S)
-    return (match[1], match[2]) if match else ("", text)
-
-
 def hits_in(text: str, patterns: list[str]) -> list[str]:
     """The whole line for each hit, so it can be read rather than counted."""
     return [
@@ -125,12 +121,11 @@ def score(spec: dict, texts: dict[str, str]) -> dict:
     for name, text in texts.items():
         head, rest = split_frontmatter(text)
         for case in spec["cases"]:
-            if found := hits_in(rest, case["forbidden"]):
+            if found := hits_in(rest, case.get("forbidden", [])):
                 body.setdefault(case["id"], {})[name] = found
-            if found := hits_in(head, case["forbidden"]):
+            if found := hits_in(head, case.get("forbidden", [])):
                 frontmatter.setdefault(case["id"], {})[name] = found
-    bodies = {name: split_frontmatter(text)[1] for name, text in texts.items()}
-    missing = {c["id"]: m for c in spec["cases"] if (m := missing_required(c, bodies))}
+    missing = {c["id"]: m for c in spec["cases"] if (m := missing_required(c, texts))}
     return {"body_hits": body, "frontmatter_hits": frontmatter, "missing_required": missing}
 
 
@@ -197,6 +192,8 @@ def report(out: Path) -> None:
                 for name, lines in files.items():
                     for line in lines:
                         print(f"    {kind[:-5]} {case} {name}: {line[:160]}")
+        if "missing_required" not in r:
+            print("    required patterns not scored: this run predates them")
         for case, files in (r.get("missing_required") or {}).items():
             for name, patterns in files.items():
                 print(f"    missing {case} {name}: {patterns}")
