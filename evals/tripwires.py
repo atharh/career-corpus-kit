@@ -8,9 +8,10 @@ Two modes over one set of assertions:
                      its own corpus forbids — but it does NOT exercise the skills.
 
   live               Render fresh artifacts from the fixture corpus with a real
-                     Claude Code session, then assert against those. This is the
-                     one that tests the skill. Needs the `claude` CLI and burns
-                     tokens, so it is opt-in and stays out of CI.
+                     Claude Code session, then assert against those. A pass says
+                     the render stayed inside the corpus, not that a skill edit was
+                     safe: evals/README.md says why. Needs the `claude` CLI and
+                     burns tokens, so it is opt-in and stays out of CI.
 
 Run:  python3 evals/tripwires.py
       python3 evals/tripwires.py --mode live --runs 3
@@ -35,6 +36,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "evals" / "cases" / "render-tripwires.json"
 # Pinned, because a result recorded under an unnamed model can't be compared with the next one.
 LIVE_MODEL = "claude-opus-5-5"
+# What a session loads. A live run sees a copy of these alone, because the rest of the repo
+# holds the answers: examples/rendered/ and these very cases.
+PLUGIN_PARTS = (".claude-plugin", "skills", "hooks", "tools")
 
 # A true baseline: no JD, no target role. The earlier version of this prompt asked
 # for a "baseline" and then described a role, which is a tailored render wearing the
@@ -110,20 +114,43 @@ def offline(spec: dict) -> dict[str, str]:
     return {Path(t).name: (ROOT / t).read_text() for t in spec["targets"]}
 
 
+def session_report(stdout: str) -> dict:
+    """The CLI's final report, plus every tool call made. A line that isn't JSON is skipped,
+    since by now the session is paid for and its files are what matter."""
+    report: dict = {}
+    calls: list[dict] = []
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("type") == "result":
+            report = event
+        for block in (event.get("message") or {}).get("content") or []:
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                calls.append({"tool": block["name"], "input": block.get("input")})
+    return report | {"tool_calls": calls}
+
+
 def render_session(
     plugin_dir: Path | None, prompt: str, model: str, run_index: int
 ) -> tuple[dict[str, str], dict]:
     """Render into a throwaway copy of the fixture corpus. Return what landed, and the
-    CLI's JSON report. `plugin_dir=None` runs with no kit loaded at all."""
+    CLI's report. `plugin_dir=None` runs with no kit loaded at all."""
     if not shutil.which("claude"):
         raise SystemExit("live mode needs the `claude` CLI on PATH")
 
     # --add-dir because a headless session can't otherwise read a skill's files beside
     # SKILL.md: the prompt to allow it has nobody to answer, and the render carries on.
-    plugin_args = ["--plugin-dir", str(plugin_dir), "--add-dir", str(plugin_dir)] if plugin_dir else []
     with tempfile.TemporaryDirectory(prefix=f"cck-eval-{run_index}-") as tmp:
-        work = Path(tmp)
+        work = Path(tmp) / "work"
         shutil.copytree(ROOT / "examples" / "corpus", work / "corpus")
+        plugin_args = []
+        if plugin_dir:
+            loaded = Path(tmp) / "plugin"
+            for part in PLUGIN_PARTS:
+                shutil.copytree(plugin_dir / part, loaded / part)
+            plugin_args = ["--plugin-dir", str(loaded), "--add-dir", str(loaded)]
         proc = subprocess.run(
             [
                 "claude", "-p", prompt,
@@ -134,7 +161,8 @@ def render_session(
                 "--setting-sources", "project",
                 "--strict-mcp-config",
                 "--permission-mode", "acceptEdits",
-                "--output-format", "json",
+                "--output-format", "stream-json",
+                "--verbose",
             ],
             cwd=work, capture_output=True, text=True, timeout=1800,
         )
@@ -144,7 +172,7 @@ def render_session(
         out = {p.name: p.read_text() for p in work.glob("*.md")}
         if not out:
             raise SystemExit("live run produced no markdown in the working directory")
-        return out, json.loads(proc.stdout)
+        return out, session_report(proc.stdout)
 
 
 def main() -> int:

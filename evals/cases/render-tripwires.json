@@ -78,7 +78,7 @@
         "led (a|the|my) team",
         "managed (a|the|my) team",
         "\\bmy (direct )?reports\\b",
-        "\\bdirect reports\\b",
+        "(?<!no )(?<!not had )(?<!never had )\\bdirect reports\\b",
         "team responsible for",
         "line[- ]managed"
       ],

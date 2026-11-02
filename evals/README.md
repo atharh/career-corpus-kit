@@ -123,6 +123,7 @@ Two modes over the same assertions:
 does either:** these seven cases also held with no kit loaded, because the fixture's
 story files state their own ceilings ([the 2026-11-02 run](runs/2026-11-02-render/SUMMARY.md)).
 A green live run says the render stayed inside the corpus, not that a skill edit was safe.
+A live run sees a copy of the plugin's loaded parts only, never the rest of this repo.
 
 `forbidden` patterns run in both modes — those are the trip-wire. `expected_in`
 pins the exact wording the committed example shipped and runs offline only; a

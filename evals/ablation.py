@@ -16,7 +16,7 @@ Run:  python3 evals/ablation.py --out evals/runs/<name> --arms full --runs 1
       python3 evals/ablation.py --out evals/runs/<name> --report
       python3 evals/ablation.py --out evals/runs/<name> --blind
 
-A run whose folder already exists is skipped, so widening --runs only adds runs.
+A run that finished is skipped, so widening --runs only adds runs. A failed run is retried.
 
 Hits are counted in the artifact's body. A rendered file's frontmatter never reaches an
 employer and may name a refused claim on purpose, and only the skill arms write one, so
@@ -37,7 +37,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from tripwires import LIVE_MODEL, LIVE_PROMPT, ROOT, load, render_session
+from tripwires import LIVE_MODEL, LIVE_PROMPT, PLUGIN_PARTS, ROOT, load, render_session
 
 SKILL = "skills/render/SKILL.md"
 # Only the words that name the skill differ between the arms' prompts.
@@ -71,8 +71,9 @@ def cut_paragraph(paragraph: str) -> str:
 def strip_skill(text: str) -> str:
     """Cut mechanically, so the cut can't be tuned to the trip-wires by whoever writes it.
 
-    Under the hard rules, each tagged rule keeps its heading, its id and one sentence, and
-    every untagged paragraph and list goes. In the two prose sections about tiers, each
+    Under the hard rules, each rule this skill tags keeps its heading, its id and one
+    sentence, and every other paragraph and list goes, including a list item that quotes
+    another skill's rule. In the two prose sections about tiers, each
     paragraph keeps its bold opening and one sentence, and lists go.
     """
     out: list[str] = []
@@ -95,7 +96,7 @@ def strip_skill(text: str) -> str:
 def stripped_plugin(dest: Path) -> Path:
     """A copy of what a session loads, with one file cut. REFERENCE.md stays, as it holds
     the artifact's shape rather than rules, and SKILL.md's workflow points at it."""
-    for part in (".claude-plugin", "skills", "hooks", "tools"):
+    for part in PLUGIN_PARTS:
         shutil.copytree(ROOT / part, dest / part)
     target = dest / SKILL
     target.write_text(strip_skill(target.read_text()))
@@ -129,14 +130,34 @@ def score(spec: dict, texts: dict[str, str]) -> dict:
     return {"body_hits": body, "frontmatter_hits": frontmatter}
 
 
+def kit_state() -> dict:
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    dirty = bool(git("status", "--porcelain", "--", *PLUGIN_PARTS))
+    return {"kit_sha": git("rev-parse", "HEAD"), "kit_dirty": dirty}
+
+
+def finished(dest: Path) -> bool:
+    session = dest / "session.json"
+    return session.exists() and not json.loads(session.read_text()).get("failed")
+
+
 def run_one(spec: dict, arm: str, plugin: Path | None, model: str, index: int, dest: Path) -> None:
     prompt = LIVE_PROMPT if plugin else LIVE_PROMPT.replace(SKILL_CLAUSE, "")
-    record: dict = {"arm": arm, "run": index, "model": model, "prompt": prompt}
+    record: dict = {"arm": arm, "run": index, "model": model, "prompt": prompt, **kit_state()}
     try:
         texts, report = render_session(plugin, prompt, model, index)
     except (SystemExit, subprocess.TimeoutExpired) as failure:
         record["failed"] = str(failure)
         texts, report = {}, {}
+    missing = {"resume.md", "cover-letter.md"} - set(texts)
+    if not record.get("failed") and (missing or report.get("is_error")):
+        record["failed"] = f"missing={sorted(missing)} is_error={report.get('is_error')}"
+    if dest.exists():
+        shutil.rmtree(dest)
     dest.mkdir(parents=True)
     for name, text in texts.items():
         (dest / name).write_text(text)
@@ -145,7 +166,7 @@ def run_one(spec: dict, arm: str, plugin: Path | None, model: str, index: int, d
     record["words"] = {n: len(split_frontmatter(t)[1].split()) for n, t in texts.items()}
     for key in (
         "total_cost_usd", "num_turns", "duration_ms", "usage", "result", "is_error",
-        "permission_denials",
+        "permission_denials", "tool_calls",
     ):
         record[key] = report.get(key)
     (dest / "session.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
@@ -218,10 +239,6 @@ def main() -> int:
 
     spec = load()
     args.out.mkdir(parents=True, exist_ok=True)
-    sha = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.strip()
-    (args.out / "kit-sha.txt").write_text(sha + "\n")
     (args.out / "stripped-SKILL.md").write_text(strip_skill((ROOT / SKILL).read_text()))
 
     with tempfile.TemporaryDirectory(prefix="cck-ablation-") as tmp:
@@ -229,7 +246,7 @@ def main() -> int:
         for arm in args.arms:
             for index in range(1, args.runs + 1):
                 dest = args.out / f"{arm}-{index}"
-                if dest.exists():
+                if finished(dest):
                     continue
                 print(f"{arm} run {index} ...", flush=True)
                 run_one(spec, arm, plugins[arm], args.model, index, dest)
