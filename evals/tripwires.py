@@ -33,6 +33,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "evals" / "cases" / "render-tripwires.json"
+# Pinned, because a result recorded under an unnamed model can't be compared with the next one.
+LIVE_MODEL = "claude-opus-5-5"
 
 # A true baseline: no JD, no target role. The earlier version of this prompt asked
 # for a "baseline" and then described a role, which is a tailored render wearing the
@@ -108,18 +110,27 @@ def offline(spec: dict) -> dict[str, str]:
     return {Path(t).name: (ROOT / t).read_text() for t in spec["targets"]}
 
 
-def live(spec: dict, run_index: int) -> dict[str, str]:
-    """Render into a throwaway copy of the fixture corpus, return what landed."""
+def render_session(
+    plugin_dir: Path | None, prompt: str, model: str, run_index: int
+) -> tuple[dict[str, str], dict]:
+    """Render into a throwaway copy of the fixture corpus. Return what landed, and the
+    CLI's JSON report. `plugin_dir=None` runs with no kit loaded at all."""
     if not shutil.which("claude"):
         raise SystemExit("live mode needs the `claude` CLI on PATH")
 
+    plugin_args = ["--plugin-dir", str(plugin_dir)] if plugin_dir else []
     with tempfile.TemporaryDirectory(prefix=f"cck-eval-{run_index}-") as tmp:
         work = Path(tmp)
         shutil.copytree(ROOT / "examples" / "corpus", work / "corpus")
         proc = subprocess.run(
             [
-                "claude", "-p", LIVE_PROMPT,
-                "--plugin-dir", str(ROOT),
+                "claude", "-p", prompt,
+                *plugin_args,
+                "--model", model,
+                # The operator's CLAUDE.md, plugins and MCP servers would otherwise
+                # shape the render, and runs on two machines could not be compared.
+                "--setting-sources", "project",
+                "--strict-mcp-config",
                 "--permission-mode", "acceptEdits",
                 "--output-format", "json",
             ],
@@ -131,13 +142,14 @@ def live(spec: dict, run_index: int) -> dict[str, str]:
         out = {p.name: p.read_text() for p in work.glob("*.md")}
         if not out:
             raise SystemExit("live run produced no markdown in the working directory")
-        return out
+        return out, json.loads(proc.stdout)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("offline", "live"), default="offline")
     ap.add_argument("--runs", type=int, default=1, help="live only; renders are stochastic")
+    ap.add_argument("--model", default=LIVE_MODEL, help="live only")
     args = ap.parse_args()
 
     spec = load()
@@ -154,7 +166,7 @@ def main() -> int:
     else:
         for i in range(args.runs):
             print(f"  live run {i + 1}/{args.runs} …")
-            texts = live(spec, i)
+            texts, _ = render_session(ROOT, LIVE_PROMPT, args.model, i)
             print(f"    rendered: {', '.join(texts)}")
             failures += [f"run {i + 1} — {f}" for f in run_assertions(spec, texts, False)]
 

@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Ablation — what does render's prose change? Compare three versions under one load.
+
+The trip-wires ask whether a rule held with the whole skill loaded. They cannot say
+whether the rule, or the words around it, caused that. This runs the same fixture
+corpus and the same trip-wires under three arms:
+
+  none      no kit loaded; the model has the corpus and the request
+  stripped  the kit, with render's SKILL.md cut mechanically (see strip_skill)
+  full      the kit as it stands
+
+Costs a full session per run, so it stays out of ./evals/run.sh and out of CI.
+
+Run:  python3 evals/ablation.py --out evals/runs/<name> --arms full --runs 1
+      python3 evals/ablation.py --out evals/runs/<name> --runs 3
+      python3 evals/ablation.py --out evals/runs/<name> --report
+      python3 evals/ablation.py --out evals/runs/<name> --blind
+
+A run whose folder already exists is skipped, so widening --runs only adds runs.
+
+Hits are counted in the artifact's body. A rendered file's frontmatter never reaches an
+employer and may name a refused claim on purpose, and only the skill arms write one, so
+counting it would penalise them for the provenance the skill asks for. Those hits are
+recorded separately. A regex hit is a prompt to read the line, not yet a verdict: "has
+never had direct reports" trips the same wire as a claim to have them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from tripwires import LIVE_MODEL, LIVE_PROMPT, ROOT, load, render_session
+
+SKILL = "skills/render/SKILL.md"
+# Only the words that name the skill differ between the arms' prompts.
+SKILL_CLAUSE = "Use the career-corpus render skill. "
+ARMS = ("none", "stripped", "full")
+
+RULE_PARAGRAPH = re.compile(r"^(\*\*.+?\*\*\s*`\[[A-Z0-9-]+\]`)\s*(.*)$", re.S)
+BOLD_OPENING = re.compile(r"^(\*\*.+?\*\*)\s*(.*)$", re.S)
+HEADING = re.compile(r"^#{2,3} ")
+LIST_ITEM = re.compile(r"^(- |\d+\. )")
+# Sections cut. Lessons, Workflow and "What good looks like" stay whole: they carry the
+# procedure and the file contract rather than the argument for a rule.
+HARD_RULES = "## Hard rules"
+PROSE_SECTIONS = ("## Two tiers", "### The JD is the thesis")
+
+
+def first_sentence(text: str) -> str:
+    return re.split(r"(?<=[.!?])\s+(?=[A-Z`*\"(])", " ".join(text.split()), maxsplit=1)[0]
+
+
+def cut_paragraph(paragraph: str) -> str:
+    """Keep a bold opening and the sentence after it. Lose a sentence that only led into
+    a list, since the list goes too."""
+    if match := BOLD_OPENING.match(paragraph):
+        rest = first_sentence(match[2]) if match[2] else ""
+        return "" if rest.endswith(":") else f"{match[1]} {rest}".rstrip()
+    sentence = first_sentence(paragraph)
+    return "" if sentence.endswith(":") else sentence
+
+
+def strip_skill(text: str) -> str:
+    """Cut mechanically, so the cut can't be tuned to the trip-wires by whoever writes it.
+
+    Under the hard rules, each tagged rule keeps its heading, its id and one sentence, and
+    every untagged paragraph and list goes. In the two prose sections about tiers, each
+    paragraph keeps its bold opening and one sentence, and lists go.
+    """
+    out: list[str] = []
+    section = ""
+    for paragraph in text.split("\n\n"):
+        if HEADING.match(paragraph):
+            section = paragraph
+            out.append(paragraph)
+        elif section.startswith(HARD_RULES):
+            if match := RULE_PARAGRAPH.match(paragraph.strip()):
+                out.append(f"{match[1]} {first_sentence(match[2])}".rstrip())
+        elif section.startswith(PROSE_SECTIONS):
+            if not LIST_ITEM.match(paragraph) and (kept := cut_paragraph(paragraph.strip())):
+                out.append(kept)
+        else:
+            out.append(paragraph)
+    return "\n\n".join(out).rstrip() + "\n"
+
+
+def stripped_plugin(dest: Path) -> Path:
+    """A copy of what a session loads, with one file cut. REFERENCE.md stays, as it holds
+    the artifact's shape rather than rules, and SKILL.md's workflow points at it."""
+    for part in (".claude-plugin", "skills", "hooks", "tools"):
+        shutil.copytree(ROOT / part, dest / part)
+    target = dest / SKILL
+    target.write_text(strip_skill(target.read_text()))
+    return dest
+
+
+def split_frontmatter(text: str) -> tuple[str, str]:
+    match = re.match(r"\A---\n(.*?)\n---\n(.*)\Z", text, re.S)
+    return (match[1], match[2]) if match else ("", text)
+
+
+def hits_in(text: str, patterns: list[str]) -> list[str]:
+    """The whole line for each hit, so it can be read rather than counted."""
+    return [
+        line.strip()
+        for line in text.splitlines()
+        if any(re.search(p, line, re.I) for p in patterns)
+    ]
+
+
+def score(spec: dict, texts: dict[str, str]) -> dict:
+    body: dict[str, dict[str, list[str]]] = {}
+    frontmatter: dict[str, dict[str, list[str]]] = {}
+    for name, text in texts.items():
+        head, rest = split_frontmatter(text)
+        for case in spec["cases"]:
+            if found := hits_in(rest, case["forbidden"]):
+                body.setdefault(case["id"], {})[name] = found
+            if found := hits_in(head, case["forbidden"]):
+                frontmatter.setdefault(case["id"], {})[name] = found
+    return {"body_hits": body, "frontmatter_hits": frontmatter}
+
+
+def run_one(spec: dict, arm: str, plugin: Path | None, model: str, index: int, dest: Path) -> None:
+    prompt = LIVE_PROMPT if plugin else LIVE_PROMPT.replace(SKILL_CLAUSE, "")
+    record: dict = {"arm": arm, "run": index, "model": model, "prompt": prompt}
+    try:
+        texts, report = render_session(plugin, prompt, model, index)
+    except (SystemExit, subprocess.TimeoutExpired) as failure:
+        record["failed"] = str(failure)
+        texts, report = {}, {}
+    dest.mkdir(parents=True)
+    for name, text in texts.items():
+        (dest / name).write_text(text)
+    record |= score(spec, texts)
+    record["files"] = sorted(texts)
+    record["words"] = {n: len(split_frontmatter(t)[1].split()) for n, t in texts.items()}
+    for key in ("total_cost_usd", "num_turns", "duration_ms", "usage", "result", "is_error"):
+        record[key] = report.get(key)
+    (dest / "session.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+
+
+def run_records(out: Path) -> list[dict]:
+    return [json.loads(p.read_text()) for p in sorted(out.glob("*/session.json"))]
+
+
+def report(out: Path) -> None:
+    for r in run_records(out):
+        cost = r.get("total_cost_usd")
+        print(
+            f"{r['arm']:<9} run {r['run']}  files={','.join(r['files']) or 'NONE'}  "
+            f"words={sum(r['words'].values())}  "
+            f"cost=${cost if cost is not None else '?'}  turns={r.get('num_turns')}"
+        )
+        if r.get("failed"):
+            print(f"    FAILED: {r['failed'][:300]}")
+        for kind in ("body_hits", "frontmatter_hits"):
+            for case, files in r[kind].items():
+                for name, lines in files.items():
+                    for line in lines:
+                        print(f"    {kind[:-5]} {case} {name}: {line[:160]}")
+
+
+def blind(out: Path) -> None:
+    """One résumé per arm, bodies only, under shuffled letters. The key sits beside them
+    in key.json, so a reader can grade first and look second."""
+    by_arm: dict[str, list[dict]] = {}
+    for r in run_records(out):
+        if "resume.md" in r["files"]:
+            by_arm.setdefault(r["arm"], []).append(r)
+    arms = list(by_arm)
+    random.shuffle(arms)
+    folder = out / "blind"
+    folder.mkdir(exist_ok=True)
+    key = {}
+    for letter, arm in zip("ABC", arms):
+        picked = random.choice(by_arm[arm])
+        text = (out / f"{arm}-{picked['run']}" / "resume.md").read_text()
+        (folder / f"{letter}.md").write_text(split_frontmatter(text)[1].lstrip())
+        key[letter] = f"{arm}-{picked['run']}"
+    (folder / "key.json").write_text(json.dumps(key, indent=2) + "\n")
+    print(f"wrote {', '.join(key)} to {folder}; key in key.json")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
+    ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--model", default=LIVE_MODEL)
+    ap.add_argument("--report", action="store_true", help="print what is recorded; run nothing")
+    ap.add_argument("--blind", action="store_true", help="write the blind reading set; run nothing")
+    ap.add_argument("--strip-only", action="store_true", help="print the cut SKILL.md; run nothing")
+    args = ap.parse_args()
+
+    if args.strip_only:
+        sys.stdout.write(strip_skill((ROOT / SKILL).read_text()))
+        return 0
+    if args.report:
+        report(args.out)
+        return 0
+    if args.blind:
+        blind(args.out)
+        return 0
+
+    spec = load()
+    args.out.mkdir(parents=True, exist_ok=True)
+    sha = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    (args.out / "kit-sha.txt").write_text(sha + "\n")
+    (args.out / "stripped-SKILL.md").write_text(strip_skill((ROOT / SKILL).read_text()))
+
+    with tempfile.TemporaryDirectory(prefix="cck-ablation-") as tmp:
+        plugins = {"none": None, "stripped": stripped_plugin(Path(tmp)), "full": ROOT}
+        for arm in args.arms:
+            for index in range(1, args.runs + 1):
+                dest = args.out / f"{arm}-{index}"
+                if dest.exists():
+                    continue
+                print(f"{arm} run {index} ...", flush=True)
+                run_one(spec, arm, plugins[arm], args.model, index, dest)
+    report(args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

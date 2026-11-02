@@ -329,8 +329,8 @@ The live runner starts `claude -p` with the operator's user settings, so a globa
 rule that prepends lines to every reply lands above the response and fails every
 `response_first_line` assertion (`track-follows-role`, `mock-writes-nothing`) for the
 runner's reason, not the skill's. Seen 2026-09-29: a session-start rule put two status lines
-above an otherwise correct banner. Proposed: run the live session with user settings and
-user memory excluded, if the CLI allows it, or assert on the first line after any preamble.
+above an otherwise correct banner. Proposed: pass `--setting-sources project
+--strict-mcp-config`, as `evals/tripwires.py` does, in the other three live runners.
 
 ## Pre-approve apply's read-only checkers with `allowed-tools`
 

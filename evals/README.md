@@ -379,6 +379,25 @@ corpus is pinned
 to what it demonstrates: one uncovered term sitting beside its forward pointer,
 and nothing untagged.
 
+## Ablation — does the prose change anything?
+
+`ablation.py`, over tier 2's cases. Every tier above asks whether a rule held with the
+whole skill loaded, which cannot say whether the rule caused it. This renders from the
+same fixture under three arms: no kit, the kit with `render`'s `SKILL.md` cut
+mechanically to each rule's heading, id and one sentence, and the kit as it stands. The
+cut is a function rather than an edit so it cannot be tuned to the trip-wires.
+
+```bash
+python3 evals/ablation.py --out evals/runs/<name> --runs 3    # a full session per run
+python3 evals/ablation.py --out evals/runs/<name> --report    # every hit, with its line
+python3 evals/ablation.py --out evals/runs/<name> --blind     # one résumé per arm, unlabelled
+```
+
+Three limits on reading it. The fixture's story files carry their own ceilings, so the
+`none` arm is not a blank slate: it measures the skill's prose over the corpus format,
+not the kit's whole worth. A regex hit is a line to read, not a verdict. And a rule with
+no case below it, or one a baseline render never tempts, cannot show a difference here.
+
 ## Adding a case
 
 Add to `cases/render-tripwires.json`:
