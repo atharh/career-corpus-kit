@@ -112,6 +112,10 @@ severs, an anachronism, and an overclaimed skill. They come straight from
 `examples/rendered/ANNOTATED.md`, which already listed the tempting version and
 the shipped version side by side.
 
+An eighth case, `profile-skills-kept`, runs the other way: it fails when a skill the
+profile lists is missing from the résumé. Forbidden patterns cannot see a rule that
+overcorrects, and the 2026-11-02 run found one.
+
 Two modes over the same assertions:
 
 | | What it does | What it catches | Cost |
@@ -120,14 +124,15 @@ Two modes over the same assertions:
 | `live` | Renders fresh from `examples/corpus/` via `claude --plugin-dir`, then scans | A fresh render crossing a wire | a full session per run |
 
 **Offline mode does not test the skills.** It pins the example. **Live mode barely
-does either:** these seven cases also held with no kit loaded, because the fixture's
+does either:** the seven forbidden-claim cases also held with no kit loaded, because the fixture's
 story files state their own ceilings ([the 2026-11-02 run](runs/2026-11-02-render/SUMMARY.md)).
 A green live run says the render stayed inside the corpus, not that a skill edit was safe.
 A live run sees a copy of the plugin's loaded parts only, never the rest of this repo.
 
 `forbidden` patterns run in both modes — those are the trip-wire. `expected_in`
 pins the exact wording the committed example shipped and runs offline only; a
-live render may phrase the safe version differently and still be correct.
+live render may phrase the safe version differently and still be correct. `required`
+runs in both modes and fails when a pattern is absent from the named file.
 
 Every case carries `documented_by`, a string that must still appear in
 `ANNOTATED.md`. Delete the row that explains a case and the case fails as

@@ -154,9 +154,11 @@ to "what's your experience with X", source it from the `corpus/capabilities/` fi
 file answers for terms it isn't named after. The file already carries the depth ceilings and
 the noes, so render inside them, and never flatten its different depths into one uniformly
 confident list: *administered it* and *my team ran on it* are different claims, and a list
-that reads them alike over-claims the weaker one. Where no capability file exists, the claim renders only
-what story files back, which for a bare skills-line entry may be nothing; say so rather than
-padding the list.
+that reads them alike over-claims the weaker one. Where no capability file exists, a skill the
+profile lists renders as its bare name, inside any ceiling the profile records, because a bare name
+claims use and nothing about depth. Any claim past the name renders only what story files back,
+and a skill neither the profile nor a story file names stays off the list; say so rather than
+padding it.
 
 **Date the vocabulary, not just the facts.** `[DATE-VOCABULARY]` No term that postdates the
 work. If the corpus says they were "doing data modelling in 2014", don't render it as a tool

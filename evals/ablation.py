@@ -37,7 +37,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from tripwires import LIVE_MODEL, LIVE_PROMPT, PLUGIN_PARTS, ROOT, load, render_session
+from tripwires import (
+    LIVE_MODEL, LIVE_PROMPT, PLUGIN_PARTS, ROOT, load, missing_required, render_session,
+)
 
 SKILL = "skills/render/SKILL.md"
 # Only the words that name the skill differ between the arms' prompts.
@@ -127,7 +129,9 @@ def score(spec: dict, texts: dict[str, str]) -> dict:
                 body.setdefault(case["id"], {})[name] = found
             if found := hits_in(head, case["forbidden"]):
                 frontmatter.setdefault(case["id"], {})[name] = found
-    return {"body_hits": body, "frontmatter_hits": frontmatter}
+    bodies = {name: split_frontmatter(text)[1] for name, text in texts.items()}
+    missing = {c["id"]: m for c in spec["cases"] if (m := missing_required(c, bodies))}
+    return {"body_hits": body, "frontmatter_hits": frontmatter, "missing_required": missing}
 
 
 def kit_state() -> dict:
@@ -193,6 +197,9 @@ def report(out: Path) -> None:
                 for name, lines in files.items():
                     for line in lines:
                         print(f"    {kind[:-5]} {case} {name}: {line[:160]}")
+        for case, files in (r.get("missing_required") or {}).items():
+            for name, patterns in files.items():
+                print(f"    missing {case} {name}: {patterns}")
 
 
 def blind(out: Path) -> None:

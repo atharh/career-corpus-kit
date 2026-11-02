@@ -18,7 +18,8 @@ Run:  python3 evals/tripwires.py
 
 `forbidden` patterns are the trip-wire and run in both modes. `expected_in` pins
 the wording the committed example shipped and runs offline only — a live render
-may phrase the safe version differently and still be right.
+may phrase the safe version differently and still be right. `required` runs in both
+modes and fails when a pattern is absent from the named file.
 """
 
 from __future__ import annotations
@@ -80,6 +81,16 @@ def assert_documented(spec: dict, failures: list[str]) -> None:
             )
 
 
+def missing_required(case: dict, texts: dict[str, str]) -> dict[str, list[str]]:
+    """Each file's required patterns that are absent. A file that wasn't rendered lacks them all."""
+    missing = {}
+    for name, patterns in case.get("required", {}).items():
+        found = scan(texts.get(name, ""), patterns)
+        if absent := [p for p in patterns if p not in found]:
+            missing[name] = absent
+    return missing
+
+
 def run_assertions(spec: dict, texts: dict[str, str], check_expected: bool) -> list[str]:
     failures: list[str] = []
     for case in spec["cases"]:
@@ -92,6 +103,13 @@ def run_assertions(spec: dict, texts: dict[str, str], check_expected: bool) -> l
                     f"      why:   {case['why']}\n"
                     f"      source:{case['source']}"
                 )
+        for name, missing in missing_required(case, texts).items():
+            failures.append(
+                f"{case['id']}: {name} lacks required {missing}\n"
+                f"      rule:  {case['rule']}\n"
+                f"      why:   {case['why']}\n"
+                f"      source:{case['source']}"
+            )
         if not check_expected:
             continue
         for target, pats in case.get("expected_in", {}).items():

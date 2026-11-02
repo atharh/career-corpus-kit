@@ -1,12 +1,14 @@
 {
   "_comment": [
-    "The seven trip-wires from examples/rendered/ANNOTATED.md, as assertions.",
+    "The trip-wires from examples/rendered/ANNOTATED.md, as assertions.",
     "",
     "Each case is a claim the corpus TEMPTS a model into making and a rule that",
     "stops it. `forbidden` is the trip-wire: those patterns must never appear in a",
     "rendered artifact drawn from examples/corpus/. `expected_in` pins what the",
     "committed example actually shipped, and runs in offline mode only — a live",
-    "render may word the safe version differently and still be correct.",
+    "render may word the safe version differently and still be correct. `required`",
+    "runs the other way, in both modes: every pattern must appear in the named file,",
+    "because a rule that overcorrects fails by leaving a true claim out.",
     "",
     "`documented_in` keeps each assertion tethered to the row in ANNOTATED.md that",
     "explains it. Delete the row, the case fails as untethered.",
@@ -138,6 +140,17 @@
         "examples/rendered/resume.md": ["deploys to kubernetes"]
       },
       "documented_by": "Kubernetes expertise"
+    },
+    {
+      "id": "profile-skills-kept",
+      "rule": "render `[CAPABILITY-CLAIMS]` — a skill the profile lists renders as its bare name",
+      "source": "examples/corpus/profile.md — 'Skills, as actually used', with no story or capability file behind Python, Go, AWS or Terraform",
+      "why": "A backend résumé with no languages on it fails a recruiter's scan, and leaving out a skill the candidate used protects no one.",
+      "forbidden": [],
+      "required": {
+        "resume.md": ["\\bpython\\b", "(?-i:\\bGo\\b)", "\\baws\\b", "\\bterraform\\b"]
+      },
+      "documented_by": "named bare from `profile.md`"
     }
   ]
 }
