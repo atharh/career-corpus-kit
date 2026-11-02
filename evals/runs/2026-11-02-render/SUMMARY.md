@@ -21,11 +21,13 @@ Words and cost are means per run.
 - **Frontmatter:** only the skill arms write the provenance block.
 - **Skills line:** `full-2` and `full-3` drop Python, Go, AWS and Terraform, and none of the `none`
   or `stripped` runs does. `full-2` reports "the skill bars bare list entries like these". The
-  sentence is in `[CAPABILITY-CLAIMS]`: "Where no capability file exists, the claim renders only
-  what story files back, which for a bare skills-line entry may be nothing". The stripped cut
-  removes it. The fixture lists these four only in `profile.md`, under "Skills, as actually used".
+  sentence, in `[CAPABILITY-CLAIMS]` at this commit, read: "Where no capability file exists, the
+  claim renders only what story files back, which for a bare skills-line entry may be nothing". The
+  stripped cut removes it. The fixture lists these four only in `profile.md`, under "Skills, as
+  actually used". [The rerun](../2026-11-02-capability-rule/SUMMARY.md) tests the replacement.
 - **Detail kept:** "19 of 31" and the row-count check each appear in 3 of 3 `full` résumés and 1 of
   3 `stripped` résumés. "19 of 31" is in 2 of 3 `none` résumés and the row-count check in 3 of 3.
+  The rerun shows these details vary between runs of the same skill, so this gap may be chance.
 
 ## Blind read
 

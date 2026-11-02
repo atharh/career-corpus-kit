@@ -355,6 +355,12 @@ description that asks for what the corpus can't back, with a user instruction to
 under the same three arms. Add a judge or a hand read for what the regexes can't see, such as the
 letter that tells the on-call reversal. Cut `SKILL.md` only if the stripped arm holds here too.
 
+## The fixture's Go pointer leads nowhere
+
+**Raised 2026-11-02.** `examples/corpus/profile.md` says "Go (from 2021 only — see
+`tidewater/oncall-rebuild.md`)", and that file never mentions Go, as a live render reported. Proposed:
+add the Go work to the story file or drop the pointer, then rerun the offline trip-wires.
+
 ## A loose end from the 2026-10-21 promote pass
 
 - **The fictional baseline letter predates the current-job beat.**
