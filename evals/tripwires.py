@@ -126,7 +126,9 @@ def session_report(stdout: str) -> dict:
             continue
         if event.get("type") == "result":
             report = event
-        for block in (event.get("message") or {}).get("content") or []:
+        message = event.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else []:
             if isinstance(block, dict) and block.get("type") == "tool_use":
                 calls.append({"tool": block["name"], "input": block.get("input")})
     return report | {"tool_calls": calls}
