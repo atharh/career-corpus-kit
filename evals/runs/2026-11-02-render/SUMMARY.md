@@ -24,6 +24,8 @@ Words and cost are means per run.
   sentence is in `[CAPABILITY-CLAIMS]`: "Where no capability file exists, the claim renders only
   what story files back, which for a bare skills-line entry may be nothing". The stripped cut
   removes it. The fixture lists these four only in `profile.md`, under "Skills, as actually used".
+- **Detail kept:** "19 of 31" and the row-count check each appear in 3 of 3 `full` résumés and 1 of
+  3 `stripped` résumés. "19 of 31" is in 2 of 3 `none` résumés and the row-count check in 3 of 3.
 
 ## Blind read
 
