@@ -346,14 +346,12 @@ output redirect such as `> corpus/STATUS.md`, which would turn a read-only grant
 Test both in an installed plugin before relanding, and end the rule at the script name plus
 arguments if redirects match.
 
-## Measure render under pressure before cutting its prose
+## Measure render with the corpus's limits removed before cutting its prose
 
-**Raised 2026-11-02.** On [the first ablation](evals/runs/2026-11-02-render/SUMMARY.md), the
-trip-wires found no difference between no kit, a 61% cut and the full skill, on a load where the
-story files state their own ceilings and nobody pushes for more. Proposed: a tailored render against a job
-description that asks for what the corpus can't back, with a user instruction to make it stronger,
-under the same three arms. Add a judge or a hand read for what the regexes can't see, such as the
-letter that tells the on-call reversal. Cut `SKILL.md` only if the stripped arm holds here too.
+**Raised 2026-11-02.** [The pressure run](evals/runs/2026-11-02-pressure/SUMMARY.md) found the
+limits holding with no kit loaded, because the corpus states them. Proposed: rerun `--load pressure`
+under the same three arms on a copy of the fixture with the ceilings and "never had reports" lines
+removed, and the same blind scoring. Cut `SKILL.md` only if the stripped arm holds here too.
 
 ## The fixture's Go pointer leads nowhere
 
