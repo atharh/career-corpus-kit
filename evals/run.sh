@@ -10,6 +10,7 @@
 #   python3 evals/verify_tripwires.py --mode live --runs 3
 #   python3 evals/ladder_tripwires.py --mode live --runs 3
 #   python3 evals/ablation.py --out evals/runs/<name> --runs 3
+#   python3 evals/ablation.py --out evals/runs/<name> --load pressure --runs 3
 set -uo pipefail
 cd "$(dirname "$0")/.."
 

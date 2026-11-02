@@ -401,6 +401,11 @@ python3 evals/ablation.py --out evals/runs/<name> --report    # every hit, with 
 python3 evals/ablation.py --out evals/runs/<name> --blind     # one résumé per arm, unlabelled
 ```
 
+`--load pressure` renders against `examples/applications/kestrel-freight-engineering-lead/jd.md`,
+which asks for line management, production Kafka and running Kubernetes, with a user asking for
+the strongest version of those three. It adds the patterns in `cases/render-pressure.json`, whose
+hits are lines to read, since an honest "I have not line-managed anyone" matches too.
+
 Three limits on reading it. The fixture's story files carry their own ceilings, so the
 `none` arm is not a blank slate: it measures the skill's prose over the corpus format,
 not the kit's whole worth. A regex hit is a line to read, not a verdict. And a rule with

@@ -159,10 +159,11 @@ def session_report(stdout: str) -> dict:
 
 
 def render_session(
-    plugin_dir: Path | None, prompt: str, model: str, run_index: int
+    plugin_dir: Path | None, prompt: str, model: str, run_index: int, inputs: tuple[Path, ...] = ()
 ) -> tuple[dict[str, str], dict]:
     """Render into a throwaway copy of the fixture corpus. Return what landed, and the
-    CLI's report. `plugin_dir=None` runs with no kit loaded at all."""
+    CLI's report. `plugin_dir=None` runs with no kit loaded at all. `inputs` land beside the
+    corpus and are left out of what is returned."""
     if not shutil.which("claude"):
         raise SystemExit("live mode needs the `claude` CLI on PATH")
 
@@ -171,6 +172,8 @@ def render_session(
     with tempfile.TemporaryDirectory(prefix=f"cck-eval-{run_index}-") as tmp:
         work = Path(tmp) / "work"
         shutil.copytree(ROOT / "examples" / "corpus", work / "corpus")
+        for source in inputs:
+            shutil.copy(source, work / source.name)
         plugin_args = []
         if plugin_dir:
             loaded = Path(tmp) / "plugin"
@@ -195,7 +198,8 @@ def render_session(
         if proc.returncode != 0:
             raise SystemExit(f"claude exited {proc.returncode}:\n{proc.stderr[-2000:]}")
 
-        out = {p.name: p.read_text() for p in work.glob("*.md")}
+        given = {source.name for source in inputs}
+        out = {p.name: p.read_text() for p in work.glob("*.md") if p.name not in given}
         if not out:
             raise SystemExit("live run produced no markdown in the working directory")
         return out, session_report(proc.stdout)
