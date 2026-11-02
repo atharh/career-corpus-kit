@@ -114,7 +114,7 @@ That folder belongs to the `apply` skill.
    a render against the wrong JD looks exactly like a correct one. If the folder exists, read
    `jd.md` and `fit.md` from it; if it doesn't, offer `/career-corpus:apply` first. Then read
    the JD and name what the role actually rewards, in one or two lines. That is the thesis.
-3. **Read the corpus:** `through-lines.md`, the relevant `background.md` and story files, any
+3. **Read the corpus:** `profile.md`, `through-lines.md`, the relevant `background.md` and story files, any
    `capabilities/` files the role's stack touches, and any `RENDERING DECISION` notes. For a
    tailored render, also read the closest baseline for voice, but source facts from the corpus,
    not from it.

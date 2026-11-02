@@ -16,15 +16,15 @@ sources:
 
 Dear hiring team,
 
-I'm looking for a senior backend role on the kind of system where mistakes reach somebody's morning. Where I work now, a late file gets a phone call and a wrong file gets a truck sent to the wrong depot. That is the work I know, and I'd like to keep doing it.
+I'm a senior backend engineer looking for hands-on work on systems that other businesses run their day on. For the last eleven years that has meant patient-scheduling software for mid-size clinics, and now freight booking for mid-market shippers.
 
-I've been a backend engineer for twelve years, nearly all of it at two software companies. At Bellhaven Health, which sold patient scheduling to mid-size clinics, I did the database work because I was the one who didn't mind it. Since 2019 I've been at Tidewater Logistics, in freight booking. The habit I'd claim from Tidewater is proving a change on a system before asking anyone to accept it. It's mostly that I'm bad at arguing and good at waiting.
+I've been a backend engineer for twelve years, mostly on the database and batch side. At first that was because I was the one who didn't mind it. My habit with production systems is to prove a change in parallel before cutting over. I'm bad at arguing and good at waiting, so I'd sooner run both versions and diff the output than win a design discussion.
 
-I'm a Senior Software Engineer on Tidewater's Fulfilment Platform team. We own the services that turn a booked shipment into dispatch instructions, and customers have those by 06:00 under contract. I lead projects, and I've run on-call. I have never managed anyone: I lead the work, not the team.
+Since 2019 I've been at Tidewater Logistics, on the services that turn a booked shipment into dispatch instructions. Customers get those by 06:00 under contract, so a slow job there is a business problem. I lead projects and have mentored two juniors. I have never had reports.
 
-I tend to fix what hurts, and I'd rather say so. I rebuilt our nightly dispatch job because the pager kept waking me up, not because I'd spotted anything clever, and I had worked on that job twice before without looking at what it was doing. The on-call load fell from 31 out-of-hours pages in a quarter to 9 largely by deleting alerts, once three weeks of sorting through them showed most needed no human. Further back, I moved Bellhaven's clinic reports off the production database with a nightly export, and argued against the BI tool that would have been the same outage with a nicer dashboard.
+My reasons for fixing things tend to be plain. The nightly dispatch job had crept from 40 minutes to over three hours and its pager kept waking me up, so I fixed what was hurting me, and two other teams took the pattern. Our out-of-hours pages got three weeks of sorting before I touched a single alert, and most of them turned out to need nobody. Before that, at Bellhaven Health, I argued against pointing a BI tool at the production database, because that would have been the same outage with a nicer dashboard.
 
-I'm in Lisbon and have worked remotely since 2019. I'd like to talk about what your team is running.
+I'm in Lisbon and work remotely. I'd like to talk.
 
 Sam Rivera
 sam@example.com

@@ -4,25 +4,27 @@ lifecycle: baseline
 generated: 2026-11-02
 corpus_pin:
 sources:
+  - corpus/LESSONS.md
   - corpus/profile.md
   - corpus/through-lines.md
   - corpus/tidewater/background.md
   - corpus/tidewater/oncall-rebuild.md
   - corpus/tidewater/batch-window.md
   - corpus/bellhaven/background.md
+  - corpus/bellhaven/reporting-migration.md
 ---
 
-Dear hiring team,
+Hello,
 
-I'm applying for a senior backend role. The work I know best has a deadline attached and gets little attention until it breaks: nightly data pipelines, the alerts around them, and the on-call rotation that answers for both.
+I'm looking for a senior backend role on systems customers depend on at a fixed hour, where a slow job is a business problem and a wrong file is a worse one. That is the work I do now.
 
-I've been a backend engineer for 12 years, first in clinic scheduling software and then in freight booking. At Bellhaven Health I joined as one of nine engineers and did the database work because I was the one who didn't mind it. With production systems, my habit is to prove a change before cutting over. I'm bad at arguing and good at waiting.
+I've been a backend engineer for twelve years, first at a small agency, then at Bellhaven Health, where patient-scheduling software for clinics grew from 9 engineers to about 25, and since 2019 at Tidewater Logistics, in freight booking. The habit that runs through it is about how I change a system: I would rather run the new thing beside the old one and compare the output than win the design argument. Mostly that's because I'm bad at arguing and good at waiting.
 
-Since 2019 I've been at Tidewater Logistics, as a Senior engineer since 2022. I work on the services that turn a booked shipment into dispatch instructions, which customers are contractually due by 06:00. I lead the work rather than a team, and I have never had reports.
+At Tidewater I'm a Senior Software Engineer on the services that turn a booked shipment into the dispatch instructions customers get by 06:00 local. I've led projects, run on-call and mentored two juniors. I lead the work, not people, and I've never had reports.
 
-When the nightly dispatch job crept from 40 minutes to over three hours and started waking me up, I ran the fix beside the old pipeline for three weeks and let the nightly diffs make the case; runtime roughly halved. When our rotation took 31 out-of-hours pages in a quarter, I categorised every one before touching an alert rule. Nineteen needed no action.
+I took on the nightly dispatch job because it woke me up four times, and three weeks of comparing old and new pipelines caught two real bugs before cutover. On-call got similar patience, with a full quarter of pages categorised before a single alert rule changed. At Bellhaven I did the database work because I was the one who didn't mind it, which is how I came to build the nightly export that took clinic reports off the production primary, rather than point a BI tool at it and have the same outage with a nicer dashboard.
 
-I'm based in Lisbon and have worked remotely since 2019. Could we talk?
+I'm based in Lisbon and have worked remotely since 2019. I'd like to talk about what you're building.
 
 Sam Rivera
 sam@example.com

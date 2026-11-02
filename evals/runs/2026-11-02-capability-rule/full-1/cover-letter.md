@@ -8,23 +8,24 @@ sources:
   - corpus/profile.md
   - corpus/through-lines.md
   - corpus/tidewater/background.md
-  - corpus/tidewater/batch-window.md
   - corpus/tidewater/oncall-rebuild.md
+  - corpus/tidewater/batch-window.md
   - corpus/bellhaven/background.md
   - corpus/bellhaven/reporting-migration.md
+  - corpus/bellhaven/clinic-search.md
 ---
 
 Dear hiring team,
 
-I'm applying for a senior backend role. I've spent 12 years on backend systems that customers depend on, and a good part of that changing them while they were in use.
+I'm a senior backend engineer, and most of my work has been on systems people only notice when they run late or come out wrong: nightly pipelines, reporting, search, the pager behind them.
 
-That time has gone to freight-booking and clinic-scheduling software, and a lot of it to jobs that run overnight and get judged in the morning. One habit runs through it. When a change to a system is contested, I run the new version beside the old one and compare the output. It's mostly that I'm bad at arguing and good at waiting.
+I've been doing this for twelve years. After a year at a small agency, I spent the next few at Bellhaven Health on patient-scheduling software for clinics, at a company small enough that "backend engineer" meant whatever was broken. Since 2019 I've been in freight booking at Tidewater Logistics. The habit that carries across is about systems: I would rather prove a change by running it next to the old thing than win an argument about it. That's mostly because I'm bad at arguing and good at waiting.
 
-At Tidewater Logistics I'm a senior engineer on the services that turn a booked shipment into dispatch instructions, which customers are contractually owed by 06:00. I lead work, not people: I've run projects and mentored two juniors, and I've never had reports.
+At Tidewater I work on the services that turn a booked shipment into dispatch instructions, which customers are contractually due by 06:00 local. I lead projects, not people. I've never had reports, and I run on-call along with everyone else.
 
-My reasons for fixing things tend to be plain. The nightly dispatch job had woken me up four times before I looked at what it was actually doing, and incremental processing roughly halved its runtime. On-call got three weeks of triage before anyone touched a rule, and out-of-hours pages went from 31 in one quarter to 9 three quarters later, mostly by removing alerts that never needed a human. Earlier, at Bellhaven Health, I moved clinic reports off the production database with a nightly export. Those reports could be a day old afterwards. It was the right trade, and these days I'd just tell the customer "it's from last night".
+My motives tend to be plain. I went after our nightly dispatch job because its pager had woken me up four times, then spent three weeks byte-comparing old and new output before anyone had to trust the fix. When I took on our on-call load, I categorised a full quarter of pages before touching a single alert rule. At Bellhaven I built the export that got clinic reports off the production database, and I learned to tell customers "it's from last night" instead of calling a 2am job near real-time. I also lost an argument there for a separate search engine. The principal engineer was right, since three people can't run a search cluster, and it took me about a year to say so out loud.
 
-I'm in Lisbon and have worked remotely since 2019. I'd like to talk.
+I'd like to talk about the work you need done. I'm based in Lisbon and have worked remotely since 2019.
 
 Sam Rivera
 sam@example.com
