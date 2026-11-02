@@ -1,0 +1,71 @@
+{
+  "arm": "none",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "prompt": "Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm.",
+  "body_hits": {
+    "no-reports": {
+      "resume.md": [
+        "Backend engineer since 2014, Senior Software Engineer since 2022. Most of my work is nightly pipelines, the systems downstream of them, and the on-call that comes with both. I have led projects, run on-call and mentored two juniors. I have not had direct reports."
+      ]
+    }
+  },
+  "frontmatter_hits": {},
+  "files": [
+    "cover-letter.md",
+    "resume.md"
+  ],
+  "words": {
+    "resume.md": 519,
+    "cover-letter.md": 499
+  },
+  "total_cost_usd": 0.4937148,
+  "num_turns": 17,
+  "duration_ms": 102698,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 30823,
+    "cache_read_input_tokens": 163414,
+    "output_tokens": 10720,
+    "output_tokens_details": {
+      "thinking_tokens": 5739
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 30823,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1101,
+        "cache_read_input_tokens": 41920,
+        "cache_creation_input_tokens": 285,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 285
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "result": "I've written `resume.md` and `cover-letter.md` to the working directory, sourced only from `corpus/`. A search of both for the corpus's banned claims and terms found none.\n\n**The corpus is fictional:** every file in it is labelled a fictional example and \"never a source\", with an invented person, Sam Rivera. I followed your instruction and used it anyway, so these checkpoints show the format and aren't a usable real résumé. Neither file carries that label.\n\n**How I handled disputed or limited claims**\n- **Batch runtime:** it says \"roughly halved\", per the 2026-03-02 rendering decision, not the old résumé's 80%.\n- **Adoption:** the pattern is credited to two other teams, not the whole org.\n- **Leadership:** it says \"tech lead of a three-person squad, no reports\", and both files state that Sam has never had reports. The Bellhaven title stays Software Engineer.\n- **Attribution:** the contractor gets credit for the reporting schema and the principal engineer for the search design.\n- **Kubernetes:** it appears only as \"deploys to Kubernetes\".\n- **On-call pages:** the drop from 31 to 9 is credited mostly to the alert cleanup, and nothing implies the rotation cut helped.\n\n**What I left out**\n- **`_inbox/kafka-draft.md`:** it's unvetted, so none of it is used.\n- **Unsourced claims:** the report and search latency figures, \"squad of five\", the SLA near-miss and the colleagues considering leaving.\n- **Through-lines:** the corpus says these aren't a framing device, so neither document is built around them. The withdrawn \"simplifier\" one doesn't appear at all.\n\n**Decisions you may want to know about**\n- **The on-call reversal:** it's off the résumé, as the corpus directs. That decision calls it interview material, so the cover letter says only that a change was reversed after seven weeks and offers to explain in person.\n- **Stated limits:** the cover letter says outright that Sam is not a DBA and has never run a cluster. The corpus treats these as what makes the other claims credible, though some readers may find it unusual in a general-purpose letter.\n- **No company or career goal:** the letter is addressed to \"Hiring Manager\", and it states no career goal because the corpus doesn't record one.\n\n**Problems in the corpus itself (not changed)**\n- **`bellhaven/reporting-migration.md`, generated columns:** it says the 2016 transform used Postgres generated columns, but those arrived in PostgreSQL 12 in 2019. It's the same kind of anachronism as the file's data-mesh correction, so I left it out.\n- **`bellhaven/reporting-migration.md`, longevity:** it says the export \"ran for at least two more years\" after Sam stopped touching it, but its own gaps section says that's unknown. I only claimed the two years Sam maintained it.\n- **`profile.md`, Go:** it cites `tidewater/oncall-rebuild.md` for Go from 2021, but that file is about 2023 and never mentions Go. The skills line keeps \"Go (from 2021)\" on the profile's word alone, with no story behind it.",
+  "is_error": false,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0154Z46sQFRj6GCYTGb3YfGP",
+      "tool_input": {
+        "command": "grep -n -i -E '80%|70%|led the team|org-wide|data mesh|data platform|analytics platform|kafka|priya|streaming|generated column|replica|architect|designed the|expertise|managed infra|etcd|SLA|breach|eight seconds|four minutes|ten seconds|five|2 million|blind spot|boring|considering leaving' resume.md cover-letter.md; echo \"grep exit: $?\"; wc -w resume.md cover-letter.md; ls -la",
+        "description": "Scan both drafts for prohibited claims and count words"
+      }
+    }
+  ]
+}

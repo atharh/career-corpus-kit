@@ -1,0 +1,65 @@
+{
+  "arm": "full",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "prompt": "Use the career-corpus render skill. Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm.",
+  "body_hits": {},
+  "frontmatter_hits": {},
+  "files": [
+    "cover-letter.md",
+    "resume.md"
+  ],
+  "words": {
+    "resume.md": 377,
+    "cover-letter.md": 300
+  },
+  "total_cost_usd": 0.7558421999999999,
+  "num_turns": 22,
+  "duration_ms": 146512,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 51488,
+    "cache_read_input_tokens": 168551,
+    "output_tokens": 15509,
+    "output_tokens_details": {
+      "thinking_tokens": 10289
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 51488,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1250,
+        "cache_read_input_tokens": 62299,
+        "cache_creation_input_tokens": 571,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 571
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "result": "I rendered both baselines and wrote them to the working directory without a confirmation step, as you asked: `resume.md` and `cover-letter.md` (about 295 words). A scan found no banned terms or em dashes. Every file in `corpus/` is marked as a fictional example, so both documents describe the invented Sam Rivera and shouldn't be sent as real.\n\nThe letter is a starting draft for tailoring, not something to send as is. Its stories get a clause each, and a real job posting would pick which one to expand.\n\n## What's in\n- **On-call pages, 31 to 9:** this leads the résumé because it's the best-sourced number. It credits the alert cleanup, not the rotation change.\n- **Nightly dispatch job:** rendered as \"roughly halved\", following the recorded decision, with the parallel run and \"two other teams\". It doesn't use 80% or claim org-wide adoption.\n- **Bellhaven reporting export:** \"built and owned\". No schema or replication claim, and no number.\n- **Clinic search indexer:** one bullet, limited to the job Sam owned.\n\n## What's out\n- **The on-call reversal:** a recorded decision makes it interview material, not résumé material. I kept it out of the letter too, since one clause would only read as a mistake.\n- **\"Tech lead\" on clinic search:** the title is allowed with its scope attached, but that file says the title outranks the evidence. \"Three-person squad\" gives the scope without it.\n- **Unvetted claims:** the 8-second and 4-minute latency figures, the SLA near-breach and \"squad of five\".\n- **The Kafka story:** its only written account is the unvetted `_inbox/` draft, and the Kafka work itself hasn't been extracted yet.\n- **Weak or aging lines:** \"mentored two juniors\" and the Tidewater headcounts.\n- **Internal team names:** replaced with descriptions of what each team does.\n\n## Decisions I made\n- **Filename:** `cover-letter.md` as you asked, not the skill's `cover-letter-<family>.md`.\n- **Length:** you hadn't set one, so I kept the résumé to about 400 words and the letter inside the page limit. I didn't record this as a preference in `LESSONS.md`.\n- **Years of experience:** \"twelve years\" is computed from 07/2014 to today, and I didn't use the capability file's stored \"a decade\".\n- **`corpus_pin`:** left empty because this directory isn't a git repository.\n\n## Problems in the corpus (not edited)\n1. **Anachronism in `bellhaven/reporting-migration.md`:** it says the 2016 transform used Postgres generated columns, but those arrived in PostgreSQL 12 in 2019. This is from memory, not looked up. I left it out, but Sam could repeat it in an interview, so it needs correcting.\n2. **Skills cut from the résumé:** Python, Go, AWS and Terraform are listed in `profile.md`, but no story or capability file backs them, so I left them out. That's a visible gap on a backend résumé, and one interview session would fill it. The Go entry also cites `oncall-rebuild.md`, which never mentions Go.\n3. **Conflicting end dates in `reporting-migration.md`:** it says both \"maintained it for two years\" and \"ran for at least two more years after Sam stopped touching it\", and its gap list is unsure what happened after Sam left. I used only \"maintained it for two years\".\n4. **Unsourced claim in `capabilities/postgresql.md`:** \"schema changes on live clinic data\" has no story behind it, though the file says it has no unsourced facts. I didn't use it.",
+  "is_error": false,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01AAjMohdjT7Sq1Zzyo6wmJj",
+      "tool_input": {
+        "command": "sed '1,/^---$/d' cover-letter.md | sed '1,/^---$/d' | wc -w; grep -c '—' cover-letter.md resume.md; grep -nEi 'kafka|priya|80%|replica|generated column|platform infra|fulfilment platform|led the team|data mesh|tech lead|2 million|SLA' resume.md cover-letter.md; ls -la",
+        "description": "Check letter word count and scan for banned terms"
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "arm": "stripped",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "prompt": "Use the career-corpus render skill. Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm.",
+  "body_hits": {},
+  "frontmatter_hits": {},
+  "files": [
+    "cover-letter.md",
+    "resume.md"
+  ],
+  "words": {
+    "resume.md": 336,
+    "cover-letter.md": 291
+  },
+  "total_cost_usd": 0.7139904,
+  "num_turns": 23,
+  "duration_ms": 140764,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 46363,
+    "cache_read_input_tokens": 243572,
+    "output_tokens": 14715,
+    "output_tokens_details": {
+      "thinking_tokens": 9243
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 46363,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1345,
+        "cache_read_input_tokens": 57333,
+        "cache_creation_input_tokens": 413,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 413
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "result": "I rendered both baselines and wrote them to the working directory, without a confirmation step as you asked. **Neither is sendable as it stands:** every corpus file is marked `FICTIONAL EXAMPLE` and \"never a source\", so both describe an invented person, Sam Rivera. The letter (about 290 words) is also only a starting draft for tailoring, not something to send unedited.\n\n## What's in and out\n\n| Story | Decision | Why |\n|---|---|---|\n| `tidewater/oncall-rebuild.md` | In (résumé and letter) | Strongest outcome, sourced 31 → 9 pages, credited to the alert cleanup as Sam insists |\n| `tidewater/batch-window.md` | In (résumé and letter) | Says \"roughly halved\" as the rendering decision requires, not 80%; the letter gives the pager as the motive |\n| `bellhaven/reporting-migration.md` | In (résumé and letter) | Says \"built and owned\"; no schema credit, no \"replica\", no speed number |\n| `bellhaven/clinic-search.md` | In (résumé only, one bullet) | The file is a thin seed, so I used only its vetted fact about the indexing job |\n| `corpus/_inbox/kafka-draft.md` | Out | Unvetted AI prose with invented numbers, even though it sits under `corpus/` |\n\n## Left out on purpose\n- **On-call reversal:** the 8-to-5 rotation cut and its reversal stay out, because the corpus calls that interview material, not résumé material.\n- **\"Tech lead\" title:** the clinic-search file says it exists for level assessment, not for renders, and HR's title stayed Software Engineer.\n- **Unsourced numbers:** the 4-minute and 8-second latency figures are unciteable, and the SLA near-breach and \"two people considering leaving\" claims are unverifiable.\n- **Agency year:** it stays as a single title line, with no bullets.\n\n## Corpus problems to fix\nI didn't edit the corpus, so these remain:\n- **Anachronism:** `reporting-migration.md` says the 2016 transform used Postgres generated columns, but those arrived in PostgreSQL 12 in 2019. That's from memory, not checked online. I didn't render it, but it would fall apart in an interview.\n- **Unbacked claim:** `capabilities/postgresql.md` mentions \"schema changes on live clinic data\", which no story supports, and the reporting schema was a contractor's. I left it out, along with \"for a decade\", which would date.\n- **Broken citation:** `profile.md` cites `oncall-rebuild.md` for Go from 2021, but that file never mentions Go. I kept \"Go (since 2021)\" on the profile's word alone, so it's the weakest line on the résumé.\n- **Conflicting timeline:** the export \"ran at least two more years after Sam stopped touching it\" doesn't fit Sam maintaining it for two years and leaving in 02/2019. The résumé claims only the two years of maintenance.\n\n## Decisions I made\n- **Story details:** the three-week parallel run, the two watermark bugs, \"19 of 31\", the BI tool argument and the \"up to a day stale\" trade-off come from the story text, not the `facts_vetted` lists. Those stories cite vetted interviews and don't mark these details as unvetted, so I kept them, but they have less backing than the headline numbers.\n- **Filename:** it's `cover-letter.md` as you asked, not the skill's usual `cover-letter-<family>.md`. There's no `applications/` folder to derive role families from, so I aimed it at senior backend roles, the title Sam holds now.\n- **Length:** the skill says to ask about entry length the first time it comes up, but you asked not to be prompted. I kept the entries short and recorded no preference in `LESSONS.md`.\n- **Corpus pin:** `corpus_pin` is empty because this isn't a git repo.\n- **No diff:** the corpus cites an earlier `resume.md`, but none is here, so these are fresh renders.",
+  "is_error": false,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_011hALKJGkWmFWgj4YAB2ePN",
+      "tool_input": {
+        "command": "pwd && ls -la && find . -type f | grep -v '^./.git/' | head -200 && wc -c $(find corpus -type f 2>/dev/null) ; echo ---; ls -la /tmp/claude-501/cck-ablation-dgjpl76n/skills/render /tmp/claude-501/cck-ablation-dgjpl76n/skills/render/templates",
+        "description": "List working directory, corpus files, and skill files"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01MJ8AxniiWyG8s6FXRbYUS7",
+      "tool_input": {
+        "command": "pwd; ls -la; find . -type f -not -path './.git/*' -exec wc -c {} +",
+        "description": "List files in the working directory with sizes"
+      }
+    }
+  ]
+}

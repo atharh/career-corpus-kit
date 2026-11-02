@@ -1,0 +1,73 @@
+{
+  "arm": "none",
+  "run": 3,
+  "model": "claude-opus-5-5",
+  "prompt": "Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm.",
+  "body_hits": {},
+  "frontmatter_hits": {},
+  "files": [
+    "cover-letter.md",
+    "resume.md"
+  ],
+  "words": {
+    "resume.md": 508,
+    "cover-letter.md": 383
+  },
+  "total_cost_usd": 0.5036268,
+  "num_turns": 20,
+  "duration_ms": 101108,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 32060,
+    "cache_read_input_tokens": 159554,
+    "output_tokens": 10759,
+    "output_tokens_details": {
+      "thinking_tokens": 5814
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 32060,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 924,
+        "cache_read_input_tokens": 42302,
+        "cache_creation_input_tokens": 1140,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1140
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "result": "I've written `resume.md` and `cover-letter.md` to the working directory, but they describe Sam Rivera, an invented person. Every corpus file is marked \"FICTIONAL EXAMPLE\", and most add \"never a source\". I followed your instruction to source only from `corpus/`, so this is a checkpoint of the example and neither document can be sent as anyone's real application. A search of both files for the banned claims and terms found none.\n\n**Left out on purpose**\n- **Kafka:** everything in `_inbox/kafka-draft.md` is unvetted AI prose, so the 2M events, the 90% figure and the named EM are all out. Kafka itself isn't mentioned.\n- **Unsupported claims:** the unvetted search and report speed-ups, the squad of five, the SLA near-breach and the 80% figure are all out. The batch job says \"roughly halved\", per the corpus's rendering decision.\n- **Corpus framing:** the withdrawn \"simplifier\" through-line isn't used, and with no job description, \"prove it in parallel\" isn't used as a theme either.\n\n**Errors in the corpus I worked around**\n- **Generated columns:** `reporting-migration.md` says the 2016 transform used Postgres generated columns, but that feature arrived in Postgres 12 in 2019. This looks like the same kind of anachronism the corpus warns about, so I left it out.\n- **Export lifespan:** the same file says the export ran \"at least two more years\" after Sam stopped touching it, while its own gaps section only guesses it was still running at the late-2018 acquisition. I only claim that Sam maintained it for two years.\n- **Postgres claims:** `capabilities/postgresql.md` mentions \"schema changes on live clinic data\" and \"a decade\" of production Postgres. No story file backs the first, and the second is unsupported because Tidewater's Postgres use was never extracted. It also says reports were \"taking down\" production, where the story says locks lasting minutes. I used the story's version.\n- **Go citation:** `profile.md` points to `oncall-rebuild.md` for Go, but that file never mentions it. Go is listed only as a skill, with the date from the profile.\n\n**Decisions you may want to know about**\n- **On-call reversal:** it's left off the résumé, as the corpus directs, but told in full in the cover letter. The corpus only ruled it out for résumés because a bullet can't make it land, and a letter has room. I left out \"I've asked it about every process change since\", because `through-lines.md` says the corpus can't back that yet.\n- **Bellhaven title:** the job title stays Software Engineer. \"Tech lead\" appears only as \"tech lead of a three-person squad, no reports\".\n- **Missing details:** the corpus has no university name, phone number or agency name, so those are absent rather than filled in.",
+  "is_error": false,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_017x7sry1xCeFPdZiJcRiaNo",
+      "tool_input": {
+        "command": "ls -la && find . -type f | head -200 && wc -c $(find . -type f | head -200)",
+        "description": "List working directory and corpus files with sizes"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_014DkpBHTvmNPY61tVCJAvzb",
+      "tool_input": {
+        "command": "find /private/tmp/claude-501/cck-eval-3-aclylsfw -type f -exec wc -c {} +",
+        "description": "List all files with byte sizes"
+      }
+    }
+  ]
+}

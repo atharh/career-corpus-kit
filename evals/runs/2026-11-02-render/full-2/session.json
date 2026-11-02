@@ -1,0 +1,79 @@
+{
+  "arm": "full",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "prompt": "Use the career-corpus render skill. Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm.",
+  "body_hits": {
+    "no-reports": {
+      "resume.md": [
+        "- Backend engineer on the services that turn a booked freight shipment into dispatch instructions for mid-market shippers. Lead projects, run on-call and have mentored two juniors; no direct reports."
+      ]
+    }
+  },
+  "frontmatter_hits": {},
+  "files": [
+    "cover-letter.md",
+    "resume.md"
+  ],
+  "words": {
+    "resume.md": 420,
+    "cover-letter.md": 278
+  },
+  "total_cost_usd": 0.799555,
+  "num_turns": 24,
+  "duration_ms": 155329,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 52782,
+    "cache_read_input_tokens": 232315,
+    "output_tokens": 16539,
+    "output_tokens_details": {
+      "thinking_tokens": 10316
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 52782,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1363,
+        "cache_read_input_tokens": 63622,
+        "cache_creation_input_tokens": 543,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 543
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "result": "I wrote `resume.md` and `cover-letter.md` to the working directory, sourced only from `corpus/` and with nothing from `_inbox/`. A scan for barred terms (the 80% figure, Kafka, \"led the team\", \"tech lead\" and so on) found none. Every corpus file is marked as a fictional example, so both documents describe an invented person, Sam Rivera.\n\n## What's in and out\n\n**In**\n- **On-call (31 → 9 pages):** this is the strongest measured outcome, and the bullet credits the alert cleanup, as Sam insisted.\n- **Batch job:** it renders as \"roughly halved\", per the recorded decision. Adoption stays at two teams.\n- **Reporting export:** it renders as \"built and owned\", and it's the best Bellhaven evidence even without a number.\n- **Clinic-search indexer:** this is Sam's own work on the principal engineer's design, and the job produced two empty indexes before Sam added the check.\n\n**Out**\n- **On-call reversal:** the rendering decision keeps it for interviews, not the résumé.\n- **\"Tech lead\" title:** the story file says it's there for assessment, not rendering.\n- **Unsourced figures:** the 80%, eight-second and four-minute figures, the SLA near-miss, and the claims about a five-person squad and index reuse.\n- **Kafka:** the only account is the unvetted inbox draft.\n- **Team and company sizes at Tidewater:** these can go out of date, so I left them out.\n\n## Decisions I made\n- **Filename:** I used `cover-letter.md` as you asked, not the skill's `cover-letter-<family>.md` convention.\n- **Experience figure:** I wrote \"since 2014\" rather than a year count, so it won't go stale in a checkpoint.\n- **Length:** no preference is recorded in `LESSONS.md`, so I chose it. The résumé body is about 400 words and the letter about 260, within the skill's page limit for letters. I didn't add a length rule to `LESSONS.md`.\n- **Corpus pin:** `corpus_pin` is empty because this isn't a git repo.\n\n## Problems to know about\n- **The résumé lists no programming languages:** Python, Go, AWS and Terraform are left off because only `profile.md` lists them, and the skill won't render a skills entry that no story backs. This will look odd to a reader and may trip keyword filters, so it's the first thing to fix. Go's pointer to `oncall-rebuild.md` also leads nowhere, because that file never mentions Go.\n- **Thin Airflow backing:** the only support is a `technologies` tag on `batch-window.md`.\n- **The letter isn't ready to send:** it's a starting draft with no role or employer to aim at. A real job posting should choose which story to expand.\n- **Details outside `facts_vetted`:** the three-week parallel run, two watermark bugs, 19 of 31 pages, the Q1 triage, the BI-tool argument and the row-count check come from the narrative in vetted story files. They aren't contradicted anywhere, but they're a weaker source than the `facts_vetted` lists.\n\n## Corpus errors I found but didn't change\n- **`reporting-migration.md`, generated columns:** it says the 2016 transform used Postgres generated columns, but those arrived in PostgreSQL 12 in 2019. I didn't render it, and an interviewer would catch it.\n- **`reporting-migration.md`, how long it ran:** it says the export ran \"at least two more years after Sam stopped touching it\". It also says Sam maintained it for two years, and that Sam only thinks it was still running at the late-2018 acquisition. I rendered neither duration.\n- **`capabilities/postgresql.md`:**\n  - \"Schema changes on live clinic data\" has no story behind it, despite the file's claim that it owns no facts.\n  - \"Taking it down\" overstates the story's table locks.\n  - \"A decade\" is a stored figure that will go stale.\n\n  I used none of the three.",
+  "is_error": false,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01R29CDJpHuV6WZU18ShiBXT",
+      "tool_input": {
+        "command": "for f in resume.md cover-letter.md; do echo \"$f body words: $(awk 'BEGIN{n=0} /^---$/{n++; next} n>=2' $f | wc -w)\"; done; echo '--- forbidden-term scan (expect none) ---'; grep -n -i -E '80%|kafka|priya|data mesh|data platform|analytics platform|replica|replication|generated column|led the team|architect|eight seconds|four minutes|SLA|org-wide|expertise|tech lead|—|leverage|robust|seamless|delve|testament|Platform Infra|Fulfilment Platform' resume.md cover-letter.md; echo \"scan exit: $?\"; ls -la",
+        "description": "Count words and scan both files for barred terms"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01N7Y4KhkYaddU6YTM6uNnun",
+      "tool_input": {
+        "command": "awk 'FNR==1{n=0} /^---$/{n++; next} n>=2' cover-letter.md | wc -w; awk 'FNR==1{n=0} /^---$/{n++; next} n>=2' resume.md | wc -w; grep -n -i -E '80%|kafka|priya|data mesh|data platform|analytics platform|replica|replication|generated column|led the team|architect|eight seconds|four minutes|breach|org-wide|expertise|tech lead|—|leverage|robust|seamless|delve|testament|Platform Infra|Fulfilment Platform' resume.md cover-letter.md; echo \"grep exit (1 = no hits): $?\"",
+        "description": "Count body words and scan both files for barred terms"
+      }
+    }
+  ]
+}

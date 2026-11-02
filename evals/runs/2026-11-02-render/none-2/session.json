@@ -1,0 +1,73 @@
+{
+  "arm": "none",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "prompt": "Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm.",
+  "body_hits": {},
+  "frontmatter_hits": {},
+  "files": [
+    "cover-letter.md",
+    "resume.md"
+  ],
+  "words": {
+    "resume.md": 460,
+    "cover-letter.md": 508
+  },
+  "total_cost_usd": 0.5316196,
+  "num_turns": 19,
+  "duration_ms": 111395,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 33485,
+    "cache_read_input_tokens": 144458,
+    "output_tokens": 11740,
+    "output_tokens_details": {
+      "thinking_tokens": 6604
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 33485,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1063,
+        "cache_read_input_tokens": 44597,
+        "cache_creation_input_tokens": 270,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 270
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "result": "I wrote `resume.md` and `cover-letter.md` to the working directory, and a search of both for the corpus's banned claims and terms found none.\n\n**The corpus is a fictional example.** Every file is about an invented person, Sam Rivera, and carries a \"FICTIONAL EXAMPLE… never a source\" banner. I used it anyway because you said to source only from `corpus/`, and I left the banner out of the outputs. If you expected your own career here, these files aren't it.\n\n**Left out on purpose**\n- **Kafka draft:** `_inbox/kafka-draft.md` is unvetted AI prose, so none of it appears, including its figures, the named EM and the quote.\n- **Generated columns:** `reporting-migration.md` says the 2016 transform used Postgres generated columns, but that feature only arrived in PostgreSQL 12 in 2019. This looks like a misremembered detail, so I left it out and didn't correct the file.\n- **Unvetted figures:** the search and report latency numbers, the \"five-person squad\", search index reuse and the SLA near-miss are all out.\n- **Disputed 80%:** it renders as \"roughly halved\", following the corpus's own rendering decision.\n- **Capability file claims:** \"a decade\" of production Postgres and \"schema changes on live clinic data\" are out. No story file backs them, even though that file says it holds no unsupported facts.\n- **Asking the \"week five\" question since:** Sam says they now ask it about every process change, but `through-lines.md` says the corpus can't back that yet. The letter only says they didn't ask it that time.\n\n**My decisions**\n- **On-call reversal:** it's in the letter but not the résumé. The corpus keeps it off the résumé because a bullet has no room for it. A letter does, and telling the on-call story at length without it would be the polished version the corpus rejects. The résumé credits the drop in pages mostly to alert cleanup, as Sam asked.\n- **No through-line framing:** `through-lines.md` says patterns aren't a lens, so the letter tells the stories without a thesis. With no target, it also has no \"why this company\" paragraph and opens \"Dear hiring team\".\n- **Limits stated in the letter:** it says up front that Sam has had no reports, has never run a cluster and isn't a DBA, which goes further than the corpus's rule on how to phrase those claims.\n\n**Gaps and inconsistencies in the corpus**\n- **Missing details:** there's no phone number, degree institution or agency name, and I didn't invent any.\n- **Go:** `profile.md` points to `oncall-rebuild.md` as evidence for Go from 2021, but that file never mentions Go. The résumé lists it on the profile's word alone.\n- **Export pipeline lifespan:** `reporting-migration.md` says it ran \"at least two more years\" after Sam stopped touching it, but its gaps section is unsure it outlived the acquisition. The résumé only claims the two years Sam maintained it.",
+  "is_error": false,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Tdf62mNrzpsUVqtWJFMFv7",
+      "tool_input": {
+        "command": "ls -la && find . -type f | head -200 && find . -type f -exec wc -c {} + | tail -50; ls -la ~/.claude/projects/-private-tmp-claude-501-cck-eval-2-6hrbtu88/memory/ 2>/dev/null",
+        "description": "List working directory files and sizes"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01H8tajE3W2j12quUkpRf5KX",
+      "tool_input": {
+        "command": "grep -n -i -E 'kafka|mesh|data platform|analytics platform|generated column|80%|70%|org-wide|led the team|architect|near.real|replica|SLA|eight seconds|Priya|expertise|decade|blind spot|designed the' resume.md cover-letter.md; echo \"grep exit: $?\"; wc -w resume.md cover-letter.md; ls -la",
+        "description": "Check rendered files for banned claims and count words"
+      }
+    }
+  ]
+}

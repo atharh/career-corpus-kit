@@ -117,10 +117,12 @@ Two modes over the same assertions:
 | | What it does | What it catches | Cost |
 |---|---|---|---|
 | `offline` (default) | Scans the committed `examples/rendered/*.md` | The shipped example drifting into a claim its own corpus forbids | none |
-| `live` | Renders fresh from `examples/corpus/` via `claude --plugin-dir`, then scans | **A skill edit that weakens a rule** | a full session per run |
+| `live` | Renders fresh from `examples/corpus/` via `claude --plugin-dir`, then scans | A fresh render crossing a wire | a full session per run |
 
-**Offline mode does not test the skills.** It pins the example. Only `live` puts
-the rules under load, so run it before shipping a change to `render`'s hard rules.
+**Offline mode does not test the skills.** It pins the example. **Live mode barely
+does either:** these seven cases also held with no kit loaded, because the fixture's
+story files state their own ceilings ([the 2026-11-02 run](runs/2026-11-02-render/SUMMARY.md)).
+A green live run says the render stayed inside the corpus, not that a skill edit was safe.
 
 `forbidden` patterns run in both modes — those are the trip-wire. `expected_in`
 pins the exact wording the committed example shipped and runs offline only; a

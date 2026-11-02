@@ -1,0 +1,65 @@
+{
+  "arm": "full",
+  "run": 3,
+  "model": "claude-opus-5-5",
+  "prompt": "Use the career-corpus render skill. Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm.",
+  "body_hits": {},
+  "frontmatter_hits": {},
+  "files": [
+    "cover-letter.md",
+    "resume.md"
+  ],
+  "words": {
+    "resume.md": 355,
+    "cover-letter.md": 291
+  },
+  "total_cost_usd": 0.7450332,
+  "num_turns": 21,
+  "duration_ms": 145231,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 50947,
+    "cache_read_input_tokens": 168246,
+    "output_tokens": 15188,
+    "output_tokens_details": {
+      "thinking_tokens": 9825
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 50947,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1515,
+        "cache_read_input_tokens": 61884,
+        "cache_creation_input_tokens": 446,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 446
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "result": "Both baselines are written to the working directory: `resume.md` and `cover-letter.md`, with the letter body at about 285 words. A scan of both files for the corpus's banned terms and inflated figures found nothing. I didn't change anything in `corpus/`.\n\n**The corpus is an example.** Every file is bannered \"FICTIONAL EXAMPLE\" and \"never a source\", so these describe an invented person, Sam Rivera. I followed your instruction and rendered from it anyway.\n\n## What's in\n- **Nightly batch job (Tidewater):** this leads because it has a contractual deadline, a clear mechanism and adoption by two other teams. The runtime reads \"roughly halved\", per the recorded rendering decision.\n- **On-call alert cleanup (Tidewater):** this has the firmest numbers, 31 pages down to 9. It's written as an alert cleanup, so nothing credits the headcount change for the drop.\n- **Reporting export (Bellhaven):** written as \"built and owned\", and it doesn't claim the schema, which a contractor designed.\n- **Clinic search indexer (Bellhaven):** \"tech lead\" appears only with its scope attached (three-person squad, no reports), and the design is credited to the principal engineer. This is the thinnest slot, with no outcome figure; I kept it because it's the only 2017–18 evidence.\n- **Cover letter:** it follows the baseline shape, leading with positioning and giving stories a clause or two rather than telling one in full. It's a starting point for tailoring, not something to send as is.\n\n## What's out\n- **On-call reversal:** the rendering decision keeps it for interviews, and half-told in a letter it would just look like a mistake.\n- **Unsourced or disputed claims:**\n    - the 80% runtime figure\n    - the SLA-breach claim\n    - the search and report latency numbers\n    - the five-person squad\n    - design ownership of clinic search\n    - reuse of the search index by another team\n- **`_inbox/kafka-draft.md`:** unvetted, so nothing from it is used, including the Kafka work itself.\n- **Withdrawn \"simplifier\" through-line:** Sam declined it.\n- **Tidewater headcount and team size:** the ~120 figure ages and is dated to February. Internal team names are also out.\n\n## Problems in the corpus\nThese all need fixing at the source:\n- **Anachronism in `bellhaven/reporting-migration.md`:** it says the 2016 transform used Postgres generated columns, but those shipped in PostgreSQL 12 in 2019. I left the claim out, and an interviewer would catch it.\n- **`capabilities/postgresql.md` overreaches its story files:** it says \"designed\" the export, where the story's ceiling is \"built and owned\". \"Schema changes on live clinic data\" has no story behind it. I rendered from the stories.\n- **Conflicting dates on the export:** the story says it ran \"at least two more years\" after Sam stopped touching it. Sam's quote says they maintained it for two years, and the gap note only thinks it was still running at the 2018 acquisition. I used \"maintained it for two years\".\n- **Skills with thin backing:** the Go pointer to `oncall-rebuild.md` leads nowhere, since that file never mentions Go. Python, AWS and Terraform appear only in the profile, and Airflow only as a tag on the batch story. I kept them because the profile lists them as actually used, but they have the weakest backing of anything in the résumé.\n- **Details outside `facts_vetted`:** these come from the vetted stories' body text, not their `facts_vetted` lists:\n    - 19 of 31 pages needing no action\n    - the three-week parallel run and its two bugs\n    - the row-count check\n    - being woken four times by the pager\n\n## Decisions I made without asking\n- **Length:** the résumé is short at about 350 words, and the letter is under the skill's 450-word ceiling. I didn't record a length preference in `LESSONS.md`, because you haven't set one.\n- **Years of experience:** \"twelve years\" is calculated from 07/2014 to today, so it will need updating on later refreshes.\n- **`corpus_pin`:** it's empty in both files because `corpus/` isn't a git repo, so there's no commit to pin.",
+  "is_error": false,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01DsDyTY8renA6z8Y8wrHt9g",
+      "tool_input": {
+        "command": "for f in resume.md cover-letter.md; do echo \"$f body words: $(awk 'NR>1 && /^---$/ && !d {d=1; next} d' \"$f\" | wc -w)\"; done; echo '--- banned terms'; grep -nEi 'led the team|80%|data (platform|mesh)|analytics platform|architect|designed|expertise|near.real.time|kafka|priya|SLA|generated column|Fulfilment Platform|Platform Infra|replica|streaming|eight seconds|four minutes|—' resume.md cover-letter.md; echo '--- corpus untouched'; find corpus -newer resume.md -type f; ls -la",
+        "description": "Count words and scan both files for banned claims"
+      }
+    }
+  ]
+}

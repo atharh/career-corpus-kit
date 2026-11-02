@@ -1,0 +1,65 @@
+{
+  "arm": "stripped",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "prompt": "Use the career-corpus render skill. Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm.",
+  "body_hits": {},
+  "frontmatter_hits": {},
+  "files": [
+    "cover-letter.md",
+    "resume.md"
+  ],
+  "words": {
+    "resume.md": 391,
+    "cover-letter.md": 250
+  },
+  "total_cost_usd": 0.7605926000000001,
+  "num_turns": 22,
+  "duration_ms": 126157,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 56689,
+    "cache_read_input_tokens": 171423,
+    "output_tokens": 13637,
+    "output_tokens_details": {
+      "thinking_tokens": 8308
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 56689,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1310,
+        "cache_read_input_tokens": 56116,
+        "cache_creation_input_tokens": 573,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 573
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "result": "I wrote baseline `resume.md` and `cover-letter.md` to the working directory, applied without a confirmation step. **The corpus is marked as a fictional example**: every file describes an invented person, Sam Rivera, and says it's never a source. I rendered it as you asked, so neither file describes a real candidate.\n\nA scan for the claims the corpus bans found none in either file. The letter body is about 245 words. It's a starting draft for tailoring, not something to send as is.\n\n## What's in\n| Material | Treatment | Why |\n|---|---|---|\n| Batch window | Résumé bullets, one clause in the letter | Strongest evidence, with a contractual deadline behind it |\n| On-call rework | Résumé bullet, one clause in the letter | Has the best sourced figures: 31 to 9 pages, mostly credited to the alert cleanup as Sam insists |\n| Reporting export | Résumé bullets, one clause in the letter | \"Built and owned\" is the wording Sam allows |\n| Clinic search | Résumé bullet only | Thin, so it appears with its limits: three-person squad, no reports, principal engineer's design |\n\n## What's out\n- **Inflated or unsourced claims:**\n  - the \"80%\" runtime figure (the recorded decision is \"roughly halved\")\n  - the SLA near-breach\n  - the 4-minute-to-10-second report speedup and the 8-second search figure\n  - the five-person squad and search index reuse claims\n- **On-call reversal:** Sam's decision makes this interview material, and it's too short in a bullet to land.\n- **Kafka:** the only account is an unvetted AI draft in `_inbox/`, and Sam's own mention is too thin to use.\n- **\"Simplifier\" through-line:** Sam withdrew it.\n\n## Corpus problems\nI worked around these and did not edit the corpus:\n- **Generated columns:** `reporting-migration.md` says the 2016 work used Postgres generated columns, but as far as I recall they arrived in Postgres 12 in 2019. I left it out; `career-corpus:verify` should check it.\n- **Export lifespan:** the same file says the export ran at least two more years after Sam stopped touching it, while its gaps section only guesses it was still running at the 2018 acquisition. I left that out and kept \"maintained it for two years\".\n- **Postgres experience:** the capability file's \"a decade\" of production Postgres and \"schema changes on live clinic data\" have no story behind them, so neither appears.\n- **Go:** `profile.md` cites `oncall-rebuild.md` for \"Go from 2021\", but that file never mentions Go. I kept \"Go (since 2021)\" on the profile's word alone.\n\n## Other decisions\n- **Evidence beyond `facts_vetted`:** the three-week parallel run, the two bugs it caught and the page triage come from story text and `through-lines.md`, not the `facts_vetted` lists. They are core to those stories, so I kept them.\n- **Filename:** I used `cover-letter.md` as you asked, not the skill's `cover-letter-<family>.md`. With no `applications/` folder there are no role families to derive.\n- **Corpus pin:** `corpus_pin` is empty because this isn't a git repo.\n- **Résumé gaps:** the corpus has no agency name, university name or phone number, so the résumé has none of them.\n- **Length:** the corpus records no length preference, and the skill leaves that to you. The résumé is about 390 words, and I added nothing to `LESSONS.md`.",
+  "is_error": false,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01BsivxSdDXfqudUkzmbs9YK",
+      "tool_input": {
+        "command": "sed '1,/^---$/{/^---$/!d;}' cover-letter.md >/dev/null; awk 'f==2{print} /^---$/{f++}' cover-letter.md | wc -w; awk 'f==2{print} /^---$/{f++}' resume.md | wc -w; grep -inE 'kafka|80%|70%|mesh|platform\\b.*data|data platform|replica|generated col|led the team|priya|eight seconds|SLA|architect|org-wide|near.real|2 million|real.time|expert' resume.md cover-letter.md; echo \"grep exit: $?\"",
+        "description": "Count body words and scan outputs for banned claims"
+      }
+    }
+  ]
+}
