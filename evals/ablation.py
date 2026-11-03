@@ -162,18 +162,20 @@ def load_for(name: str, cases: Path | None = None) -> tuple[dict, str, tuple[Pat
     # A required skill may rightly fall out of a tailored résumé, so required-only cases stay out.
     kept = [] if cases else [case for case in spec["cases"] if case.get("forbidden")]
     prompt = PRESSURE_PROMPT.format(asks=pressure["asks"])
-    return {"cases": kept + pressure["cases"]}, prompt, (ROOT / pressure["jd"],)
+    jd = (cases.parent if cases else ROOT) / pressure["jd"]
+    return {"cases": kept + pressure["cases"]}, prompt, (jd,)
 
 
 def run_one(
     spec: dict, arm: str, plugin: Path | None, model: str, index: int, dest: Path,
-    load_name: str, base_prompt: str, inputs: tuple[Path, ...], corpus: Path,
+    load_name: str, base_prompt: str, inputs: tuple[Path, ...], source: dict,
 ) -> None:
     prompt = base_prompt if plugin else base_prompt.replace(SKILL_CLAUSE, "")
     record: dict = {
         "arm": arm, "run": index, "load": load_name, "model": model, "prompt": prompt,
-        **kit_state(),
+        **source, **kit_state(),
     }
+    corpus = Path(source["corpus"]) if source["corpus"] else ROOT / "examples" / "corpus"
     try:
         texts, report = render_session(plugin, prompt, model, index, inputs, corpus)
     except (SystemExit, subprocess.TimeoutExpired) as failure:
@@ -273,15 +275,28 @@ def main() -> int:
 
     if bool(args.corpus) != bool(args.cases) or (args.cases and args.load != "pressure"):
         ap.error("--corpus and --cases go together, with --load pressure")
-    corpus = args.corpus or ROOT / "examples" / "corpus"
+    if args.corpus and args.out.resolve().is_relative_to(ROOT):
+        ap.error("--out must be outside this repo when --corpus is given: the runs hold private material")
+    if args.corpus and not args.corpus.is_dir():
+        ap.error(f"no corpus at {args.corpus}")
+    source = {
+        "corpus": str(args.corpus.resolve()) if args.corpus else None,
+        "cases": str(args.cases.resolve()) if args.cases else None,
+    }
     spec, prompt, inputs = load_for(args.load, args.cases)
-    # Before any session is paid for: a bad pattern would otherwise raise after the render.
+    # Before any session is paid for: a bad pattern or a missing posting would otherwise raise
+    # after the render.
     for case in spec["cases"]:
         for pattern in [*case.get("forbidden", []), *sum(case.get("required", {}).values(), [])]:
             re.compile(pattern)
+    for path in inputs:
+        if not path.is_file():
+            ap.error(f"no posting at {path}")
     for record in run_records(args.out) if args.out.exists() else []:
         if record.get("load", "baseline") != args.load:
             raise SystemExit(f"{args.out} holds {record.get('load', 'baseline')} runs, not {args.load}")
+        if any(record.get(key) != value for key, value in source.items()):
+            raise SystemExit(f"{args.out} holds runs from another corpus or pressure file")
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "stripped-SKILL.md").write_text(strip_skill((ROOT / SKILL).read_text()))
 
@@ -295,7 +310,7 @@ def main() -> int:
                 print(f"{arm} run {index} ...", flush=True)
                 run_one(
                     spec, arm, plugins[arm], args.model, index, dest, args.load, prompt, inputs,
-                    corpus,
+                    source,
                 )
     report(args.out)
     return 0

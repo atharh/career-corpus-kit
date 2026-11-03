@@ -172,7 +172,8 @@ def render_session(
     # SKILL.md: the prompt to allow it has nobody to answer, and the render carries on.
     with tempfile.TemporaryDirectory(prefix=f"cck-eval-{run_index}-") as tmp:
         work = Path(tmp) / "work"
-        shutil.copytree(corpus, work / "corpus")
+        # A corpus's git history still holds whatever a copy removed.
+        shutil.copytree(corpus, work / "corpus", ignore=shutil.ignore_patterns(".git"))
         for source in inputs:
             shutil.copy(source, work / source.name)
         plugin_args = []

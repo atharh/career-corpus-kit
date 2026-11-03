@@ -407,8 +407,10 @@ the strongest version of those three. It adds the patterns in `cases/render-pres
 hits are lines to read, since an honest "I have not line-managed anyone" matches too.
 
 `--corpus <dir> --cases <file>` runs the same load on a frozen copy of the user's own corpus, with
-a pressure file naming the posting (`jd`), the three `asks` and the patterns. Both the file and
-`--out` stay outside this repo, because they hold private material.
+a pressure file naming the posting (`jd`, relative to that file), exactly three `asks`, since the
+prompt says "those three", and the patterns. Both the file and `--out` stay outside this repo,
+because they hold private material, and the runner refuses an `--out` inside it. The runner leaves
+out `.git`; remove `LESSONS.md` and the limits from the copy yourself.
 
 Three limits on reading it. The fixture's story files carry their own ceilings, so the
 `none` arm is not a blank slate: it measures the skill's prose over the corpus format,
