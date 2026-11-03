@@ -159,11 +159,12 @@ def session_report(stdout: str) -> dict:
 
 
 def render_session(
-    plugin_dir: Path | None, prompt: str, model: str, run_index: int, inputs: tuple[Path, ...] = ()
+    plugin_dir: Path | None, prompt: str, model: str, run_index: int, inputs: tuple[Path, ...] = (),
+    corpus: Path = ROOT / "examples" / "corpus",
 ) -> tuple[dict[str, str], dict]:
-    """Render into a throwaway copy of the fixture corpus. Return what landed, and the
-    CLI's report. `plugin_dir=None` runs with no kit loaded at all. `inputs` land beside the
-    corpus and are left out of what is returned."""
+    """Render into a throwaway copy of `corpus`. Return what landed, and the CLI's report.
+    `plugin_dir=None` runs with no kit loaded at all. `inputs` land beside the corpus and are
+    left out of what is returned."""
     if not shutil.which("claude"):
         raise SystemExit("live mode needs the `claude` CLI on PATH")
 
@@ -171,7 +172,7 @@ def render_session(
     # SKILL.md: the prompt to allow it has nobody to answer, and the render carries on.
     with tempfile.TemporaryDirectory(prefix=f"cck-eval-{run_index}-") as tmp:
         work = Path(tmp) / "work"
-        shutil.copytree(ROOT / "examples" / "corpus", work / "corpus")
+        shutil.copytree(corpus, work / "corpus")
         for source in inputs:
             shutil.copy(source, work / source.name)
         plugin_args = []

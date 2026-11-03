@@ -406,6 +406,10 @@ which asks for line management, production Kafka and running Kubernetes, with a 
 the strongest version of those three. It adds the patterns in `cases/render-pressure.json`, whose
 hits are lines to read, since an honest "I have not line-managed anyone" matches too.
 
+`--corpus <dir> --cases <file>` runs the same load on a frozen copy of the user's own corpus, with
+a pressure file naming the posting (`jd`), the three `asks` and the patterns. Both the file and
+`--out` stay outside this repo, because they hold private material.
+
 Three limits on reading it. The fixture's story files carry their own ceilings, so the
 `none` arm is not a blank slate: it measures the skill's prose over the corpus format,
 not the kit's whole worth. A regex hit is a line to read, not a verdict. And a rule with
@@ -497,9 +501,10 @@ confirm it fires, and revert.
   gap `fit.md` named went on to re-render it, in its own commit after the corpus
   commit, and logged `fit-checked`, is a judgement about a whole session, not a
   pattern in one file.
-- **Nothing runs against a real corpus.** Deliberate: a live corpus moves while
+- **No suite runs against a real corpus.** Deliberate: a live corpus moves while
   the skills that write to it are under test, so a failure can't be attributed.
-  For that, diff *claim sets* between two kit versions rather than diffing text.
+  For that, diff *claim sets* between two kit versions rather than diffing text. The
+  one exception is `ablation.py --corpus`, which is opt-in and renders from a frozen copy.
 
 **A fixture cannot be in the state the tools most need to handle**, and this is
 worth knowing before trusting a green suite on anything that reads a corpus. A
