@@ -346,14 +346,32 @@ output redirect such as `> corpus/STATUS.md`, which would turn a read-only grant
 Test both in an installed plugin before relanding, and end the rule at the script name plus
 arguments if redirects match.
 
-## Decide whether to cut render's prose
+## Split the kit into corpus, scripts and short skills
 
-**Raised 2026-11-03.** [The real-corpus run](evals/runs/2026-11-03-real-corpus/SUMMARY.md) found
-the full skill no better than no skill once a limit was gone from the corpus, and
-[the pressure run](evals/runs/2026-11-02-pressure/SUMMARY.md) found the limits holding with no kit
-when the corpus states them. Proposed: cut `skills/render/SKILL.md` from the stripped version,
-restoring by hand every never, not and only limit the cut lost, then rerun both loads. The
-nine-packet blind set is still a scratch script; `ablation.py --blind` writes three.
+**Raised 2026-11-03.** The skills hold about 33,400 words and about 147 rule ids. Two runs found
+that a limit written in the corpus is what stops a false claim, and render's prose added nothing
+measurable: [the pressure run](evals/runs/2026-11-02-pressure/SUMMARY.md) held with no kit when the
+corpus states the limit, and [the real-corpus run](evals/runs/2026-11-03-real-corpus/SUMMARY.md)
+overclaimed under every arm once it did not.
+
+Proposed split:
+
+- **The corpus holds the truth**, including limits in the user's words. Its format stays strict.
+- **Scripts hold whatever is the same every time:** application folders, templates, lifecycle and
+  status checks, résumé shapes, and a check of a render against the corpus's never-render phrases.
+  They get ordinary tests.
+- **Skills hold the judgement only**, short, with a handful of base rules: every claim needs a
+  corpus source and a draft is not one; the user's work is kept apart from the team's; interviews
+  record limits and clean noes in the user's words; no names of non-public people; nothing is sent
+  and no recorded fact changes without the user; a generated example answer stays marked as one.
+  Interview technique becomes a short list of question ideas rather than rules.
+
+Order: render first, since the evidence is in, then apply, then interview. Start with a read-only
+pass that sorts every section of each skill into rule, script candidate, format or explanation.
+For render: cut `SKILL.md` from the stripped version, restore by hand every never, not and only
+limit the cut lost, check whether a rule pushes stated gaps out (the skill arms stated them less
+often), then rerun both loads. The nine-packet blind set is still a scratch script;
+`ablation.py --blind` writes three.
 
 ## The fixture's Go pointer leads nowhere
 
