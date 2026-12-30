@@ -394,6 +394,9 @@ and `./evals/run.sh`):
 - `tests/test_check_prep.py` covers `tools/check_prep.py` (`06-interview-script.html`
   stylesheet identity, `[SAY-FROM-PACK]`, `[SAY-IT-ONCE]`, and `[NO-SCRIPT]` 3–4 sentence
   spoken answers).
+- `tests/test_corpus_doctor.py` covers `tools/corpus_doctor.py`'s `[FICTION-IS-QUARANTINED]`
+  benchmark banner/mirror checks and conservatively scoped `[OWNS-NO-FACTS]` capability citation
+  checks.
 
 ## Ablation — does the prose change anything?
 

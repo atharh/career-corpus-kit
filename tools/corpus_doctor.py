@@ -448,6 +448,9 @@ def check_tracked_inbox(f: Findings, root: Path) -> None:
 # innocently ("the team shipped it on time" is six) and short of the point
 # where a lifted beat would have to be re-wrapped to slip under it.
 LEAK_MIN_WORDS = 8
+SYNTHETIC_BANNER = re.compile(r"\bSYNTHETIC BENCHMARK\b")
+STORY_REF = re.compile(r"(?:\.\./|corpus/)[A-Za-z0-9_./-]+\.md")
+BEAT_HEADING = re.compile(r"^## Beat\b", re.M)
 
 
 # A line that starts a new unit of text whatever precedes it: a list item (with
@@ -520,6 +523,80 @@ def check_benchmark_leak(f: Findings, root: Path) -> None:
                 )
 
 
+def check_benchmark_quarantine(f: Findings, root: Path) -> None:
+    """`[FICTION-IS-QUARANTINED]`: synthetic benchmarks stay under `benchmarks/`, labelled."""
+    for p in cs.vetted_files(root / "corpus"):
+        first_ten = "\n".join(p.read_text(errors="replace").splitlines()[:10])
+        if SYNTHETIC_BANNER.search(first_ten):
+            f.blocking.append(
+                f"{p.relative_to(root)} — carries SYNTHETIC BENCHMARK inside corpus/. "
+                f"Fiction must live under benchmarks/ (`[FICTION-IS-QUARANTINED]`)."
+            )
+
+    bench = root / "benchmarks"
+    if not bench.is_dir():
+        return
+    for b in sorted(bench.rglob("*.md")):
+        if b.name == "README.md":
+            continue
+        first_ten = "\n".join(b.read_text(errors="replace").splitlines()[:10])
+        if not SYNTHETIC_BANNER.search(first_ten):
+            f.mechanical.append(
+                f"{b.relative_to(root)} — missing SYNTHETIC BENCHMARK banner in first 10 lines "
+                f"(`[FICTION-IS-QUARANTINED]`)."
+            )
+        rel = b.relative_to(bench)
+        parent_dir = root / "corpus" / rel.parent
+        mirrored = parent_dir.is_dir() and any(
+            cand.stem == rel.stem or rel.stem.startswith(cand.stem + "-")
+            for cand in parent_dir.glob("*.md")
+        )
+        if not mirrored:
+            f.editorial.append(
+                f"{b.relative_to(root)} — does not mirror a story file under corpus/ "
+                f"(`[FICTION-IS-QUARANTINED]`)."
+            )
+
+
+def _has_populated_beat(body: str) -> bool:
+    lines = body.split("\n")
+    inside = False
+    for ln in lines:
+        if ln.startswith("## "):
+            inside = bool(BEAT_HEADING.match(ln))
+        elif inside and ln.strip():
+            return True
+    return False
+
+
+def check_capability_citations(f: Findings, root: Path) -> None:
+    """`[OWNS-NO-FACTS]`: capability files cite owning stories rather than holding orphan facts."""
+    corpus = root / "corpus"
+    if not corpus.is_dir():
+        return
+    for cap in cs.capability_files(corpus):
+        body = body_of(cap.read_text(errors="replace"))
+        resolved_count = 0
+        for ref in STORY_REF.findall(body):
+            ref_path = Path(ref)
+            if "capabilities" in ref_path.parts:
+                continue
+            target = (cap.parent / ref_path) if ref.startswith("../") else (root / ref_path)
+            target = target.resolve()
+            if target.is_file() and "_inbox" not in target.parts:
+                resolved_count += 1
+            else:
+                f.editorial.append(
+                    f"{cap.relative_to(root)} — cites {ref}, which does not exist on disk "
+                    f"(`[OWNS-NO-FACTS]`)."
+                )
+        if _has_populated_beat(body) and resolved_count == 0 and "homeless" not in body.lower():
+            f.editorial.append(
+                f"{cap.relative_to(root)} — has beat claims but cites no owning story file and "
+                f"is not marked homeless (`[OWNS-NO-FACTS]`)."
+            )
+
+
 def check_additive(f: Findings, root: Path) -> None:
     """Nothing is wrong here. The report is the migration."""
     if not (root / "corpus" / "directions.md").is_file():
@@ -578,6 +655,8 @@ def main(argv: list[str]) -> int:
         check_caution(f, root)
     check_tracked_inbox(f, root)
     check_benchmark_leak(f, root)
+    check_benchmark_quarantine(f, root)
+    check_capability_citations(f, root)
     check_additive(f, root)
 
     blocks = [
