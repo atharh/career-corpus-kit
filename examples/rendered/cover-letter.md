@@ -9,6 +9,8 @@ report generation, and the pager that goes off when either one breaks. Your post
 data infrastructure team owns batch reliability alongside new pipeline work, and that
 combination is most of what I've done.
 
+Right now I am a Senior Software Engineer on Tidewater Logistics' six-engineer Fulfilment Platform team, owning the backend services that turn booked container shipments into dispatch instructions for mid-market shippers.
+
 The clearest example is a dispatch pipeline at Tidewater that had drifted from 40 minutes to
 over three hours, against a delivery time we owed customers contractually. Everyone assumed
 volume. It was actually reprocessing every historical partition on every run, so volume was

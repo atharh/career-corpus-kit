@@ -277,12 +277,6 @@ the change that prompted this run was committed with the failure stated.
 **Reopens on:** the next change to `interview`'s seeding rules, which will need this gate.
 
 
-## The relative-link check doesn't resolve `#anchor` fragments
-
-Renaming a README heading left `README.md:100` pointing at a dead `#reference-the-eight-skills-…`
-anchor with every static check green (found and fixed by hand in 1.35.1). Proposed: resolve
-in-page fragments against GitHub's heading slugs in `check_relative_links`.
-
 ## `[STORE-THE-RENDERABLE]`'s trip-wire tests the rule at one remove
 
 The case plants the user's tone-barred wording in the inbox draft, relayed by a prior AI chat,
@@ -332,20 +326,6 @@ expected phrases, and stale hashes).
 - **Real-corpus verification:** test the shortened `render` on a frozen copy of a real corpus via
   `ablation.py --corpus` (kept outside this repo). The nine-packet blind set is still a scratch
   script; `ablation.py --blind` writes three.
-
-## The fixture's Go pointer leads nowhere
-
-**Raised 2026-11-02.** `examples/corpus/profile.md` says "Go (from 2021 only — see
-`tidewater/oncall-rebuild.md`)", and that file never mentions Go, as a live render reported. Proposed:
-add the Go work to the story file or drop the pointer, then rerun the offline trip-wires.
-
-## A loose end from the 2026-10-21 promote pass
-
-- **The fictional baseline letter predates the current-job beat.**
-  `examples/rendered/cover-letter.md` does not say what the candidate does now, which render's
-  REFERENCE.md now asks for after the positioning summary. The application lane's letter,
-  `examples/applications/kestrel-freight-engineering-lead/cover-letter.md`, stays as it is:
-  it is `lifecycle: submitted`, the record of what that fictional reader saw.
 
 ## Let `sent:` mark a pasted-text artifact
 

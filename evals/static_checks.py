@@ -329,8 +329,50 @@ def check_skill_cross_references(r: Report, names: list[str]) -> None:
             )
 
 
+def _strip_code_fences(text: str) -> str:
+    """Blank out fenced code blocks so example syntax does not read as links or headings."""
+    out: list[str] = []
+    fence: str | None = None
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        m = re.match(r"^(`{3,}|~{3,})", stripped)
+        if m:
+            marker = m.group(1)
+            if fence is None:
+                fence = marker[0]
+            elif stripped.startswith(fence * 3):
+                fence = None
+            out.append("")
+            continue
+        out.append("" if fence is not None else line)
+    return "\n".join(out)
+
+
+def _github_slugs(text: str) -> set[str]:
+    """Compute GitHub-style heading anchor slugs from a Markdown document."""
+    counts: dict[str, int] = {}
+    slugs: set[str] = set()
+    for line in _strip_code_fences(text).splitlines():
+        m = re.match(r"^#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$", line)
+        if not m:
+            continue
+        heading = m.group(1)
+        heading = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", heading)
+        heading = re.sub(r"`([^`]*)`", r"\1", heading)
+        heading = re.sub(r"<[^>]+>", "", heading)
+        heading = re.sub(r"(\*\*|__|[*_])", "", heading)
+        slug = re.sub(r"[^\w\s-]", "", heading.lower())
+        slug = re.sub(r" +", "-", slug.strip())
+        if not slug:
+            continue
+        n = counts.get(slug, 0)
+        counts[slug] = n + 1
+        slugs.add(slug if n == 0 else f"{slug}-{n}")
+    return slugs
+
+
 def check_relative_links(r: Report) -> None:
-    """Markdown links to files in this repo must resolve."""
+    """Markdown links to files and #anchor fragments in this repo must resolve."""
     # A missing root doc is reported by check_root_docs, not crashed on here.
     roots = [
         *(ROOT / "skills").rglob("*.md"),
@@ -339,15 +381,26 @@ def check_relative_links(r: Report) -> None:
     ]
     for path in sorted(roots):
         rel = path.relative_to(ROOT)
-        for m in re.finditer(r"\[[^\]]+\]\(([^)#]+?)(?:#[^)]*)?\)", path.read_text()):
-            target = m.group(1).strip()
-            if target.startswith(("http://", "https://", "mailto:")):
+        for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", _strip_code_fences(path.read_text())):
+            raw_target = m.group(1).strip()
+            if raw_target.startswith(("http://", "https://", "mailto:")):
                 continue
-            r.check(
-                f"{rel} — link to {target} resolves",
-                (path.parent / target).exists(),
-                "no such file",
-            )
+            file_part, sep, anchor = raw_target.partition("#")
+            dest = path if not file_part else (path.parent / file_part)
+            if file_part:
+                if not r.check(
+                    f"{rel} — link to {file_part} resolves",
+                    dest.exists(),
+                    "no such file",
+                ):
+                    continue
+            if sep and anchor and dest.is_file() and dest.suffix == ".md":
+                slugs = _github_slugs(dest.read_text())
+                r.check(
+                    f"{rel} — anchor #{anchor} in {file_part or path.name} resolves",
+                    anchor.lower() in slugs,
+                    f"known anchors: {sorted(slugs)}",
+                )
 
 
 def check_no_gendered_pronouns(r: Report) -> None:

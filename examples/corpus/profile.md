@@ -20,7 +20,7 @@ The career spine. Facts that every story file assumes and none of them restate.
 
 ## Skills, as actually used — not as aspirationally listed
 
-Python, Go (from 2021 only — see `tidewater/oncall-rebuild.md`), PostgreSQL, Airflow,
+Python, Go (from 2021 only), PostgreSQL, Airflow,
 Kubernetes (operator, not administrator — ceiling below), AWS, Terraform.
 
 ⚠️ **Ceiling, theirs, 2026-02-14:** *"I use Kubernetes. I have never run a cluster. If someone
