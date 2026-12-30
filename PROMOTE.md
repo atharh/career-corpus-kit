@@ -32,10 +32,10 @@ repo could leak, and tone-barred wording is the same exposure, with the user's a
 draft it for review.
 
 **Nor on 2026-10-21.** That pass took six items from a brief a corpus session sent after a
-port audit of the range after `81490e1`; this pass read the brief, not the intake. The audit
-left three things open, neither ported nor declined: the corpus's local audit skill, and two
-one-instance lessons (look up the user's commits by author before matching a change to a
-release note; rehearse three openers before a screening call).
+port audit of the range after `81490e1`; this pass read the brief, not the intake. Those three
+open items were resolved on 2026-12-30: the remaining audit checks moved to `BACKLOG.md`, and
+the two one-instance lessons are declined below. The cursor stays at `81490e1` because the full
+intake range was not diffed.
 
 **Nor on 2026-12-30.** That pass had `render` read each story file it claims from in full
 (1.46.0), from a request a corpus session raised after one render, reading no intake. It fails
@@ -47,6 +47,18 @@ depends on the whole file being read.
 A rule rejected on purpose leaves no trace in the skills, so without this list every pass
 re-argues it — and the dangerous case is a deliberate divergence quietly reverted to match
 the corpus that suggested it.
+
+- **Repo-local `SessionStart` hook and local override evals** (declined 2026-12-30). A
+  `SessionStart` hook checking `core.hooksPath` and printing local status scripts depends on
+  one repo's git hook layout, which the kit does not prescribe (same family as the declined
+  worktree and PDF-build rules). Local evals for repo-specific overrides are local by
+  definition, and the generic halves (PDF page limits and verbatim `jd.md` capture) already
+  ship in `tools/check_pdf.py` and `tools/apply_thread.py check-jd`.
+
+- **Two one-instance lessons left open from the 2026-10-21 brief** (declined 2026-12-30):
+  looking up commits by author before matching a change to a release note in `verify`, and
+  rehearsing three openers before a screening call in `prep`. Neither has recurred across
+  different material, so both fail the recurrence gate. Revisit if either recurs.
 
 - **Parts of the 2026-10-21 brief** (from a brief; no intake read, cursor unmoved).
   **Replacing render's "One story, told fully" with coverage of several of the posting's main
