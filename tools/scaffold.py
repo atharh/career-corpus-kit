@@ -7,6 +7,7 @@ validating against `corpus_status.py` before writing anything:
     python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" bootstrap [--root <repo-root>]
     python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" capability --name "PostgreSQL" [--cover postgres]
     python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" story --company tidewater --title "Batch cutover"
+    python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" artifact --kind resume [--application <slug>]
 
 Stdlib only. Exit codes: 0 success, 2 validation or existing-file error.
 """
@@ -14,6 +15,7 @@ Stdlib only. Exit codes: 0 success, 2 validation or existing-file error.
 from __future__ import annotations
 
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 
@@ -254,6 +256,104 @@ def cmd_story(args: argparse.Namespace) -> int:
     return 0
 
 
+def _detect_corpus_pin(root: Path, explicit: str | None) -> str:
+    if explicit is not None:
+        pin = explicit.strip()
+        if not pin or any(ch.isspace() for ch in pin):
+            raise ScaffoldError(f"invalid --corpus-pin {explicit!r}: must be non-empty with no spaces.")
+        return pin
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--short", "HEAD"],
+            capture_output=True, text=True, timeout=15,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def _validate_source(root: Path, raw_src: str) -> str:
+    src = raw_src.strip()
+    if not src:
+        raise ScaffoldError("--source cannot be empty.")
+    rel = Path(src)
+    if rel.is_absolute() or ".." in rel.parts:
+        raise ScaffoldError(f"--source must be repo-relative without '..': {src!r}.")
+    if "_inbox" in rel.parts:
+        raise ScaffoldError(f"--source cannot cite unvetted _inbox/ path: {src!r}.")
+    if "benchmarks" in rel.parts:
+        raise ScaffoldError(f"--source cannot cite quarantined benchmarks/ path: {src!r}.")
+    if not (root / rel).exists():
+        raise ScaffoldError(f"--source path does not exist under {root}: {src!r}.")
+    return src
+
+
+def cmd_artifact(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve() if args.root else Path.cwd()
+    kind = args.kind
+    date = validate_date(args.date)
+    corpus_pin = _detect_corpus_pin(root, args.corpus_pin)
+
+    if args.application and args.family:
+        raise ScaffoldError("pass either --application (tailored) or --family (baseline), not both.")
+
+    sources: list[str] = []
+    for raw_src in args.source or []:
+        validated = _validate_source(root, raw_src)
+        if validated not in sources:
+            sources.append(validated)
+
+    app_slug: str | None = None
+    if args.application is not None:
+        app_slug = validate_slug(args.application, label="--application")
+        app_folder = root / "applications" / app_slug
+        if not (app_folder / "application.md").is_file():
+            raise ScaffoldError(f"no application.md found at {app_folder / 'application.md'}.")
+        lifecycle = "in-flight"
+        target = app_folder / f"{kind}.md"
+        jd_rel = f"applications/{app_slug}/jd.md"
+        if (root / jd_rel).is_file() and jd_rel not in sources:
+            sources.append(jd_rel)
+    else:
+        lifecycle = "baseline"
+        if kind == "cover-letter":
+            if not args.family:
+                raise ScaffoldError("baseline cover-letter requires --family <role-family-slug>.")
+            family = validate_slug(args.family, label="--family")
+            target = root / f"cover-letter-{family}.md"
+        elif args.family is not None:
+            family = validate_slug(args.family, label="--family")
+            target = root / f"resume-{family}.md"
+        else:
+            target = root / "resume.md"
+
+    fm_lines = [
+        "---",
+        f"artifact: {kind}",
+    ]
+    if app_slug is not None:
+        fm_lines.append(f"application: {app_slug}")
+    fm_lines.extend([
+        f"lifecycle: {lifecycle}",
+        f"generated: {date}",
+        f"corpus_pin: {corpus_pin}" if corpus_pin else "corpus_pin:",
+        *_yaml_list("sources", sources),
+        "---",
+    ])
+
+    if kind == "resume":
+        body = "\n\n## Experience\n\n## Education\n"
+    else:
+        body = "\nDear hiring team,\n"
+
+    content = "\n".join(fm_lines) + body
+    if at.lifecycle_of(content) not in at.LIFECYCLES:
+        raise ScaffoldError(f"generated {target.name} has invalid lifecycle.")
+    write_new_file(target, content)
+    print(target)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         description="Scaffold corpus starter layout, capability files, and story skeletons."
@@ -281,6 +381,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_story.add_argument("--date", default=None, help="Reference date in YYYY-MM-DD (defaults to today).")
     p_story.add_argument("--root", default=None, help="Corpus repo root (defaults to cwd).")
 
+    p_art = sub.add_parser("artifact", help="Create a tailored or baseline resume or cover-letter skeleton.")
+    p_art.add_argument("--kind", required=True, choices=("resume", "cover-letter"), help="Artifact kind.")
+    p_art.add_argument("--application", default=None, help="Application slug for a tailored artifact.")
+    p_art.add_argument("--family", default=None, help="Role-family slug for a baseline artifact.")
+    p_art.add_argument("--source", action="append", default=None, help="Repo-relative source file (repeatable).")
+    p_art.add_argument("--corpus-pin", default=None, help="Corpus commit SHA (defaults to git HEAD).")
+    p_art.add_argument("--date", default=None, help="Generated date in YYYY-MM-DD (defaults to today).")
+    p_art.add_argument("--root", default=None, help="Corpus repo root (defaults to cwd).")
+
     return ap
 
 
@@ -294,6 +403,8 @@ def main(argv: list[str]) -> int:
             return cmd_capability(args)
         if args.command == "story":
             return cmd_story(args)
+        if args.command == "artifact":
+            return cmd_artifact(args)
     except ScaffoldError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

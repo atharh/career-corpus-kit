@@ -423,8 +423,10 @@ phrases, `--previous-hash` stale-output detection, and exit code 2 on missing or
 `tools/scaffold_lib.py`. Checks `bootstrap` creates `.gitignore`, `corpus/_inbox/`, and empty
 starter files without overwriting existing content or spawning `applications/`, `capabilities/`,
 or `directions.md`; checks `capability` and `story` emit strict YAML frontmatter passing
-`tools/corpus_status.py` (and `tools/corpus_doctor.py` for bootstrapped repos); and verifies
-invalid slugs, reserved folder/file names, invalid tokens, and duplicate targets exit 2 cleanly.
+`tools/corpus_status.py` (and `tools/corpus_doctor.py` for bootstrapped repos); checks `artifact`
+creates tailored and baseline résumé and cover-letter skeletons passing `tools/check_render.py`;
+and verifies invalid slugs, reserved folder/file names, invalid tokens, forbidden `_inbox/` or
+`benchmarks/` sources, and duplicate targets exit 2 cleanly.
 
 ## Ablation — does the prose change anything?
 

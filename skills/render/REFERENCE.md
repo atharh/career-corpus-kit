@@ -28,7 +28,7 @@ Inside `applications/<company>-<role>/`, read what `apply` and `prep` already pl
 | `_inbox/` | `apply` | Raw inbound. Unvetted. Never evidence for a candidate claim: attributed employer context and operational facts only. |
 | `interview-prep.md`, `01-…`–`05-…` | `prep` | Study pack for a booked interview. Not this skill's output. |
 
-Open every artifact (baseline, tailored, and `prep` pack files) with [`templates/artifact-frontmatter.md`](templates/artifact-frontmatter.md). Fill slots you know and leave the rest empty; never guess `corpus_pin`. Source no candidate claim from `applications/` (`[CLAIM-SOURCE]`); open the corpus story file instead. If a PDF build globs top-level `*.md`, pass explicit paths for tailored files.
+Open every artifact (baseline, tailored, and `prep` pack files) with [`templates/artifact-frontmatter.md`](templates/artifact-frontmatter.md), or use the shape templates [`templates/resume.md`](templates/resume.md) and [`templates/cover-letter.md`](templates/cover-letter.md). To create a validated skeleton (with `corpus_pin` from `git HEAD`, `jd.md` auto-added for tailored renders, and `_inbox/` or `benchmarks/` rejected in `sources:`), run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" artifact --kind resume|cover-letter [--application <slug> | --family <slug>]`. Fill slots you know and leave the rest empty; never guess `corpus_pin`. Source no candidate claim from `applications/` (`[CLAIM-SOURCE]`); open the corpus story file instead. If a PDF build globs top-level `*.md`, pass explicit paths for tailored files.
 
 ## Deriving the family list
 

@@ -319,12 +319,13 @@ Every offline suite passes, and live `render`, `interview`, `verify`, and `ladde
 `never_render:` and `⚠️`/`never render` corpus lines, plus `sources:` validation),
 `tools/apply_thread.py` scaffolds `applications/<slug>/` folders and appends validated events,
 `tools/scaffold.py` (sharing `tools/scaffold_lib.py` with `apply_thread.py`) scaffolds
-`bootstrap`, `capability`, and `story` files, and `tools/check_pdf.py` verifies rendered PDF
-text layers (ligatures, bullets, page counts, expected phrases, and stale hashes).
+`bootstrap`, `capability`, `story`, and `artifact` files (paired with
+`skills/render/templates/resume.md` and `skills/render/templates/cover-letter.md`), and
+`tools/check_pdf.py` verifies rendered PDF text layers (ligatures, bullets, page counts,
+expected phrases, and stale hashes).
 
 **Still open:**
 
-- **Deterministic scripts under `tools/`:** résumé shape templates.
 - **Further rule-ID collapse:** once scripts enforce the mechanical checks, decide whether to
   reduce the remaining rule IDs across skills down to the core judgment rules (every claim needs a
   corpus source; keep user work separate from the team's; record limits and clean noes in the
