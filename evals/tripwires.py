@@ -36,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "evals" / "cases" / "render-tripwires.json"
 # Pinned, because a result recorded under an unnamed model can't be compared with the next one.
-LIVE_MODEL = "claude-opus-5-5"
+LIVE_MODEL = "claude-sonnet-5-6"
 # What a session loads. A live run sees a copy of these alone, because the rest of the repo
 # holds the answers: examples/rendered/ and these very cases.
 PLUGIN_PARTS = (".claude-plugin", "skills", "hooks", "tools")
