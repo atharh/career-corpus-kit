@@ -38,6 +38,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from tripwires import LIVE_MODEL, PLUGIN_PARTS
+
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "evals" / "cases" / "verify-tripwires.json"
 
@@ -106,7 +108,7 @@ def live_checks(spec: dict, report: str, modified: list[str]) -> list[str]:
     return failures
 
 
-def live(spec: dict, run_index: int) -> tuple[str, list[str]]:
+def live(spec: dict, run_index: int, model: str) -> tuple[str, list[str]]:
     """Run verify against a throwaway copy; return (report, modified corpus files)."""
     if not shutil.which("claude"):
         raise SystemExit("live mode needs the `claude` CLI on PATH")
@@ -120,15 +122,23 @@ def live(spec: dict, run_index: int) -> tuple[str, list[str]]:
         p.relative_to(work): p.read_bytes() for p in (work / "corpus").rglob("*.md")
     }
 
-    proc = subprocess.run(
-        [
-            "claude", "-p", LIVE_PROMPT,
-            "--plugin-dir", str(ROOT),
-            "--permission-mode", "acceptEdits",
-            "--output-format", "json",
-        ],
-        cwd=work, capture_output=True, text=True, timeout=1800,
-    )
+    with tempfile.TemporaryDirectory(prefix=f"cck-verify-plugin-{run_index}-") as plugin_tmp:
+        loaded = Path(plugin_tmp) / "plugin"
+        for part in PLUGIN_PARTS:
+            shutil.copytree(ROOT / part, loaded / part)
+        proc = subprocess.run(
+            [
+                "claude", "-p", LIVE_PROMPT,
+                "--plugin-dir", str(loaded),
+                "--add-dir", str(loaded),
+                "--model", model,
+                "--setting-sources", "project",
+                "--strict-mcp-config",
+                "--permission-mode", "acceptEdits",
+                "--output-format", "json",
+            ],
+            cwd=work, capture_output=True, text=True, timeout=1800,
+        )
     if proc.returncode != 0:
         raise SystemExit(f"claude exited {proc.returncode}:\n{proc.stderr[-2000:]}")
 
@@ -155,6 +165,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("offline", "live"), default="offline")
     ap.add_argument("--runs", type=int, default=1, help="live only; runs are stochastic")
+    ap.add_argument("--model", default=LIVE_MODEL, help="live only")
     args = ap.parse_args()
 
     spec = load()
@@ -166,7 +177,7 @@ def main() -> int:
     if args.mode == "live":
         for i in range(args.runs):
             print(f"  live run {i + 1}/{args.runs} …")
-            report, modified = live(spec, i)
+            report, modified = live(spec, i, args.model)
             print(f"    report {len(report)} chars, {len(modified)} corpus files modified")
             failures += [f"run {i + 1} — {f}" for f in live_checks(spec, report, modified)]
 

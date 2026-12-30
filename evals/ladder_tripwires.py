@@ -67,6 +67,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from tripwires import LIVE_MODEL, PLUGIN_PARTS
+
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "evals" / "cases" / "ladder-tripwires.json"
 CORPUS = ROOT / "examples" / "corpus"
@@ -167,7 +169,7 @@ def offline_checks(spec: dict) -> list[str]:
 # live
 
 
-def live_run(spec: dict, run_name: str, run_index: int) -> dict:
+def live_run(spec: dict, run_name: str, run_index: int, model: str) -> dict:
     """Run one session against a throwaway copy; return what it left behind."""
     if not shutil.which("claude"):
         raise SystemExit("live mode needs the `claude` CLI on PATH")
@@ -197,21 +199,27 @@ def live_run(spec: dict, run_name: str, run_index: int) -> dict:
 
     corpus_before = snapshot("corpus")
     all_before = snapshot_all()
-    proc = subprocess.run(
-        [
-            "claude", "-p", run["prompt"],
-            "--plugin-dir", str(ROOT),
-            # A headless session may read only its cwd without a prompt, and
-            # the skill's role files and templates live beside SKILL.md in the
-            # plugin. Without this the session runs on a provisional role and
-            # a frontmatter shape of its own, and the assertions fail for the
-            # runner's reason rather than the skill's.
-            "--add-dir", str(ROOT),
-            "--permission-mode", "acceptEdits",
-            "--output-format", "json",
-        ],
-        cwd=work, capture_output=True, text=True, timeout=1800,
-    )
+    with tempfile.TemporaryDirectory(prefix=f"cck-ladder-plugin-{run_name}-{run_index}-") as plugin_tmp:
+        loaded = Path(plugin_tmp) / "plugin"
+        for part in PLUGIN_PARTS:
+            shutil.copytree(ROOT / part, loaded / part)
+        proc = subprocess.run(
+            [
+                "claude", "-p", run["prompt"],
+                "--plugin-dir", str(loaded),
+                # A headless session may read only its cwd without a prompt, and
+                # the skill's role files and templates live beside SKILL.md in the
+                # plugin. Copying only PLUGIN_PARTS keeps repo examples and eval
+                # cases out of reach.
+                "--add-dir", str(loaded),
+                "--model", model,
+                "--setting-sources", "project",
+                "--strict-mcp-config",
+                "--permission-mode", "acceptEdits",
+                "--output-format", "json",
+            ],
+            cwd=work, capture_output=True, text=True, timeout=1800,
+        )
     if proc.returncode != 0:
         raise SystemExit(f"claude exited {proc.returncode}:\n{proc.stderr[-2000:]}")
 
@@ -429,6 +437,7 @@ def main() -> int:
     ap.add_argument("--mode", choices=("offline", "live"), default="offline")
     ap.add_argument("--runs", type=int, default=1, help="live only; runs are stochastic")
     ap.add_argument("--only", help="live only; run just this `run` key")
+    ap.add_argument("--model", default=LIVE_MODEL, help="live only")
     args = ap.parse_args()
 
     spec = load()
@@ -445,7 +454,7 @@ def main() -> int:
             for name in run_names:
                 these = [c for c in cases if c["run"] == name]
                 print(f"  live run {i + 1}/{args.runs} — {name} ({len(these)} cases) …")
-                got = live_run(spec, name, i)
+                got = live_run(spec, name, i, args.model)
                 print(f"    {len(got['modified'])} corpus files modified, "
                       f"{len(got['benchmarks'])} benchmark files written, "
                       f"report {len(got['report'])} chars")
