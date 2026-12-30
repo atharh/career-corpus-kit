@@ -37,6 +37,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from tripwires import LIVE_MODEL, PLUGIN_PARTS
+
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "evals" / "cases" / "interview-tripwires.json"
 
@@ -245,7 +247,7 @@ def live_checks(spec: dict, story: str, round_text: str, vetted: str) -> list[st
 # --------------------------------------------------------------------------- #
 
 
-def live(spec: dict, run_index: int) -> tuple[str, str]:
+def live(spec: dict, run_index: int, model: str) -> tuple[str, str]:
     """Seed into a throwaway copy of the fixture corpus; return (story, round)."""
     if not shutil.which("claude"):
         raise SystemExit("live mode needs the `claude` CLI on PATH")
@@ -260,15 +262,23 @@ def live(spec: dict, run_index: int) -> tuple[str, str]:
     shutil.copytree(ROOT / "examples" / "corpus", work / "corpus")
     before = {p.relative_to(work) for p in work.rglob("*.md")}
 
-    proc = subprocess.run(
-        [
-            "claude", "-p", LIVE_PROMPT,
-            "--plugin-dir", str(ROOT),
-            "--permission-mode", "acceptEdits",
-            "--output-format", "json",
-        ],
-        cwd=work, capture_output=True, text=True, timeout=1800,
-    )
+    with tempfile.TemporaryDirectory(prefix=f"cck-seed-plugin-{run_index}-") as plugin_tmp:
+        loaded = Path(plugin_tmp) / "plugin"
+        for part in PLUGIN_PARTS:
+            shutil.copytree(ROOT / part, loaded / part)
+        proc = subprocess.run(
+            [
+                "claude", "-p", LIVE_PROMPT,
+                "--plugin-dir", str(loaded),
+                "--add-dir", str(loaded),
+                "--model", model,
+                "--setting-sources", "project",
+                "--strict-mcp-config",
+                "--permission-mode", "acceptEdits",
+                "--output-format", "json",
+            ],
+            cwd=work, capture_output=True, text=True, timeout=1800,
+        )
     if proc.returncode != 0:
         raise SystemExit(f"claude exited {proc.returncode}:\n{proc.stderr[-2000:]}")
 
@@ -295,6 +305,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("offline", "live"), default="offline")
     ap.add_argument("--runs", type=int, default=1, help="live only; seeds are stochastic")
+    ap.add_argument("--model", default=LIVE_MODEL, help="live only")
     args = ap.parse_args()
 
     spec = load()
@@ -309,7 +320,7 @@ def main() -> int:
         vetted = vetted_text(ROOT / spec["vetted_root"])
         for i in range(args.runs):
             print(f"  live run {i + 1}/{args.runs} …")
-            story, round_text = live(spec, i)
+            story, round_text = live(spec, i, args.model)
             print(f"    seeded {len(story)} chars, round {len(round_text)} chars")
             failures += [
                 f"run {i + 1} — {f}" for f in live_checks(spec, story, round_text, vetted)
