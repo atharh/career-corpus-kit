@@ -17,8 +17,6 @@ Stdlib only. Exit codes: 0 success, 2 usage, validation, or format error.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
-import json
 import re
 import sys
 from pathlib import Path
@@ -26,55 +24,24 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import appthread as at  # noqa: E402
 from application_status import hash_pinned  # noqa: E402
+from scaffold_lib import (  # noqa: E402
+    ScaffoldError,
+    single_line as _single_line,
+    slugify,
+    validate_date as _validate_date,
+    validate_slug,
+    yaml_scalar,
+)
 
-SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 LOG_HEADING = re.compile(r"^## Log[ \t]*$")
 NEXT_H2 = re.compile(r"^## ")
-YAML_START_INDICATORS = frozenset("-?:,[]{}&*!|>'\"%@`")
 
 BEGIN_MARKER = "<!-- BEGIN VERBATIM POSTING -->"
 END_MARKER = "<!-- END VERBATIM POSTING -->"
 
 
-class ThreadActionError(Exception):
+class ThreadActionError(ScaffoldError):
     """Input validation or thread format failure. Nothing is written."""
-
-
-def slugify(company: str, role: str) -> str:
-    raw = f"{company} {role}".lower()
-    return re.sub(r"[^a-z0-9]+", "-", raw).strip("-")
-
-
-def yaml_scalar(value: str) -> str:
-    if value == "":
-        return ""
-    needs_quote = (
-        value.strip() != value
-        or ": " in value
-        or value.endswith(":")
-        or "#" in value
-        or '"' in value
-        or "'" in value
-        or "\n" in value
-        or "\r" in value
-        or value[0] in YAML_START_INDICATORS
-    )
-    return json.dumps(value, ensure_ascii=False) if needs_quote else value
-
-
-def _single_line(text: str, label: str) -> str:
-    cleaned = " ".join(text.split())
-    if not cleaned:
-        raise ThreadActionError(f"{label} cannot be empty.")
-    return cleaned
-
-
-def _validate_date(raw: str | None) -> str:
-    value = raw if raw is not None else dt.date.today().isoformat()
-    try:
-        return at.real_date(value)
-    except at.ThreadFormatError as e:
-        raise ThreadActionError(str(e)) from e
 
 
 def _render_application(
@@ -160,17 +127,14 @@ def cmd_open(args: argparse.Namespace) -> int:
     found_via = " ".join(args.found_via.split()) if args.found_via else ""
 
     if args.slug is not None:
-        slug = args.slug.strip()
-        if not SLUG_RE.match(slug):
-            raise ThreadActionError(
-                f"invalid --slug {args.slug!r}: use lowercase letters, digits, and single hyphens."
-            )
+        slug = validate_slug(args.slug)
     else:
         slug = slugify(company, role)
-        if not slug or not SLUG_RE.match(slug):
+        if not slug:
             raise ThreadActionError(
                 f"could not derive a valid kebab-case slug from {company!r} and {role!r}; pass --slug."
             )
+        slug = validate_slug(slug)
 
     root = Path(args.root).resolve() if args.root else Path.cwd()
     folder = root / "applications" / slug
@@ -436,7 +400,7 @@ def main(argv: list[str]) -> int:
             return cmd_open(args)
         if args.command == "event":
             return cmd_event(args)
-    except ThreadActionError as e:
+    except ScaffoldError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     ap.error(f"unknown command: {args.command}")

@@ -34,6 +34,8 @@ echo
 python3 evals/apply_thread_checks.py || status=1
 echo
 python3 evals/pdf_checker_checks.py || status=1
+echo
+python3 evals/scaffold_checks.py || status=1
 
 echo
 if [ $status -eq 0 ]; then

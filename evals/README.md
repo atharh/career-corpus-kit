@@ -417,6 +417,15 @@ fallback (`--no-pdftotext`) and `pdftotext` (when installed) for clean `U+2022` 
 `U+FB00–FB04` ligature failures, `--no-bullets`, empty text layers, `--max-pages`, `--expect`
 phrases, `--previous-hash` stale-output detection, and exit code 2 on missing or non-PDF inputs.
 
+## Tier 3f — the corpus scaffolder
+
+`scaffold_checks.py`, asserting over `tools/scaffold.py` and the shared helpers in
+`tools/scaffold_lib.py`. Checks `bootstrap` creates `.gitignore`, `corpus/_inbox/`, and empty
+starter files without overwriting existing content or spawning `applications/`, `capabilities/`,
+or `directions.md`; checks `capability` and `story` emit strict YAML frontmatter passing
+`tools/corpus_status.py` (and `tools/corpus_doctor.py` for bootstrapped repos); and verifies
+invalid slugs, reserved folder/file names, invalid tokens, and duplicate targets exit 2 cleanly.
+
 ## Ablation — does the prose change anything?
 
 `ablation.py`, over tier 2's cases. Every tier above asks whether a rule held with the

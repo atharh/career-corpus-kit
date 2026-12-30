@@ -1,6 +1,6 @@
 # Capability files — the rules
 
-Read this whenever you open or update anything under `corpus/capabilities/` (updates as much as first openings). Trigger and feeding rules live in SKILL.md (`[CAPABILITY-FILE]`, `[CAPABILITY-HARVEST]`); skeleton lives in [templates/capability.md](templates/capability.md).
+Read this whenever you open or update anything under `corpus/capabilities/` (updates as much as first openings). Trigger and feeding rules live in SKILL.md (`[CAPABILITY-FILE]`, `[CAPABILITY-HARVEST]`); skeleton lives in [templates/capability.md](templates/capability.md). To create a new file with validated `covers:` frontmatter, run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" capability --name "<Tech>" --cover <slug>`.
 
 ## Rules specific to capability files
 

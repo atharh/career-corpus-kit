@@ -25,6 +25,8 @@ Create nothing else: `applications/` belongs to `apply`; `corpus/capabilities/`,
 
 ## Steps
 
+Run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" bootstrap` from the repo root to create missing `.gitignore` entries, `corpus/_inbox/`, and empty starter files without overwriting anything already on disk.
+
 1. **Create `.gitignore` before anything is pasted.** If one exists, add only missing lines and show the diff; never overwrite it.
 
    ```gitignore

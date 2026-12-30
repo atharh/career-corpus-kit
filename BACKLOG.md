@@ -318,8 +318,9 @@ Every offline suite passes, and live `render`, `interview`, `verify`, and `ladde
 `tools/check_render.py` adds the first deterministic post-render checker (barred phrases from
 `never_render:` and `⚠️`/`never render` corpus lines, plus `sources:` validation),
 `tools/apply_thread.py` scaffolds `applications/<slug>/` folders and appends validated events,
-and `tools/check_pdf.py` verifies rendered PDF text layers (ligatures, bullets, page counts,
-expected phrases, and stale hashes).
+`tools/scaffold.py` (sharing `tools/scaffold_lib.py` with `apply_thread.py`) scaffolds
+`bootstrap`, `capability`, and `story` files, and `tools/check_pdf.py` verifies rendered PDF
+text layers (ligatures, bullets, page counts, expected phrases, and stale hashes).
 
 **Still open:**
 

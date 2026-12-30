@@ -150,7 +150,7 @@ Date movements between blocks when facts shift.
 ## Workflow
 
 1. **Read first.** Résumé, relevant `background.md`, and related stories. Facts you can look up are not questions.
-2. **Seed the file** from vetted text only; leave gaps explicit.
+2. **Seed the file** from vetted text only; leave gaps explicit. Use `python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" story --company <company> --title "<arc>"` (with `--tech` for declared technologies) to create a new story skeleton without overwriting existing files.
 3. **Interview in rounds** using [REFERENCE.md](REFERENCE.md). Update the file after every round.
 4. **Resolve gaps explicitly:** `- [x] ~~question~~ Resolved YYYY-MM-DD: answer.`
 5. **Prune the queue** per `[SAY-ALOUD]`. A gap surviving three sessions unasked is usually failing `[SAY-ALOUD]`; delete it (git keeps history). Do not delete deferred topics—log what was deferred in enough detail to resume.
