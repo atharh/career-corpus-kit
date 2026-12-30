@@ -323,16 +323,6 @@ a case can assert the wording never reaches the seeded file when the user is the
 written before `[STORE-THE-RENDERABLE]` survives a compact pass with the raw wording beside it.
 Proposed: have `compact` flag a ⚠️ bar that exists for tone only and offer the restatement.
 
-## Live ladder runs inherit the operator's own CLAUDE.md
-
-The live runner starts `claude -p` with the operator's user settings, so a global CLAUDE.md
-rule that prepends lines to every reply lands above the response and fails every
-`response_first_line` assertion (`track-follows-role`, `mock-writes-nothing`) for the
-runner's reason, not the skill's. Seen 2026-09-29: a session-start rule put two status lines
-above an otherwise correct banner. Proposed: move `evals/tripwires.py`'s session setup into one helper
-the other three live runners import. It ignores the operator's settings, pins the model, and
-gives the session a copy of the plugin's loaded parts it can read, which those runners also lack.
-
 ## Pre-approve apply's read-only checkers with `allowed-tools`
 
 **Raised 2026-10-15**, from a review against the Claude Code skills docs
@@ -348,30 +338,25 @@ arguments if redirects match.
 
 ## Split the kit into corpus, scripts and short skills
 
-**Raised 2026-11-03.** The skills hold about 33,400 words and about 147 rule ids. Two runs found
-that a limit written in the corpus is what stops a false claim, and render's prose added nothing
-measurable: [the pressure run](evals/runs/2026-11-02-pressure/SUMMARY.md) held with no kit when the
-corpus states the limit, and [the real-corpus run](evals/runs/2026-11-03-real-corpus/SUMMARY.md)
-overclaimed under every arm once it did not.
+**Raised 2026-11-03, updated 2026-12-30.** All eight skills have been shortened from 33,488 words
+to 16,012 words (52% cut) while keeping all rule IDs, policy-block invariants, and prohibitions.
+Every offline suite passes, and live `render`, `interview`, `verify`, and `ladder` checks pass on
+`claude-sonnet-5-6` (`render` also passed both Opus 5.5 loads at 35–36% lower cost).
+`tools/check_render.py` adds the first deterministic post-render checker (barred phrases from
+`never_render:` and `⚠️`/`never render` corpus lines, plus `sources:` validation).
 
-Proposed split:
+**Still open:**
 
-- **The corpus holds the truth**, including limits in the user's words. Its format stays strict.
-- **Scripts hold whatever is the same every time:** application folders, templates, lifecycle and
-  status checks, résumé shapes, and a check of a render against the corpus's never-render phrases.
-  They get ordinary tests.
-- **Skills hold the judgement only**, short, with a handful of base rules: every claim needs a
-  corpus source and a draft is not one; the user's work is kept apart from the team's; interviews
-  record limits and clean noes in the user's words; no names of non-public people; nothing is sent
-  and no recorded fact changes without the user; a generated example answer stays marked as one.
-  Interview technique becomes a short list of question ideas rather than rules.
-
-Order: render first, since the evidence is in, then apply, then interview. Start with a read-only
-pass that sorts every section of each skill into rule, script candidate, format or explanation.
-For render: cut `SKILL.md` from the stripped version, restore by hand every never, not and only
-limit the cut lost, check whether a rule pushes stated gaps out (the skill arms stated them less
-often), then rerun both loads. The nine-packet blind set is still a scratch script;
-`ablation.py --blind` writes three.
+- **Deterministic scripts under `tools/`:** `apply` folder/event scaffolding, PDF text-layer
+  verification (`U+2022` present, `U+FB00–FB04` absent), and résumé shape templates.
+- **Further rule-ID collapse:** once scripts enforce the mechanical checks, decide whether to
+  reduce the remaining rule IDs across skills down to the core judgment rules (every claim needs a
+  corpus source; keep user work separate from the team's; record limits and clean noes in the
+  user's words; no names of non-public people; nothing sent or changed without the user; generated
+  example answers stay marked as examples).
+- **Real-corpus verification:** test the shortened `render` on a frozen copy of a real corpus via
+  `ablation.py --corpus` (kept outside this repo). The nine-packet blind set is still a scratch
+  script; `ablation.py --blind` writes three.
 
 ## The fixture's Go pointer leads nowhere
 
