@@ -208,6 +208,19 @@ def check_story_file_set(r: Report) -> None:
             "so the spine and background never show as untagged",
             [p.name for p in cs.untagged(corpus)] == ["arc.md"],
         )
+        r.check(
+            "vetted_files returns empty when corpus/ does not exist",
+            cs.vetted_files(Path(tmp) / "missing") == [],
+        )
+        nested = build(Path(tmp) / "_inbox", {
+            "a/kept.md": story("title: kept"),
+            "_inbox/dropped.md": story("title: dropped"),
+        })
+        r.check(
+            "vetted_files checks _inbox/ relative to corpus/, not ancestor directories",
+            [str(p.relative_to(nested)) for p in cs.vetted_files(nested)] == ["a/kept.md"],
+            repr(cs.vetted_files(nested)),
+        )
 
 
 def check_unparsable(r: Report) -> None:

@@ -86,17 +86,6 @@ not as diagnosis. If a fifth arrives, write the narrow answer into `CLAUDE.md`: 
 the corpus repo's `.claude/` or `tools/` is intake when a brief names it; `corpus/` never is.
 
 
-## One corpus-file predicate shared by corpus_status and corpus_doctor
-
-**Added 2026-09-03.** What counts as a corpus file and where `_inbox/` stops is defined in
-`tools/corpus_status.py` and, four times over, in `tools/corpus_doctor.py`. They agree today
-only because 1.31.1 aligned them by hand after the status tool shipped counting `_inbox/`
-checkboxes as corpus gaps. One `corpus_files` helper both import is the fix.
-
-**Reopens on:** the next change to how either tool walks `corpus/` or filters `_inbox/`.
-
----
-
 ## A user-owned career framework that shadows the shipped ladder
 
 **Designed 2026-09-11, not built.** `ladder`'s calibration is baked into the kit: the level

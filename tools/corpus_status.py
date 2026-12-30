@@ -83,6 +83,8 @@ class CorpusFormatError(Exception):
 
 def corpus_files(corpus: Path) -> list[Path]:
     """Every *.md in the corpus, sorted."""
+    if not corpus.is_dir():
+        return []
     return sorted(p for p in corpus.rglob("*.md") if p.is_file())
 
 

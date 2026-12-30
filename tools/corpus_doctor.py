@@ -56,8 +56,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import appthread as at  # noqa: E402
+import corpus_status as cs  # noqa: E402
 from application_status import (  # noqa: E402
-    binary_findings, findings, read_thread, thread_folders, tracked_binaries,
+    artifact_files, binary_findings, findings, read_thread, thread_folders, tracked_binaries,
 )
 
 # A log entry that has grown into session narration. The number is a heuristic
@@ -274,7 +275,9 @@ def overlaps(a: set[str], b: set[str]) -> bool:
     return bool(a and b) and len(shared) >= 4 and len(shared) >= 0.5 * min(len(a), len(b))
 
 
-def named_corpus_file(unit: str, root: Path) -> Path | None:
+def named_corpus_file(
+    unit: str, root: Path, vetted: list[Path] | None = None
+) -> Path | None:
     """A corpus file the constraint names in its own text.
 
     Not a heuristic at all, and stronger than any word overlap: a constraint that
@@ -282,22 +285,22 @@ def named_corpus_file(unit: str, root: Path) -> Path | None:
     fuzzy test is the fallback rather than the primary, and where this fires the
     finding can say which file without hedging.
     """
-    corpus = root / "corpus"
+    if vetted is None:
+        vetted = cs.vetted_files(root / "corpus")
+    by_resolved = {p.resolve(): p for p in vetted}
     for ref in re.findall(r"[\w./-]*\.md", unit):
-        direct = root / ref
-        if direct.is_file() and "corpus" in direct.parts and "_inbox" not in direct.parts:
+        direct = by_resolved.get((root / ref).resolve())
+        if direct is not None:
             return direct.relative_to(root)
-        if corpus.is_dir():
-            # Exactly one, or none. Taking the first of several basename matches
-            # names a file confidently and possibly wrongly, which is the worst
-            # output this tool can produce — the reader trusts a path. `_inbox/`
-            # is excluded before counting: it is never a valid home
-            # (`[INBOX-NOT-EVIDENCE]`), and a basename collision there would
-            # otherwise either name it confidently or hide the one real match.
-            hits = sorted(h for h in corpus.rglob(Path(ref).name)
-                          if "_inbox" not in h.parts)
-            if len(hits) == 1:
-                return hits[0].relative_to(root)
+        # Exactly one, or none. Taking the first of several basename matches
+        # names a file confidently and possibly wrongly, which is the worst
+        # output this tool can produce — the reader trusts a path. `_inbox/`
+        # is excluded before counting: it is never a valid home
+        # (`[INBOX-NOT-EVIDENCE]`), and a basename collision there would
+        # otherwise either name it confidently or hide the one real match.
+        hits = [h for h in vetted if h.name == Path(ref).name]
+        if len(hits) == 1:
+            return hits[0].relative_to(root)
     return None
 
 
@@ -316,62 +319,58 @@ def check_constraints(f: Findings, root: Path) -> None:
     quoting a decision is not the user duplicating one, and an echo living in
     `corpus/_inbox/` must never be reported as where a constraint belongs.
     """
-    corpus = root / "corpus"
-    corpus_paras = []
-    if corpus.is_dir():
-        for p in sorted(corpus.rglob("*.md")):
-            if "_inbox" in p.parts:
-                continue
-            corpus_paras.extend(
-                (p.relative_to(root), words) for _, words in marked_paragraphs(p.read_text())
-            )
+    vetted = cs.vetted_files(root / "corpus")
+    corpus_paras = [
+        (p.relative_to(root), words)
+        for p in vetted
+        for _, words in marked_paragraphs(p.read_text())
+    ]
 
-    for p in sorted((root / "applications").rglob("*.md")):
-        if "_inbox" in p.parts or p.relative_to(root / "applications").parts[0].startswith("."):
-            continue
-        text = p.read_text()
-        # A `submitted` artifact is frozen evidence of what a reader saw, so no
-        # advice may propose editing it. The freeze is easy for a checker to
-        # forget precisely because it lives in the frontmatter of the file being
-        # checked rather than anywhere in the check.
-        frozen = at.lifecycle_of(text) == "submitted"
-        for quote, words in marked_paragraphs(text):
-            named = named_corpus_file(quote, root)
-            # All of them, not the first: several echoes means the constraint is
-            # already in more than one corpus file, which is a different problem
-            # from this one and worth seeing rather than hiding behind a match.
-            echoes = sorted({src for src, other in corpus_paras if overlaps(words, other)})
-            # `fit.md` is the exception `[CONSTRAINT-HAS-ONE-HOME]` states, and
-            # the rule's own test for it is whether the citation names its
-            # source: a fit check assesses and cites, and is regenerated, so a
-            # stale citation gets rewritten rather than rotting. A fit check
-            # citing with a path is the convention working, and reporting it
-            # teaches the reader to skim the class. One that restates a ceiling
-            # without naming where it came from is not covered by the exception.
-            if p.name == "fit.md" and named is not None:
-                continue
-            if named is not None:
-                where = f"it names {named}, which is where it belongs"
-            elif len(echoes) == 1:
-                where = f"the same decision looks to be in {echoes[0]}"
-            elif echoes:
-                where = (f"{len(echoes)} corpus files look like they carry it — "
-                         f"{', '.join(str(e) for e in echoes[:3])}"
-                         f"{'…' if len(echoes) > 3 else ''}")
-            elif frozen:
-                where = "no echo found in corpus/ — worth checking by hand"
-            else:
-                where = "no echo found in corpus/ — worth checking by hand before deleting"
-            note = (
-                " This file is `lifecycle: submitted` and frozen, so nothing here is to be "
-                "edited or deleted: the finding is that the duplicate exists, and the action is "
-                "keeping it out of the next render."
-                if frozen else ""
-            )
-            f.editorial.append(
-                f"{p.relative_to(root)} — constraint-marked, and {where} "
-                f"(`[CONSTRAINT-HAS-ONE-HOME]`): {quote[:90]!r}.{note}"
-            )
+    for folder in thread_folders(root / "applications"):
+        for p in artifact_files(folder):
+            text = p.read_text()
+            # A `submitted` artifact is frozen evidence of what a reader saw, so no
+            # advice may propose editing it. The freeze is easy for a checker to
+            # forget precisely because it lives in the frontmatter of the file being
+            # checked rather than anywhere in the check.
+            frozen = at.lifecycle_of(text) == "submitted"
+            for quote, words in marked_paragraphs(text):
+                named = named_corpus_file(quote, root, vetted)
+                # All of them, not the first: several echoes means the constraint is
+                # already in more than one corpus file, which is a different problem
+                # from this one and worth seeing rather than hiding behind a match.
+                echoes = sorted({src for src, other in corpus_paras if overlaps(words, other)})
+                # `fit.md` is the exception `[CONSTRAINT-HAS-ONE-HOME]` states, and
+                # the rule's own test for it is whether the citation names its
+                # source: a fit check assesses and cites, and is regenerated, so a
+                # stale citation gets rewritten rather than rotting. A fit check
+                # citing with a path is the convention working, and reporting it
+                # teaches the reader to skim the class. One that restates a ceiling
+                # without naming where it came from is not covered by the exception.
+                if p.name == "fit.md" and named is not None:
+                    continue
+                if named is not None:
+                    where = f"it names {named}, which is where it belongs"
+                elif len(echoes) == 1:
+                    where = f"the same decision looks to be in {echoes[0]}"
+                elif echoes:
+                    where = (f"{len(echoes)} corpus files look like they carry it — "
+                             f"{', '.join(str(e) for e in echoes[:3])}"
+                             f"{'…' if len(echoes) > 3 else ''}")
+                elif frozen:
+                    where = "no echo found in corpus/ — worth checking by hand"
+                else:
+                    where = "no echo found in corpus/ — worth checking by hand before deleting"
+                note = (
+                    " This file is `lifecycle: submitted` and frozen, so nothing here is to be "
+                    "edited or deleted: the finding is that the duplicate exists, and the action is "
+                    "keeping it out of the next render."
+                    if frozen else ""
+                )
+                f.editorial.append(
+                    f"{p.relative_to(root)} — constraint-marked, and {where} "
+                    f"(`[CONSTRAINT-HAS-ONE-HOME]`): {quote[:90]!r}.{note}"
+                )
 
 
 def check_caution(f: Findings, root: Path) -> None:
@@ -392,10 +391,9 @@ def check_caution(f: Findings, root: Path) -> None:
         # count would be a floor for a second, invisible reason. `_inbox/` stays
         # out: inbound material is somebody else's caution, not the user's.
         marked = sorted(
-            str(p.relative_to(folder)) for p in folder.rglob("*.md")
-            if "_inbox" not in p.parts
-            and any(CAUTION.search(ln) for ln in p.read_text().split("\n")
-                    if not ln.lstrip().startswith(">"))
+            str(p.relative_to(folder)) for p in artifact_files(folder)
+            if any(CAUTION.search(ln) for ln in p.read_text().split("\n")
+                   if not ln.lstrip().startswith(">"))
         )
         if len(marked) >= CAUTION_FILES:
             f.editorial.append(
@@ -503,8 +501,10 @@ def check_benchmark_leak(f: Findings, root: Path) -> None:
     bench = root / "benchmarks"
     if not bench.is_dir():
         return
-    corpus_files = sorted(p for p in (root / "corpus").rglob("*.md") if "_inbox" not in p.parts)
-    corpus = {p: sentences(p.read_text(errors="replace")) for p in corpus_files}
+    corpus = {
+        p: sentences(p.read_text(errors="replace"))
+        for p in cs.vetted_files(root / "corpus")
+    }
     for b in sorted(bench.rglob("*.md")):
         shared_by_file = sentences(b.read_text(errors="replace"))
         for p, sents in corpus.items():
