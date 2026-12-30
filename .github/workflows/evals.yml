@@ -47,16 +47,10 @@ jobs:
             echo "ref=" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Static checks
+      - name: Offline evals
         run: |
-          python3 evals/static_checks.py \
+          ./evals/run.sh \
             ${{ steps.base.outputs.ref && format('--base-ref {0}', steps.base.outputs.ref) || '' }}
-
-      - name: Trip-wires (offline)
-        run: python3 evals/tripwires.py
-
-      - name: Corpus status tool
-        run: python3 evals/corpus_status_checks.py
 
 # Live trip-wires are not run here. They need an API key and a full Claude Code
 # session per case, and renders are stochastic enough that a single run is noise.
