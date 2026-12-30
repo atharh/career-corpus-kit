@@ -190,6 +190,30 @@ def _extract_anachronism_terms(text: str) -> list[str]:
     return found
 
 
+def collect_internal_names(corpus: Path) -> list[BarredPhrase]:
+    """Collect deduplicated internal codenames from `internal_names:` frontmatter lists."""
+    seen: set[tuple[str, str]] = set()
+    out: list[BarredPhrase] = []
+    for path in cs.vetted_files(corpus):
+        rel = str(path.relative_to(corpus))
+        text = path.read_text(errors="replace")
+        try:
+            fm_lines, _body, _start = _body_start_line(text)
+        except RenderFormatError as e:
+            raise RenderFormatError(f"{path}: {e}") from e
+        if fm_lines is None:
+            continue
+        for phrase, line_no in _frontmatter_list(fm_lines, "internal_names", path):
+            clean = " ".join(phrase.split()).strip()
+            if len(clean) < 2:
+                continue
+            key = (clean.lower(), rel)
+            if key not in seen:
+                seen.add(key)
+                out.append(BarredPhrase(clean, rel, line_no))
+    return out
+
+
 def collect_barred_phrases(corpus: Path) -> list[BarredPhrase]:
     """Collect deduplicated barred phrases from vetted corpus files."""
     seen: set[tuple[str, str]] = set()
@@ -203,6 +227,9 @@ def collect_barred_phrases(corpus: Path) -> list[BarredPhrase]:
         if key not in seen:
             seen.add(key)
             out.append(BarredPhrase(clean, rel, line_no))
+
+    for bp in collect_internal_names(corpus):
+        add(bp.phrase, bp.source, bp.line)
 
     for path in cs.vetted_files(corpus):
         rel = str(path.relative_to(corpus))

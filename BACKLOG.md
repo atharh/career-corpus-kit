@@ -327,17 +327,6 @@ expected phrases, and stale hashes).
   `ablation.py --corpus` (kept outside this repo). The nine-packet blind set is still a scratch
   script; `ablation.py --blind` writes three.
 
-## Broken cross-reference check across `corpus/`
-
-**Promoted 2026-12-30.** `tools/corpus_doctor.py` already checks broken story citations inside
-`capabilities/` files, and `tools/corpus_status.py` already lists forward capability pointers,
-but story-to-story and `LESSONS.md` broken paths go unchecked.
-
-**Shape of a fix:** extend `tools/corpus_doctor.py` to scan Markdown links and backticked
-`corpus/` paths across vetted corpus files, skipping spent `_inbox/` pointers and deliberate
-forward pointers to `capabilities/<slug>.md`, and report remaining broken targets under
-`EDITORIAL`.
-
 ## Fan `verify` out across read-only subagents
 
 **Promoted 2026-12-30.** Running `verify` across a large corpus pulls every web lookup into the
@@ -348,19 +337,3 @@ main session's context window even though the user only reviews the findings.
 isolated in workers while the main thread runs the accept/amend/reject pass and handles
 capability files where cross-file ceilings apply. Workers read only and never write into
 `corpus/`.
-
-## Repo-wide drift and internal-name audit over live renderings
-
-**Promoted 2026-12-30.** `tools/check_render.py` checks one rendered file at a time for barred
-phrases and anachronisms, but nothing scans all live (non-submitted) renderings across a repo
-for two remaining checks:
-
-1. **Stale pins (`[STALE-PIN]`):** live artifacts whose cited `sources:` changed a load-bearing
-   line (`withdrawn:`, `facts_disputed`, `facts_vetted`, `RENDERING DECISION`, or `⚠️`) after
-   `corpus_pin`.
-2. **Internal names:** outbound renderings carrying terms declared in corpus `internal_names:`
-   frontmatter.
-
-**Shape of a fix:** add a reporting-only check (in `tools/corpus_doctor.py` or a repo-wide mode
-on `tools/check_render.py`) using stdlib only (no PyYAML dependency), with unit tests in
-`tests/`.

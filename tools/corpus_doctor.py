@@ -56,6 +56,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import appthread as at  # noqa: E402
+import check_render as cr  # noqa: E402
 import corpus_status as cs  # noqa: E402
 from application_status import (  # noqa: E402
     artifact_files, binary_findings, findings, read_thread, thread_folders, tracked_binaries,
@@ -104,6 +105,15 @@ LOG_HEADING = re.compile(r"^#{1,6}\s+Log\b", re.I)
 # A list item starts a new unit of meaning even with no blank line before it.
 # Three bullets in one block are three constraints, not one.
 LIST_ITEM = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])\s")
+OUTBOUND_ARTIFACTS = frozenset({
+    "resume", "cover-letter", "form-answers", "application-form essay", "application-note",
+})
+OUTBOUND_NAMES = frozenset({"resume.md", "cover-letter.md"})
+LOAD_BEARING_DIFF = re.compile(
+    r"^[+-]\s*(?:withdrawn:|facts_disputed:|facts_vetted:|never_render:|"
+    r"anachronisms_corrected:|internal_names:)|^[+-].*(?:RENDERING DECISION|⚠️)"
+)
+FENCE_RE = re.compile(r"^(`{3,}|~{3,})")
 
 class Findings:
     def __init__(self) -> None:
@@ -605,6 +615,208 @@ def check_capability_citations(f: Findings, root: Path) -> None:
             )
 
 
+def _strip_code_fences(text: str) -> str:
+    """Blank out fenced code blocks so example paths do not read as citations."""
+    out: list[str] = []
+    fence: str | None = None
+    for line in text.splitlines():
+        m = FENCE_RE.match(line.lstrip())
+        if m:
+            marker = m.group(1)
+            if fence is None:
+                fence = marker[0]
+            elif line.lstrip().startswith(fence * 3):
+                fence = None
+            out.append("")
+            continue
+        out.append("" if fence is not None else line)
+    return "\n".join(out)
+
+
+def _skip_crossref(raw: str) -> bool:
+    if any(ch.isspace() for ch in raw) or raw.startswith(("http://", "https://", "mailto:", "~", "/")):
+        return True
+    if any(ch in raw for ch in "<>*{"):
+        return True
+    parts = Path(raw).parts
+    if any(seg in parts for seg in ("_inbox", "capabilities", "benchmarks", "applications")):
+        return True
+    return not raw.endswith(".md")
+
+
+def _resolve_crossref(ref: str, src_path: Path, root: Path, corpus: Path) -> bool:
+    if ref.startswith("corpus/"):
+        return (root / ref).exists()
+    if ref.startswith(("./", "../")):
+        return (src_path.parent / ref).exists()
+    return (
+        (src_path.parent / ref).exists()
+        or (corpus / ref).exists()
+        or (root / ref).exists()
+    )
+
+
+def check_corpus_crossrefs(f: Findings, root: Path) -> None:
+    """Report broken story cross-references across vetted corpus files."""
+    corpus = root / "corpus"
+    if not corpus.is_dir():
+        return
+    for path in cs.vetted_files(corpus):
+        rel = path.relative_to(root)
+        if "capabilities" in path.relative_to(corpus).parts:
+            continue
+        text = path.read_text(errors="replace")
+        seen: set[str] = set()
+        try:
+            fm_lines, body, _start = cr._body_start_line(text)
+        except cr.RenderFormatError:
+            fm_lines, body = None, body_of(text)
+
+        if fm_lines is not None:
+            try:
+                related = cr._frontmatter_list(fm_lines, "related", path)
+            except cr.RenderFormatError:
+                related = []
+            for item, _line_no in related:
+                ref = item.split("(")[0].strip().split("#")[0].strip()
+                if not ref or ref in seen or _skip_crossref(ref):
+                    continue
+                seen.add(ref)
+                if not _resolve_crossref(ref, path, root, corpus):
+                    f.editorial.append(
+                        f"{rel} — related: {ref} does not exist on disk."
+                    )
+
+        cleaned = _strip_code_fences(body)
+        candidates: list[str] = []
+        for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", cleaned):
+            candidates.append(m.group(1).strip())
+        for m in re.finditer(r"`([^`\n]+?\.md(?:#[^`\n]*)?)`", cleaned):
+            candidates.append(m.group(1).strip())
+
+        for raw in candidates:
+            ref = raw.split("#")[0].strip()
+            if "/" not in ref or ref in seen or _skip_crossref(ref):
+                continue
+            seen.add(ref)
+            if not _resolve_crossref(ref, path, root, corpus):
+                f.editorial.append(
+                    f"{rel} — references {ref}, which does not exist on disk."
+                )
+
+
+def _rendered_candidates(root: Path) -> list[Path]:
+    out: list[Path] = []
+    out.extend(sorted(p for p in root.glob("*.md") if p.is_file()))
+    apps = root / "applications"
+    if apps.is_dir():
+        for folder in thread_folders(apps):
+            out.extend(sorted(artifact_files(folder)))
+    return out
+
+
+def _git_output(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", "-C", str(root), *args], capture_output=True, text=True, timeout=30
+    )
+
+
+def _stale_sources_for_pin(root: Path, pin: str, sources: list[str]) -> list[str]:
+    corpus_sources = [
+        s for s in sources
+        if s.startswith("corpus/") and "_inbox" not in Path(s).parts and (root / s).is_file()
+    ]
+    if not corpus_sources:
+        return []
+    verify = _git_output(root, "rev-parse", "--verify", f"{pin}^{{commit}}")
+    if verify.returncode != 0:
+        return []
+    diff = _git_output(root, "diff", "--unified=0", f"{pin}..HEAD", "--", *corpus_sources)
+    if diff.returncode != 0 or not diff.stdout:
+        return []
+    changed: list[str] = []
+    current: str | None = None
+    for line in diff.stdout.splitlines():
+        if line.startswith("+++ b/"):
+            current = line[6:].strip()
+        elif line.startswith(("+++ ", "--- ", "@@ ", "diff ", "index ")):
+            continue
+        elif current and LOAD_BEARING_DIFF.match(line):
+            if current not in changed:
+                changed.append(current)
+    return changed
+
+
+def check_rendered_audits(f: Findings, root: Path) -> None:
+    """Report internal-name leaks and `[STALE-PIN]` drift across live renderings."""
+    corpus = root / "corpus"
+    if not corpus.is_dir():
+        return
+    try:
+        internal_names = cr.collect_internal_names(corpus)
+    except (cr.RenderFormatError, cs.CorpusFormatError):
+        internal_names = []
+    compiled_names = [(bp, cr._phrase_pattern(bp.phrase)) for bp in internal_names]
+
+    is_git = False
+    try:
+        is_git = _git_output(root, "rev-parse", "--git-dir").returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        is_git = False
+
+    for path in _rendered_candidates(root):
+        text = path.read_text(errors="replace")
+        try:
+            fm_lines, body, _start = cr._body_start_line(text)
+        except cr.RenderFormatError:
+            continue
+        if fm_lines is None:
+            continue
+        artifact_kind = cr._scalar_value(fm_lines, "artifact")
+        if artifact_kind is None:
+            continue
+        life = at.lifecycle_of(text)
+        if life == "submitted":
+            continue
+
+        rel = path.relative_to(root)
+        is_outbound = (
+            path.parent == root
+            or artifact_kind.lower() in OUTBOUND_ARTIFACTS
+            or path.name in OUTBOUND_NAMES
+        )
+        if compiled_names and is_outbound:
+            seen_terms: set[str] = set()
+            for bp, pat in compiled_names:
+                key = bp.phrase.lower()
+                if key in seen_terms:
+                    continue
+                if pat.search(body):
+                    seen_terms.add(key)
+                    f.editorial.append(
+                        f'{rel} — contains internal name "{bp.phrase}" '
+                        f"(from corpus/{bp.source}:{bp.line})."
+                    )
+
+        if is_git:
+            pin = cr._scalar_value(fm_lines, "corpus_pin")
+            if pin and not cr.PLACEHOLDER_RE.match(pin):
+                try:
+                    sources = [src for src, _ln in cr._frontmatter_list(fm_lines, "sources", path)]
+                except cr.RenderFormatError:
+                    sources = []
+                if sources:
+                    try:
+                        stale = _stale_sources_for_pin(root, pin, sources)
+                    except (OSError, subprocess.SubprocessError):
+                        stale = []
+                    if stale:
+                        f.editorial.append(
+                            f"{rel} — corpus_pin {pin} predates load-bearing edits in "
+                            f"{', '.join(stale)} (`[STALE-PIN]`)."
+                        )
+
+
 def check_additive(f: Findings, root: Path) -> None:
     """Nothing is wrong here. The report is the migration."""
     if not (root / "corpus" / "directions.md").is_file():
@@ -665,6 +877,8 @@ def main(argv: list[str]) -> int:
     check_benchmark_leak(f, root)
     check_benchmark_quarantine(f, root)
     check_capability_citations(f, root)
+    check_corpus_crossrefs(f, root)
+    check_rendered_audits(f, root)
     check_additive(f, root)
 
     blocks = [

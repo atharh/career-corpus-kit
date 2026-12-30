@@ -155,12 +155,143 @@ def check_capability_citations(r: Report) -> None:
                 "capabilities/uncited.md — has beat claims" in editorial, out)
 
 
+def check_corpus_crossrefs(r: Report) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        story_dir = root / "corpus" / "tidewater"
+        story_dir.mkdir(parents=True)
+        (story_dir / "batch.md").write_text("# Batch\n")
+        (story_dir / "caller.md").write_text(
+            "---\n"
+            "related:\n"
+            "  - batch.md (valid sibling)\n"
+            "  - missing-related.md (broken sibling)\n"
+            "---\n\n"
+            "Valid ref `tidewater/batch.md`.\n"
+            "Broken ref `tidewater/missing.md`.\n"
+            "Spent inbox `corpus/_inbox/old.md`.\n"
+            "Forward capability `../capabilities/airflow.md`.\n"
+            "Placeholder `<company>/<story>.md`.\n"
+            "Bare prose filename `resume.md`.\n"
+            "```md\n"
+            "Ignored fence `tidewater/fenced.md`.\n"
+            "```\n"
+        )
+        out = run_cli(root).stdout
+        editorial = section(out, "EDITORIAL")
+
+        r.check("valid related: sibling is clean", "batch.md" not in editorial, editorial)
+        r.check("broken related: sibling is EDITORIAL",
+                "related: missing-related.md does not exist on disk." in editorial, editorial)
+        r.check("broken story cross-ref is EDITORIAL",
+                "references tidewater/missing.md, which does not exist on disk." in editorial, editorial)
+        r.check("spent _inbox/ ref is skipped", "_inbox/old.md" not in editorial, editorial)
+        r.check("forward capabilities/ ref is skipped", "capabilities/airflow.md" not in editorial, editorial)
+        r.check("placeholder cross-ref is skipped", "<company>/<story>.md" not in editorial, editorial)
+        r.check("bare filename in prose is skipped", "resume.md" not in editorial, editorial)
+        r.check("fenced code block path is skipped", "fenced.md" not in editorial, editorial)
+
+
+def check_rendered_audits(r: Report) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        story_dir = root / "corpus" / "tidewater"
+        story_dir.mkdir(parents=True)
+        story = story_dir / "batch.md"
+        story.write_text(
+            "---\n"
+            "internal_names:\n"
+            "  - Project Lantern\n"
+            "facts_vetted:\n"
+            "  - ran nightly batch jobs\n"
+            "---\n\n"
+            "Initial story prose.\n"
+        )
+        subprocess.run(["git", "init", "-q", tmp], check=True)
+        subprocess.run(["git", "-C", tmp, "config", "user.email", "test@example.com"], check=True)
+        subprocess.run(["git", "-C", tmp, "config", "user.name", "Test User"], check=True)
+        subprocess.run(["git", "-C", tmp, "add", "corpus/tidewater/batch.md"], check=True)
+        subprocess.run(["git", "-C", tmp, "commit", "-q", "-m", "init"], check=True)
+        pin = subprocess.run(
+            ["git", "-C", tmp, "rev-parse", "--short", "HEAD"],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+
+        app = root / "applications" / "kestrel-lead"
+        app.mkdir(parents=True)
+        (app / "application.md").write_text(
+            "---\ncompany: Kestrel\nevents:\n  - 2026-04-01 opened\n  - 2026-04-02 sent\n"
+            "sent:\n  date: 2026-04-02\n  artifacts:\n    - cover-letter.md\n---\n\n# Kestrel\n\nWaiting.\n"
+        )
+        (app / "resume.md").write_text(
+            f"---\nartifact: resume\nlifecycle: in-flight\ngenerated: 2026-04-01\n"
+            f"corpus_pin: {pin}\nsources:\n  - corpus/tidewater/batch.md\n---\n\n"
+            "Built Project Lantern for nightly jobs.\n"
+        )
+        (app / "fit.md").write_text(
+            f"---\nartifact: fit\ngenerated: 2026-04-01\n"
+            f"corpus_pin: {pin}\nsources:\n  - corpus/tidewater/batch.md\n---\n\n"
+            "Note mentions Project Lantern as internal context.\n"
+        )
+        (app / "cover-letter.md").write_text(
+            f"---\nartifact: cover-letter\nlifecycle: submitted\ngenerated: 2026-04-01\n"
+            f"corpus_pin: {pin}\nsources:\n  - corpus/tidewater/batch.md\n---\n\n"
+            "Sent text mentioning Project Lantern.\n"
+        )
+
+        # Ordinary prose edit must not trigger [STALE-PIN].
+        story.write_text(
+            "---\n"
+            "internal_names:\n"
+            "  - Project Lantern\n"
+            "facts_vetted:\n"
+            "  - ran nightly batch jobs\n"
+            "---\n\n"
+            "Updated story prose only.\n"
+        )
+        subprocess.run(["git", "-C", tmp, "add", "corpus/tidewater/batch.md"], check=True)
+        subprocess.run(["git", "-C", tmp, "commit", "-q", "-m", "prose edit"], check=True)
+
+        out1 = section(run_cli(root).stdout, "EDITORIAL")
+        r.check("live outbound resume with internal name is EDITORIAL",
+                'kestrel-lead/resume.md — contains internal name "Project Lantern"' in out1, out1)
+        r.check("non-outbound fit.md skips internal_names check",
+                'fit.md — contains internal name' not in out1, out1)
+        r.check("frozen cover-letter.md skips internal_names check",
+                'cover-letter.md — contains internal name' not in out1, out1)
+        r.check("ordinary prose edit does not trigger STALE-PIN",
+                "[STALE-PIN]" not in out1, out1)
+
+        # Load-bearing edit must trigger [STALE-PIN] on live resume, not frozen letter.
+        story.write_text(
+            "---\n"
+            "internal_names:\n"
+            "  - Project Lantern\n"
+            "facts_vetted:\n"
+            "  - ran nightly batch jobs\n"
+            "---\n\n"
+            "Updated story prose only.\n\n"
+            "⚠️ Ceiling: never claim org-wide rollout.\n"
+        )
+        subprocess.run(["git", "-C", tmp, "add", "corpus/tidewater/batch.md"], check=True)
+        subprocess.run(["git", "-C", tmp, "commit", "-q", "-m", "add ceiling"], check=True)
+
+        out2 = section(run_cli(root).stdout, "EDITORIAL")
+        r.check("load-bearing edit triggers STALE-PIN on live resume.md",
+                f"kestrel-lead/resume.md — corpus_pin {pin} predates load-bearing edits in "
+                "corpus/tidewater/batch.md (`[STALE-PIN]`)" in out2, out2)
+        r.check("frozen cover-letter.md skips STALE-PIN",
+                "cover-letter.md — corpus_pin" not in out2, out2)
+
+
 def main() -> int:
     print(f"corpus doctor — {ROOT}\n")
     r = Report()
     check_examples(r)
     check_benchmark_quarantine(r)
     check_capability_citations(r)
+    check_corpus_crossrefs(r)
+    check_rendered_audits(r)
     return r.summary()
 
 

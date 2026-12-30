@@ -311,6 +311,26 @@ def check_examples(r: Report) -> None:
             )
 
 
+def check_internal_names(r: Report) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = build(Path(tmp), {
+            "corpus/a/story.md": (
+                "---\n"
+                "internal_names:\n"
+                "  - Project Lantern\n"
+                "---\n\nbody\n"
+            ),
+            "clean.md": "---\nsources:\n  - corpus/a/story.md # Project Lantern\n---\n\nPublic text.\n",
+            "leak.md": "Shipped Project Lantern in Q2.\n",
+        })
+        barred = cr.collect_barred_phrases(root / "corpus")
+        r.check("internal_names ignored in artifact frontmatter",
+                cr.check_artifact(root / "clean.md", root, barred)[0] == [])
+        hits = cr.check_artifact(root / "leak.md", root, barred)[0]
+        r.check("internal_names caught in artifact body",
+                len(hits) == 1 and "Project Lantern" in hits[0], repr(hits))
+
+
 def main() -> int:
     print(f"render checker — {ROOT}\n")
     r = Report()
@@ -320,6 +340,7 @@ def main() -> int:
     check_sources_validation(r)
     check_directions_and_pins(r)
     check_anachronisms(r)
+    check_internal_names(r)
     check_format_errors(r)
     check_examples(r)
     return r.summary()
