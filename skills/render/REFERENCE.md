@@ -84,4 +84,4 @@ Only when Markdown becomes PDF or DOCX. Visual styling is the user's; text-layer
   ```
 
   Those numbers are calibration for one font size and padding; re-measure if the font changes. Tell the user the bullet renders as a smaller font `•`.
-- **Verify extracted text, never by eye:** extract text and search for the words you expect, or check font `ToUnicode` tables for U+2022 (present) and U+FB00–FB04 (absent), and confirm page count. Compare file hashes before and after a rebuild so a stale output cannot pass silently, and keep one broken case around to confirm the check still fails.
+- **Verify extracted text, never by eye:** run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/check_pdf.py" <file.pdf>` (add `--no-bullets` for cover letters, `--max-pages`, `--expect`, or `--previous-hash`) to confirm U+2022 is present, U+FB00–FB04 are absent, expected words appear, page count fits, and the file hash changed after a rebuild. Keep one broken case around to confirm the check still fails.

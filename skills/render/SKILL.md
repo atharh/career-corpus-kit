@@ -86,4 +86,4 @@ Do not pick a stance in advance. Extract the role's real requirements (not boile
 4. **Select** the 2–4 strongest stories; leave the rest out.
 5. **Render** using [REFERENCE.md](REFERENCE.md) and [templates/artifact-frontmatter.md](templates/artifact-frontmatter.md), respecting `[LENGTH-IS-THEIRS]`.
 6. **Check and present a reviewable diff:** run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/check_render.py" <artifact.md>` (if written) to catch barred corpus phrases and bad `sources:` paths, then present the diff with decisions flagged before applying.
-7. **On approval, apply.** If a PDF pipeline exists, rebuild, confirm page count, and verify the text layer (`[TEXT-LAYER]`).
+7. **On approval, apply.** If a PDF pipeline exists, rebuild and run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/check_pdf.py" <file.pdf>` (add `--no-bullets` for cover letters, `--max-pages`, `--expect`, or `--previous-hash` as needed) to confirm page count and text layer (`[TEXT-LAYER]`).

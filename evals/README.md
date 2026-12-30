@@ -409,6 +409,14 @@ blocks for artifact, baseline-only, and hash-pinned PDF submissions, and rejects
 dates, backwards dates, missing artifacts, duplicate `sent:` blocks, and unmigrated threads
 without modifying disk.
 
+## Tier 3e — the PDF text-layer checker
+
+`pdf_checker_checks.py`, asserting over `tools/check_pdf.py`. Builds synthetic `%PDF-1.4`
+files (with ToUnicode CMap and optional FlateDecode compression) and tests both the stdlib-only
+fallback (`--no-pdftotext`) and `pdftotext` (when installed) for clean `U+2022` bullets,
+`U+FB00–FB04` ligature failures, `--no-bullets`, empty text layers, `--max-pages`, `--expect`
+phrases, `--previous-hash` stale-output detection, and exit code 2 on missing or non-PDF inputs.
+
 ## Ablation — does the prose change anything?
 
 `ablation.py`, over tier 2's cases. Every tier above asks whether a rule held with the
