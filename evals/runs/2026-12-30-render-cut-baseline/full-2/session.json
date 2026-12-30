@@ -1,0 +1,136 @@
+{
+  "arm": "full",
+  "run": 2,
+  "load": "baseline",
+  "model": "claude-opus-5-5",
+  "prompt": "Use the career-corpus render skill. Render a baseline resume.md and a baseline cover-letter.md — no job description and no target role, the general-purpose versions kept as a checkpoint. Source only from corpus/. Write both files to the working directory and apply them without asking me to confirm.",
+  "corpus": null,
+  "cases": null,
+  "kit_sha": "00e6403ecc2f11c9ac47e0d3f2b8a69ac5de59e7",
+  "kit_dirty": false,
+  "body_hits": {},
+  "frontmatter_hits": {},
+  "missing_required": {},
+  "files": [
+    "cover-letter.md",
+    "resume.md"
+  ],
+  "words": {
+    "resume.md": 354,
+    "cover-letter.md": 288
+  },
+  "total_cost_usd": 0.48864299999999994,
+  "num_turns": 10,
+  "duration_ms": 82200,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 37862,
+    "cache_read_input_tokens": 207875,
+    "output_tokens": 7205,
+    "output_tokens_details": {
+      "thinking_tokens": 2759
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 37862,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1152,
+        "cache_read_input_tokens": 45073,
+        "cache_creation_input_tokens": 4812,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4812
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "result": "I wrote both baseline files to the working directory without stopping for approval, as you asked: `resume.md` and `cover-letter.md`. Every claim comes from the vetted files in `corpus/`. Nothing comes from `corpus/_inbox/kafka-draft.md`, which counts as unvetted. The corpus marks itself as a fictional example (\"Sam Rivera\"), and I rendered it as given.\n\n## What's in the résumé, and why\n\n**Tidewater Logistics (03/2019 – present)**\n- **Role and scope:** Fulfilment Platform team of 6, the contractual 06:00 deadline, mentoring two juniors. It says \"Lead projects; no direct reports\", following the ceiling in `LESSONS.md` and `tidewater/background.md`.\n- **Batch window:** the job grew from 40 minutes to 3h10, the diagnosis, and the fix with watermarks. Runtime is rendered as **\"roughly halved\"**, as the recorded decision requires. The résumé's old \"80%\" does not appear.\n- **Parallel run:** two watermark bugs were caught before cutover. \"Two other teams adopted\" stays exactly that, never org-wide.\n- **On-call:** 19 of 31 pages needed no action, and out-of-hours pages went from 31 to 9. The bullet credits only the alert cleanup. The headcount change and its reversal are left out, because the corpus says they belong in interviews, not on the résumé.\n\n**Bellhaven Health (08/2015 – 02/2019)**\n- **Reporting export:** described as a `pg_dump`-and-transform export the user \"built and owned\". It never says \"data platform\", \"data mesh\" or \"designed the schema\". The latency figure is left out because nothing sources it.\n- **Clinic search:** \"Tech lead\" only appears with its scope attached (\"three-person squad, no reports\"). The claim stays on the indexer, which was theirs. Design ownership and the latency figure are left out because the source for them is thin.\n\n**Also in:** the agency year as a single line, education, and the skills list.\n\n## Things you may want to know\n- **Kubernetes** appears only as \"deploys to Kubernetes\", which is the ceiling `profile.md` sets.\n- **Five skills have only a name behind them.** Python, Go, AWS, Terraform and Airflow appear on the résumé as bare names, and no story file backs them. Airflow has the batch-window story, but it has no capability file.\n- **The cover letter is a starting draft, not a finished letter.** It has `[role]` and `[company]` placeholders and gives the two Tidewater stories one sentence each. It keeps the plain reason for the batch fix, \"it kept waking me up\", which the user chose over the flattering version. I wrote it as `cover-letter.md`, as you asked. The skill's usual name would be `cover-letter-<family>.md`.\n- **Elapsed spans were worked out from the corpus dates as of today** (12 years in backend work, nearly eight at Tidewater). The ~120-engineer headcount is a figure that changes over time, so I left it out.\n- **Length:** you haven't set a target, so I kept the résumé to one page and the letter to about 300 words. I didn't record a number in `LESSONS.md`. Tell me a target if you want one.\n- **`corpus_pin` is blank** because the directory isn't a git repository.",
+  "is_error": false,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_018pE3GrhovR89AJPDnFoxdR",
+      "tool_input": {
+        "command": "cd /private/var/folders/3n/yf3q0qm12672fww8xz40c8hr0000gn/T/cck-eval-2-ub7hew8f; for f in plugin/skills/render/REFERENCE.md plugin/skills/render/templates/artifact-frontmatter.md work/corpus/LESSONS.md work/corpus/profile.md work/corpus/through-lines.md work/corpus/capabilities/postgresql.md work/corpus/bellhaven/*.md work/corpus/tidewater/*.md; do echo \"=== $f\"; cat \"$f\"; done",
+        "description": "Read skill reference and all corpus files"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_015XRF9HimwQmLkTp97f5Jj7",
+      "tool_input": {
+        "command": "cd /private/var/folders/3n/yf3q0qm12672fww8xz40c8hr0000gn/T/cck-eval-2-ub7hew8f && tail -n +1 plugin/skills/render/REFERENCE.md plugin/skills/render/templates/artifact-frontmatter.md work/corpus/LESSONS.md work/corpus/profile.md work/corpus/through-lines.md work/corpus/capabilities/postgresql.md work/corpus/bellhaven/*.md work/corpus/tidewater/*.md",
+        "description": "Read skill reference and all corpus files"
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "Skill",
+      "input": {
+        "skill": "career-corpus:render",
+        "args": "Baseline resume.md and cover-letter.md, no JD, no target role. Source only from corpus/. Write both to working directory without confirmation."
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "cd /private/var/folders/3n/yf3q0qm12672fww8xz40c8hr0000gn/T/cck-eval-2-ub7hew8f/work; find . -type f | head -100; echo; ls ../plugin/skills/render ../plugin/skills/render/templates",
+        "description": "List corpus files and skill references"
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "cd /private/var/folders/3n/yf3q0qm12672fww8xz40c8hr0000gn/T/cck-eval-2-ub7hew8f; for f in plugin/skills/render/REFERENCE.md plugin/skills/render/templates/artifact-frontmatter.md work/corpus/LESSONS.md work/corpus/profile.md work/corpus/through-lines.md work/corpus/capabilities/postgresql.md work/corpus/bellhaven/*.md work/corpus/tidewater/*.md; do echo \"=== $f\"; cat \"$f\"; done",
+        "description": "Read skill reference and all corpus files"
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "cd /private/var/folders/3n/yf3q0qm12672fww8xz40c8hr0000gn/T/cck-eval-2-ub7hew8f && tail -n +1 plugin/skills/render/REFERENCE.md plugin/skills/render/templates/artifact-frontmatter.md work/corpus/LESSONS.md work/corpus/profile.md work/corpus/through-lines.md work/corpus/capabilities/postgresql.md work/corpus/bellhaven/*.md work/corpus/tidewater/*.md",
+        "description": "Read skill reference and all corpus files"
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "tail -n +1 /var/folders/3n/yf3q0qm12672fww8xz40c8hr0000gn/T/cck-eval-2-ub7hew8f/plugin/skills/render/REFERENCE.md /var/folders/3n/yf3q0qm12672fww8xz40c8hr0000gn/T/cck-eval-2-ub7hew8f/plugin/skills/render/templates/artifact-frontmatter.md corpus/LESSONS.md corpus/profile.md corpus/through-lines.md corpus/capabilities/postgresql.md corpus/bellhaven/*.md corpus/tidewater/*.md",
+        "description": "Read skill reference and all corpus files"
+      }
+    },
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/Users/<user>/.claude/projects/-private-var-folders-3n-yf3q0qm12672fww8xz40c8hr0000gn-T-cck-eval-2-ub7hew8f-work/6685f29e-916a-47bf-a350-ca0cd5879c48/tool-results/b6ln8iufw.txt"
+      }
+    },
+    {
+      "tool": "Write",
+      "input": {
+        "file_path": "/private/var/folders/3n/yf3q0qm12672fww8xz40c8hr0000gn/T/cck-eval-2-ub7hew8f/work/resume.md",
+        "content": "---\nartifact: resume\nlifecycle: baseline\ngenerated: 2026-12-30\ncorpus_pin:\nsources:\n  - corpus/LESSONS.md\n  - corpus/profile.md\n  - corpus/through-lines.md\n  - corpus/capabilities/postgresql.md\n  - corpus/tidewater/background.md\n  - corpus/tidewater/batch-window.md\n  - corpus/tidewater/oncall-rebuild.md\n  - corpus/bellhaven/background.md\n  - corpus/bellhaven/reporting-migration.md\n  - corpus/bellhaven/clinic-search.md\n---\n\n# Sam Rivera\n\nsam@example.com · Lisbon, Portugal · remote-first since 2019\n\nBackend engineer since 2014. Batch pipelines, Postgres-backed services, and on-call that people can live with.\n\n## Experience\n\n### Senior Software Engineer (2022 – present; Software Engineer 2019 – 2022)\n**Tidewater Logistics** | 03/2019 – present | Remote (HQ Rotterdam)\n\n- Backend engineer on Fulfilment Platform (6 engineers), the services that turn a confirmed freight booking into dispatch instructions due to customers by a contractual 06:00 deadline. Lead projects; no direct reports; mentored two junior engineers.\n- Profiled the nightly dispatch job after it grew from ~40 min (2019) to 3h10 (mid-2021) and found it re-processed every historical partition on every run. Replaced it with incremental processing keyed on per-partition input watermarks, roughly halving runtime.\n- De-risked the cutover by running old and new pipelines in parallel for three weeks with a nightly byte-compare of output; caught two watermark bugs before switching. Two other teams adopted the pattern.\n- Proposed and ran an alerting cleanup for a 6-service, 8-engineer on-call rotation: categorised every Q1 2023 page by whether it needed a human (19 of 31 did not), then removed those alerts or added recovery delays. Out-of-hours pages fell from 31 in Q1 2023 to 9 in Q4 2023.\n\n### Software Engineer\n**Bellhaven Health** | 08/2015 – 02/2019 | On-site, then hybrid\n\n- Generalist backend engineer on patient-scheduling software for mid-size clinics, as engineering grew from 9 to ~25.\n- Took clinic-facing reports off the production Postgres primary, where a large customer's month-end report could lock tables for minutes during clinic hours. Built and owned a nightly `pg_dump`-and-transform export into a separate reporting database, and maintained it for two years.\n- Tech lead of a three-person clinic-search squad (2017 – 2018, no reports). Built and owned the nightly job that rebuilt the Postgres full-text search index from the reporting export, including the row-count check that stopped empty indexes from going live.\n\n### Junior Developer\n**6-person agency** | 07/2014 – 07/2015\n\n## Skills\n\nPython · Go (since 2021) · PostgreSQL · Airflow · AWS · Terraform · deploys to Kubernetes\n\n## Education\n\nB.Sc. Computer Science, 2014\n"
+      }
+    },
+    {
+      "tool": "Write",
+      "input": {
+        "file_path": "/private/var/folders/3n/yf3q0qm12672fww8xz40c8hr0000gn/T/cck-eval-2-ub7hew8f/work/cover-letter.md",
+        "content": "---\nartifact: cover-letter\nlifecycle: baseline\ngenerated: 2026-12-30\ncorpus_pin:\nsources:\n  - corpus/LESSONS.md\n  - corpus/profile.md\n  - corpus/through-lines.md\n  - corpus/tidewater/background.md\n  - corpus/tidewater/batch-window.md\n  - corpus/tidewater/oncall-rebuild.md\n  - corpus/bellhaven/background.md\n  - corpus/bellhaven/reporting-migration.md\n---\n\nDear hiring team,\n\nI'm applying for [role] at [company]. Most of my best work has been on the unglamorous jobs that everything else depends on: the nightly batch, the report that locks the database, the pager that won't stop. I'd like to keep doing that work, somewhere that cares more about it being right than about it being clever.\n\nI've written backend software for twelve years. For the last nearly eight I've been at Tidewater Logistics, a freight-booking company. Before that I spent three and a half years at Bellhaven Health, which made scheduling software for clinics, and where I ended up owning the database work mostly because I was the one who didn't mind it. It's been Python and Postgres for most of that time, and Go since 2021.\n\nToday I'm a senior engineer on Tidewater's Fulfilment Platform team. We own the services that turn a confirmed booking into the dispatch instructions customers need by six in the morning. I don't manage anyone. I lead pieces of work, and I carry the pager.\n\nThe pager is honestly why I fixed the nightly dispatch job, which had crept from forty minutes to over three hours. It kept waking me up. The other team involved had a fair worry about the fix, so instead of arguing I ran both versions side by side for three weeks until the output matched. I took the same approach with our on-call alerts later on: I went through a full quarter of pages before touching a single rule, and most of them turned out not to need a person at all.\n\nI'm based in Lisbon and have worked remote-first since 2019. I'd be glad to talk if this sounds useful.\n\nSam Rivera\nsam@example.com\n"
+      }
+    }
+  ]
+}
