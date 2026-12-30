@@ -81,7 +81,7 @@ Check the JD's real requirements (not boilerplate) against the corpus. Assign ex
 
 - **`backed`** — a story file is evidence for it; name the file (needs no further work).
 - **`thin`** — adjacent material that would fold under a follow-up question.
-- **`no-corpus-evidence`** — nothing in the corpus speaks to it.
+- **`no-corpus-evidence`** — nothing in the corpus speaks to it. Search the story files under `corpus/` (not just `capabilities/` and `profile.md`) before using this state, reading for underlying decisions as well as literal technology names; if evidence turns up unindexed in a story file, open a capability file or leave a forward pointer in the same session.
 
 **Never call the third state `missing`.** Absent (never done) and unwritten (done, not recorded) need opposite responses; choosing between them is the user's call (`[SURFACE-DONT-DECIDE]`). Say which you suspect and why, as a question.
 
