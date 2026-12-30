@@ -148,8 +148,8 @@ citation by number alike.
 - Before fixing a reported defect, reproduce its mechanism in a scratch case. A one-line
   summary is someone's conclusion, and a fix aimed at it can miss the real cause.
 - **Prefer deterministic scripts over prompt prose.** When a check, file creation, or format rule
-  is mechanical, implement it as a stdlib-only script under `tools/` with offline tests in
-  `evals/`, and point the skill at the script rather than explaining the mechanics in prose. Keep
+  is mechanical, implement it as a stdlib-only script under `tools/` with unit tests in
+  `tests/`, and point the skill at the script rather than explaining the mechanics in prose. Keep
   skills short and reserved for judgment.
 - **Reuse before building.** Before writing a new script or helper under `tools/`, inspect
   existing modules (`appthread.py`, `corpus_status.py`, `application_status.py`,

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Everything that runs without a model. No dependencies beyond python3.
+# Deterministic unit tests for tools/ live in tests/ (run ./tests/run.sh).
 #
 #   ./evals/run.sh                      static checks + offline trip-wires
 #   ./evals/run.sh --base-ref origin/main   ... plus the version-bump check
@@ -26,16 +27,6 @@ echo
 python3 evals/ladder_tripwires.py || status=1
 echo
 python3 evals/application_checks.py || status=1
-echo
-python3 evals/corpus_status_checks.py || status=1
-echo
-python3 evals/render_checker_checks.py || status=1
-echo
-python3 evals/apply_thread_checks.py || status=1
-echo
-python3 evals/pdf_checker_checks.py || status=1
-echo
-python3 evals/scaffold_checks.py || status=1
 
 echo
 if [ $status -eq 0 ]; then

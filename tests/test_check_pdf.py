@@ -6,7 +6,7 @@ and optional FlateDecode compression). Runs every case through the stdlib-only
 fallback (`--no-pdftotext`) and, when `pdftotext` is installed on the host,
 also through `pdftotext` to confirm both extractors agree.
 
-Run:  python3 evals/pdf_checker_checks.py
+Run:  python3 tests/test_check_pdf.py
 """
 
 from __future__ import annotations

@@ -5,7 +5,7 @@ Pins `tools/scaffold.py` (`bootstrap`, `capability`, `story`) and verifies
 created files against `tools/corpus_status.py`, `tools/corpus_doctor.py`, and
 strict YAML parsing (when PyYAML is installed).
 
-Run:  python3 evals/scaffold_checks.py
+Run:  python3 tests/test_scaffold.py
 """
 
 from __future__ import annotations

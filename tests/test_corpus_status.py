@@ -8,7 +8,7 @@ clean corpus because it silently stopped reading — each rule it states is
 checked to bite on a temp corpus built to break it, and the example corpus is
 pinned to what it demonstrates.
 
-Run:  python3 evals/corpus_status_checks.py
+Run:  python3 tests/test_corpus_status.py
 """
 
 from __future__ import annotations

@@ -7,7 +7,7 @@ Pins `tools/apply_thread.py` on temp corpora: `open` writes conformant
 to both `events:` and `## Log`, preserves existing lines and comments, writes
 `sent:` blocks on `sent`, and rejects bad inputs without modifying disk.
 
-Run:  python3 evals/apply_thread_checks.py
+Run:  python3 tests/test_apply_thread.py
 """
 
 from __future__ import annotations

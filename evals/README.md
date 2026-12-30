@@ -371,62 +371,23 @@ sentence pasted from a `benchmarks/` file into a story's `facts_vetted` and
 hard-wrapped on the way must surface, and under *editorial* — which way it
 travelled and whether it is true are the user's calls.
 
-## Tier 3b — the corpus status tool
+## Tool unit tests (`tests/`)
 
-`corpus_status_checks.py`, asserting over `tools/corpus_status.py`. The tool is
-the derivation behind `[CAPABILITY-HARVEST]`: the capability queue is the set of
-`technologies:` terms no `covers:` line accounts for, with no lexicon, family
-list or dismissal list anywhere. Each rule it states is checked to bite on a
-temp corpus built to break it — an alias in `covers:` covers, an empty
-`technologies:` is a declaration while an absent key is not, a capability
-file with no `covers:` is listed rather than silently covering nothing,
-`background.md` and the spine files are never story files, `_inbox/` is out
-of the gap and flag counts, and a block the tool cannot read — or opens and
-never closes — raises with the path rather than reading as empty. The example
-corpus is pinned
-to what it demonstrates: one uncovered term sitting beside its forward pointer,
-and nothing untagged.
+Deterministic unit tests for the scripts under `tools/` live in `tests/` and run with
+`./tests/run.sh` (stdlib only, no model, no network; GitHub Actions runs both `./tests/run.sh`
+and `./evals/run.sh`):
 
-## Tier 3c — the post-render checker
-
-`render_checker_checks.py`, asserting over `tools/check_render.py`. Checks rendered Markdown
-against vetted corpus constraints (`never_render:` frontmatter lists and double-quoted phrases
-following `never` inside `⚠️` paragraphs or `never render` lines, leaving allowed phrases before
-`never` untouched and keeping `_inbox/` out of the barred list), verifies `sources:` paths exist
-and never cite `_inbox/` or `benchmarks/`, skips frontmatter during phrase scanning, and prints
-cover-letter body word count as information only. Pins all four committed example artifacts clean
-and checks that injected `"Kubernetes expertise"`, `"architected"`, and `"built replication"`
-each fail with the owning corpus file citation.
-
-## Tier 3d — the application thread scaffolder
-
-`apply_thread_checks.py`, asserting over `tools/apply_thread.py`. Checks that `open` creates
-conformant `application.md`, `jd.md`, and `_inbox/` matching the templates (verbatim posting
-markers, YAML-special quoting, no `status:` or `lifecycle:` keys) and passing both
-`tools/application_status.py` and `tools/corpus_doctor.py`. Checks that `event` appends validated
-events to both `events:` and `## Log` while preserving existing lines and comments, writes `sent:`
-blocks for artifact, baseline-only, and hash-pinned PDF submissions, and rejects invalid slugs,
-dates, backwards dates, missing artifacts, duplicate `sent:` blocks, and unmigrated threads
-without modifying disk.
-
-## Tier 3e — the PDF text-layer checker
-
-`pdf_checker_checks.py`, asserting over `tools/check_pdf.py`. Builds synthetic `%PDF-1.4`
-files (with ToUnicode CMap and optional FlateDecode compression) and tests both the stdlib-only
-fallback (`--no-pdftotext`) and `pdftotext` (when installed) for clean `U+2022` bullets,
-`U+FB00–FB04` ligature failures, `--no-bullets`, empty text layers, `--max-pages`, `--expect`
-phrases, `--previous-hash` stale-output detection, and exit code 2 on missing or non-PDF inputs.
-
-## Tier 3f — the corpus scaffolder
-
-`scaffold_checks.py`, asserting over `tools/scaffold.py` and the shared helpers in
-`tools/scaffold_lib.py`. Checks `bootstrap` creates `.gitignore`, `corpus/_inbox/`, and empty
-starter files without overwriting existing content or spawning `applications/`, `capabilities/`,
-or `directions.md`; checks `capability` and `story` emit strict YAML frontmatter passing
-`tools/corpus_status.py` (and `tools/corpus_doctor.py` for bootstrapped repos); checks `artifact`
-creates tailored and baseline résumé and cover-letter skeletons passing `tools/check_render.py`;
-and verifies invalid slugs, reserved folder/file names, invalid tokens, forbidden `_inbox/` or
-`benchmarks/` sources, and duplicate targets exit 2 cleanly.
+- `tests/test_corpus_status.py` covers `tools/corpus_status.py` (`technologies:`, `covers:`,
+  `_inbox/` exclusion, gaps, flags, forward pointers, and format errors).
+- `tests/test_check_render.py` covers `tools/check_render.py` (`never_render:`, `⚠️` / `never
+  render` phrases, `sources:` validation, word boundaries, and cover-letter word counts).
+- `tests/test_apply_thread.py` covers `tools/apply_thread.py` (`open` and `event`, template
+  conformance, append-only log updates, `sent:` blocks, and error paths).
+- `tests/test_check_pdf.py` covers `tools/check_pdf.py` (both the stdlib fallback and
+  `pdftotext` for `U+2022` bullets, `U+FB00–FB04` ligatures, empty text, `--max-pages`,
+  `--expect`, and `--previous-hash`).
+- `tests/test_scaffold.py` covers `tools/scaffold.py` and `tools/scaffold_lib.py` (`bootstrap`,
+  `capability`, `story`, and `artifact`, strict YAML, `check_render.py`, and error paths).
 
 ## Ablation — does the prose change anything?
 

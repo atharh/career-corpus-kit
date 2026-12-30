@@ -6,7 +6,7 @@ Pins `tools/check_render.py` on both synthetic temp corpora (covering
 `benchmarks/` source bans, missing sources, word-boundary matching, and format
 errors) and the committed example artifacts under `examples/`.
 
-Run:  python3 evals/render_checker_checks.py
+Run:  python3 tests/test_check_render.py
 """
 
 from __future__ import annotations

@@ -47,6 +47,9 @@ jobs:
             echo "ref=" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Tool unit tests
+        run: ./tests/run.sh
+
       - name: Offline evals
         run: |
           ./evals/run.sh \
