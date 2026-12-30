@@ -12,8 +12,10 @@ events:              # the machine-readable thread. One line per event, oldest f
 sent:                # optional — present once `events:` carries a `sent`. `[SENT-NAMES-WHAT-WENT]`
   date: <YYYY-MM-DD>
   artifacts:         # files in THIS folder the employer received. Each one is `lifecycle: submitted`,
-    - resume.md      # and nothing outside this list is.
+    - resume.md      # and nothing outside this list (or `pasted:`) is.
     - cover-letter.md
+  # pasted:          # optional — folder Markdown pasted into a form, not uploaded as a PDF/DOCX
+  #   - cover-letter.md
   baselines:         # optional — repo-relative files sent from outside this folder. Never frozen.
     - <the maintained résumé, or a cover letter kept per role family>
   baseline_pin: <the repo commit those baselines stood at — one pin covers all of them>

@@ -207,10 +207,10 @@ def findings(t: dict, folder: Path) -> list[str]:
             f"went out and the thread's events never say so."
         )
     if t["sent"] is not None:
-        if not t["sent"]["artifacts"] and not t["sent"]["baselines"]:
+        if not t["sent"]["artifacts"] and not t["sent"]["pasted"] and not t["sent"]["baselines"]:
             out.append(
                 f"{t['name']} — sent: names nothing. List the files the employer received "
-                f"under artifacts: or baselines:."
+                f"under artifacts:, pasted:, or baselines:."
             )
         for name in t["sent"]["artifacts"]:
             target = folder / name
@@ -220,8 +220,16 @@ def findings(t: dict, folder: Path) -> list[str]:
                     out.append(
                         f"{t['name']} — sent.artifacts names {name}, which is not in the folder."
                     )
+        for name in t["sent"]["pasted"]:
+            if not (folder / name).is_file():
+                out.append(
+                    f"{t['name']} — sent.pasted names {name}, which is not in the folder."
+                )
 
-    listed = listed_markdown(set(t["sent"]["artifacts"])) if t["sent"] else set()
+    listed = (
+        (listed_markdown(set(t["sent"]["artifacts"])) | set(t["sent"]["pasted"]))
+        if t["sent"] else set()
+    )
     for f in artifact_files(folder):
         if f == folder / "application.md":
             continue

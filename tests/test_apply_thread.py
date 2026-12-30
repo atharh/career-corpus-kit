@@ -285,6 +285,49 @@ def check_event_happy(r: Report) -> None:
         )
         r.check("event accepts absent PDF with hash-pinned Markdown sibling", ph.returncode == 0, ph.stderr)
 
+        # Pasted-only sent thread with an untracked working PDF beside it.
+        run_cli("open", "--company", "Paste", "--role", "Eng", "--slug", "paste-eng", "--date", "2026-04-01", "--root", str(root))
+        (root / "applications" / "paste-eng" / "cover-letter.md").write_text(
+            "---\nartifact: cover-letter\nlifecycle: submitted\ngenerated: 2026-04-02\n---\n\nbody\n"
+        )
+        (root / "applications" / "paste-eng" / "cover-letter.pdf").write_bytes(b"%PDF-1.4\n")
+        pp = run_cli(
+            "event", "paste-eng", "sent",
+            "--date", "2026-04-02",
+            "--note", "Pasted cover letter into form.",
+            "--sent-pasted", "cover-letter.md",
+            "--root", str(root),
+        )
+        r.check("event appends pasted-only sent", pp.returncode == 0, pp.stderr)
+        p_text = (root / "applications" / "paste-eng" / "application.md").read_text()
+        r.check(
+            "pasted-only sent writes artifacts: [] and pasted:",
+            "  artifacts: []" in p_text and "  pasted:\n    - cover-letter.md" in p_text,
+            p_text,
+        )
+        r.check("application_status.py accepts pasted-only sent thread with working PDF",
+                run_tool(STATUS_TOOL, root).returncode == 0)
+
+        # Combined artifact + pasted sent thread.
+        run_cli("open", "--company", "Combo", "--role", "Eng", "--slug", "combo-eng", "--date", "2026-04-01", "--root", str(root))
+        (root / "applications" / "combo-eng" / "resume.md").write_text(
+            "---\nartifact: resume\nlifecycle: submitted\ngenerated: 2026-04-02\n---\n\nbody\n"
+        )
+        (root / "applications" / "combo-eng" / "cover-letter.md").write_text(
+            "---\nartifact: cover-letter\nlifecycle: submitted\ngenerated: 2026-04-02\n---\n\nbody\n"
+        )
+        pc = run_cli(
+            "event", "combo-eng", "sent",
+            "--date", "2026-04-02",
+            "--note", "Uploaded resume and pasted letter.",
+            "--sent-artifact", "resume.md",
+            "--sent-pasted", "cover-letter.md",
+            "--root", str(root),
+        )
+        r.check("event appends sent with both --sent-artifact and --sent-pasted", pc.returncode == 0, pc.stderr)
+        r.check("application_status.py accepts combined artifact + pasted thread",
+                run_tool(STATUS_TOOL, root).returncode == 0)
+
 
 def check_event_errors(r: Report) -> None:
     with tempfile.TemporaryDirectory() as tmp:
@@ -306,6 +349,12 @@ def check_event_errors(r: Report) -> None:
         r.check("--sent-artifact on non-sent event exits 2",
                 run_cli("event", "err-co", "inbound", "--date", "2026-04-11", "--note", "x",
                         "--sent-artifact", "resume.md", "--root", str(root)).returncode == 2)
+        r.check("--sent-pasted with missing file exits 2",
+                run_cli("event", "err-co", "sent", "--date", "2026-04-11", "--note", "x",
+                        "--sent-pasted", "missing.md", "--root", str(root)).returncode == 2)
+        r.check("--sent-pasted on non-sent event exits 2",
+                run_cli("event", "err-co", "inbound", "--date", "2026-04-11", "--note", "x",
+                        "--sent-pasted", "cover-letter.md", "--root", str(root)).returncode == 2)
 
         # Second sent event must fail.
         (root / "applications" / "err-co" / "resume.md").write_text("---\nartifact: resume\nlifecycle: submitted\n---\n")

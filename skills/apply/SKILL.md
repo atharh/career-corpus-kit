@@ -89,7 +89,7 @@ Check the JD's real requirements (not boilerplate) against the corpus. Assign ex
 
 ## The event vocabulary
 
-Write every event in both `events:` (for state) and the log (for *why*). Use `python3 "${CLAUDE_PLUGIN_ROOT}/tools/apply_thread.py" event <slug> <event> --note "<why>"` to append validated entries to both places (and write `sent:` with `--sent-artifact` or `--sent-baseline` on `sent`) so `events:` stays machine-readable, the log stays append-only (fold older entries into `<details>`), and no `status:` rollup or stage heading creeps in; verify with `application_status.py` and `corpus_doctor.py`. Something fitting none is usually two events.
+Write every event in both `events:` (for state) and the log (for *why*). Use `python3 "${CLAUDE_PLUGIN_ROOT}/tools/apply_thread.py" event <slug> <event> --note "<why>"` to append validated entries to both places (and write `sent:` with `--sent-artifact`, `--sent-pasted`, or `--sent-baseline` on `sent`) so `events:` stays machine-readable, the log stays append-only (fold older entries into `<details>`), and no `status:` rollup or stage heading creeps in; verify with `application_status.py` and `corpus_doctor.py`. Something fitting none is usually two events.
 
 | Event | What it marks |
 |---|---|

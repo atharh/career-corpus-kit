@@ -327,20 +327,6 @@ expected phrases, and stale hashes).
   `ablation.py --corpus` (kept outside this repo). The nine-packet blind set is still a scratch
   script; `ablation.py --blind` writes three.
 
-## Let `sent:` mark a pasted-text artifact
-
-**Promoted 2026-12-30.** When a user pastes a cover letter (or other rendered Markdown) into a
-web form instead of uploading a PDF, listing the `.md` file under `sent.artifacts` still causes
-`tools/application_status.py` to flag any working `.pdf` beside it as an untracked sent binary.
-A user with a PDF build pipeline then has to either delete the working PDF or commit a PDF that
-never went out just to clear the warning.
-
-**Shape of a fix:** add an optional `pasted:` list under `sent:` (beside `artifacts:` and
-`baselines:`) in `tools/appthread.py` and `tools/application_status.py`. Listed `.md` files
-still require `lifecycle: submitted` and count toward a non-empty `sent:` block, while skipping
-the untracked-binary check on any sibling `.pdf`/`.docx`. Update `skills/apply/SENT.md` and
-`tools/apply_thread.py` (`--sent-pasted`), with unit tests in `tests/`.
-
 ## Broken cross-reference check across `corpus/`
 
 **Promoted 2026-12-30.** `tools/corpus_doctor.py` already checks broken story citations inside

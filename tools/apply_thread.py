@@ -228,6 +228,20 @@ def _validate_sent_artifact(folder: Path, raw_name: str) -> str:
     )
 
 
+def _validate_sent_pasted(folder: Path, raw_name: str) -> str:
+    name = raw_name.strip()
+    if not name:
+        raise ThreadActionError("--sent-pasted cannot be empty.")
+    rel = Path(name)
+    if rel.is_absolute() or ".." in rel.parts:
+        raise ThreadActionError(
+            f"--sent-pasted must be a folder-relative path without '..': {name!r}."
+        )
+    if not (folder / rel).is_file():
+        raise ThreadActionError(f"--sent-pasted {name!r} does not exist in {folder}.")
+    return name
+
+
 def _insert_frontmatter_updates(
     fm_lines: list[str],
     date: str,
@@ -299,12 +313,16 @@ def cmd_event(args: argparse.Namespace) -> int:
     note = _single_line(args.note, "--note")
 
     sent_artifacts_raw = args.sent_artifact or []
+    sent_pasted_raw = args.sent_pasted or []
     sent_baselines_raw = args.sent_baseline or []
     baseline_pin = args.baseline_pin.strip() if args.baseline_pin is not None else None
 
-    if event_name != "sent" and (sent_artifacts_raw or sent_baselines_raw or baseline_pin is not None):
+    if event_name != "sent" and (
+        sent_artifacts_raw or sent_pasted_raw or sent_baselines_raw or baseline_pin is not None
+    ):
         raise ThreadActionError(
-            "--sent-artifact, --sent-baseline, and --baseline-pin are only valid for the `sent` event."
+            "--sent-artifact, --sent-pasted, --sent-baseline, and --baseline-pin "
+            "are only valid for the `sent` event."
         )
 
     app_path = folder / "application.md"
@@ -332,11 +350,12 @@ def cmd_event(args: argparse.Namespace) -> int:
     if event_name == "sent":
         if at.block(fm_lines, "sent") is not None:
             raise ThreadActionError(f"{app_path} already has a sent: block.")
-        if not sent_artifacts_raw and not sent_baselines_raw:
+        if not sent_artifacts_raw and not sent_pasted_raw and not sent_baselines_raw:
             raise ThreadActionError(
-                "the `sent` event requires at least one --sent-artifact or --sent-baseline."
+                "the `sent` event requires at least one --sent-artifact, --sent-pasted, or --sent-baseline."
             )
         sent_artifacts = [_validate_sent_artifact(folder, a) for a in sent_artifacts_raw]
+        sent_pasted = [_validate_sent_pasted(folder, p) for p in sent_pasted_raw]
         sent_baselines = [_single_line(b, "--sent-baseline") for b in sent_baselines_raw]
         if baseline_pin is not None:
             if not sent_baselines:
@@ -351,6 +370,10 @@ def cmd_event(args: argparse.Namespace) -> int:
                 sent_block.append(f"    - {item}")
         else:
             sent_block.append("  artifacts: []")
+        if sent_pasted:
+            sent_block.append("  pasted:")
+            for item in sent_pasted:
+                sent_block.append(f"    - {item}")
         if sent_baselines:
             sent_block.append("  baselines:")
             for item in sent_baselines:
@@ -488,6 +511,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--note", required=True, help="Single-line note for the ## Log entry.")
     p_ev.add_argument("--date", default=None, help="Event date in YYYY-MM-DD (defaults to today).")
     p_ev.add_argument("--sent-artifact", action="append", default=None, help="Folder-relative sent file.")
+    p_ev.add_argument("--sent-pasted", action="append", default=None, help="Folder-relative Markdown file pasted into a form.")
     p_ev.add_argument("--sent-baseline", action="append", default=None, help="Repo-relative sent baseline.")
     p_ev.add_argument("--baseline-pin", default=None, help="Commit SHA covering --sent-baseline entries.")
     p_ev.add_argument("--root", default=None, help="Corpus repo root (defaults to cwd).")

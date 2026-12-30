@@ -333,7 +333,9 @@ def sent_violations(fm_lines: list[str], lifecycles: dict[str, str | None]) -> l
         return []
     out: list[str] = []
     artifacts = sent["artifacts"]
-    if not artifacts and not sent["baselines"]:
+    pasted = sent["pasted"]
+    required_frozen = list(artifacts) + list(pasted)
+    if not required_frozen and not sent["baselines"]:
         out.append("sent: names nothing — an empty list reads as `nothing was sent`, which is a claim")
     for name in artifacts:
         life = lifecycles.get(name)
@@ -341,9 +343,15 @@ def sent_violations(fm_lines: list[str], lifecycles: dict[str, str | None]) -> l
             out.append(f"sent.artifacts names {name}, which is not in the folder")
         elif life != "submitted":
             out.append(f"sent.artifacts names {name}, which is `lifecycle: {life}` — it went out unfrozen")
+    for name in pasted:
+        life = lifecycles.get(name)
+        if life is None:
+            out.append(f"sent.pasted names {name}, which is not in the folder")
+        elif life != "submitted":
+            out.append(f"sent.pasted names {name}, which is `lifecycle: {life}` — it went out unfrozen")
     # Baselines are deliberately absent from that loop; see check_sent_block.
     for name, life in sorted(lifecycles.items()):
-        if life == "submitted" and name not in artifacts:
+        if life == "submitted" and name not in required_frozen:
             out.append(f"{name} is `lifecycle: submitted` but nobody sent it")
     return out
 
@@ -399,6 +407,23 @@ def check_sent_block(r: Report, spec: dict, fixture: Path) -> None:
         "sent.artifacts does require it",
         bool(sent_violations(as_artifact, unfrozen)),
         "the exemption above only means something while the rule it exempts from still bites",
+    )
+    as_pasted = [
+        "sent:",
+        "  date: 2026-04-09",
+        "  artifacts: []",
+        "  pasted:",
+        "    - cover-letter.md",
+    ]
+    r.check(
+        "sent.pasted satisfies non-empty sent: when frozen",
+        not sent_violations(as_pasted, {"cover-letter.md": "submitted"}),
+        f"got {sent_violations(as_pasted, {'cover-letter.md': 'submitted'})}",
+    )
+    r.check(
+        "sent.pasted requires `lifecycle: submitted`",
+        bool(sent_violations(as_pasted, {"cover-letter.md": "in-flight"})),
+        "pasted cover letters are still sent text and must be frozen",
     )
 
 
@@ -853,6 +878,33 @@ def check_status_tool(r: Report, spec: dict) -> None:
             "sent:\n  date: 2026-01-02\n  artifacts: []\n"
             "  baselines:\n    - rendered/resume.md\n  baseline_pin: a3f19c2\n"
         ))
+        # sent.pasted with an untracked working PDF beside it stays clean.
+        pasted_ok = apps / "sent-pasted-ok"
+        pasted_ok.mkdir()
+        (pasted_ok / "application.md").write_text(FM.format(
+            "events:\n  - 2026-01-01 opened\n  - 2026-01-02 sent\n"
+            "sent:\n  date: 2026-01-02\n  artifacts: []\n"
+            "  pasted:\n    - cover-letter.md\n"
+        ))
+        (pasted_ok / "cover-letter.md").write_text(ART.format("submitted"))
+        (pasted_ok / "cover-letter.pdf").write_bytes(b"%PDF-1.4\n")
+        # sent.pasted pointing to an unfrozen file is flagged.
+        pasted_unfrozen = apps / "sent-pasted-unfrozen"
+        pasted_unfrozen.mkdir()
+        (pasted_unfrozen / "application.md").write_text(FM.format(
+            "events:\n  - 2026-01-01 opened\n  - 2026-01-02 sent\n"
+            "sent:\n  date: 2026-01-02\n  artifacts: []\n"
+            "  pasted:\n    - cover-letter.md\n"
+        ))
+        (pasted_unfrozen / "cover-letter.md").write_text(ART.format("in-flight"))
+        # sent.pasted pointing to a missing file is flagged.
+        pasted_missing = apps / "sent-pasted-missing"
+        pasted_missing.mkdir()
+        (pasted_missing / "application.md").write_text(FM.format(
+            "events:\n  - 2026-01-01 opened\n  - 2026-01-02 sent\n"
+            "sent:\n  date: 2026-01-02\n  artifacts: []\n"
+            "  pasted:\n    - gone.md\n"
+        ))
         # A tool's scratch folder is not a thread. A `sent/` folder is, and stays
         # reported: `applications/` is flat, so a stage folder is a broken thread.
         (apps / ".playwright-mcp").mkdir()
@@ -981,6 +1033,23 @@ def check_status_tool(r: Report, spec: dict) -> None:
             "a baseline-only sent: block is valid",
             "sent-baseline-only —" not in needs,
             f"unexpected finding for sent-baseline-only\n{needs}",
+        )
+        r.check(
+            "sent.pasted skips the untracked sibling PDF check",
+            "sent-pasted-ok —" not in needs,
+            f"unexpected finding for sent-pasted-ok\n{needs}",
+        )
+        r.check(
+            "an unfrozen sent.pasted artifact is reported",
+            "sent-pasted-unfrozen — cover-letter.md went out but is not lifecycle: submitted."
+            in needs,
+            f"expected sent-pasted-unfrozen finding\n{needs}",
+        )
+        r.check(
+            "a missing sent.pasted artifact is reported",
+            "sent-pasted-missing — sent.pasted names gone.md, which is not in the folder."
+            in needs,
+            f"expected sent-pasted-missing finding\n{needs}",
         )
         r.check(
             "sent-no-block does not emit a contradictory unsent-frozen duplicate",

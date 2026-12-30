@@ -131,20 +131,26 @@ def parse_events(fm_lines: list[str]) -> list[tuple[str, str]]:
 
 
 def parse_sent(fm_lines: list[str]) -> dict | None:
-    """-> {'date', 'artifacts', 'baselines', 'baseline_pin'}, or None if absent.
+    """-> {'date', 'artifacts', 'pasted', 'baselines', 'baseline_pin'}, or None if absent.
 
     `artifacts` are files in this thread's own folder, and each one is
-    cross-checked against its `lifecycle:`. `baselines` are repo-relative paths
-    to living baseline files that went out instead, and are deliberately NOT
-    cross-checked: a baseline goes on being edited, so demanding it be frozen
-    would be wrong rather than merely noisy. One `baseline_pin` covers all of
-    them, because it pins a repo commit — `git show <pin>:<path>` recovers each
-    listed file as it stood. See `apply`'s `[SENT-NAMES-WHAT-WENT]`.
+    cross-checked against its `lifecycle:` and any sibling binary. `pasted` are
+    folder-relative Markdown files whose text was pasted into a form rather than
+    uploaded as a binary: they require `lifecycle: submitted` like `artifacts`,
+    while skipping the untracked-binary check on any working sibling PDF/DOCX.
+    `baselines` are repo-relative paths to living baseline files that went out
+    instead, and are deliberately NOT cross-checked: a baseline goes on being
+    edited, so demanding it be frozen would be wrong rather than merely noisy.
+    One `baseline_pin` covers all of them, because it pins a repo commit —
+    `git show <pin>:<path>` recovers each listed file as it stood. See `apply`'s
+    `[SENT-NAMES-WHAT-WENT]`.
     """
     lines = block(fm_lines, "sent")
     if lines is None:
         return None
-    out: dict = {"date": None, "artifacts": [], "baselines": [], "baseline_pin": None}
+    out: dict = {
+        "date": None, "artifacts": [], "pasted": [], "baselines": [], "baseline_pin": None,
+    }
     listing = None
     for line in lines:
         stripped = line.rstrip()
@@ -155,9 +161,9 @@ def parse_sent(fm_lines: list[str]) -> dict | None:
             out["date"], listing = real_date(m_date.group(1)), None
         elif m_pin:
             out["baseline_pin"], listing = m_pin.group(1), None
-        elif stripped in ("  artifacts: []", "  baselines: []"):
+        elif stripped in ("  artifacts: []", "  pasted: []", "  baselines: []"):
             listing = None
-        elif stripped in ("  artifacts:", "  baselines:"):
+        elif stripped in ("  artifacts:", "  pasted:", "  baselines:"):
             listing = stripped.strip().rstrip(":")
         elif listing and m_item:
             out[listing].append(m_item.group(1))
