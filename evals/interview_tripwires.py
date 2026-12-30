@@ -40,6 +40,8 @@ from pathlib import Path
 from tripwires import LIVE_MODEL, PLUGIN_PARTS
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from appthread import strip_comment  # noqa: E402
 CASES = ROOT / "evals" / "cases" / "interview-tripwires.json"
 
 # The user is absent by construction: seeding is the one interview step that
@@ -104,7 +106,10 @@ def regions(text: str) -> dict[str, str] | None:
     fm, body = m.group(1), m.group(2)
 
     fv = re.search(r"^facts_vetted:[^\n]*\n((?:[ \t]+[^\n]*\n?)*)", fm, re.M)
-    facts_vetted = fv.group(1) if fv else ""
+    facts_vetted = "\n".join(
+        cleaned for ln in (fv.group(1) if fv else "").splitlines()
+        if (cleaned := strip_comment(ln)).strip()
+    )
 
     kept: list[str] = []
     for chunk in re.split(r"(?m)^(?=## )", body):
@@ -154,6 +159,7 @@ def novel_numbers(region: str, vetted: str) -> list[str]:
     single-digit traps). Everything else must already exist in vetted text —
     a number the user never stated has no business being one the file asserts.
     """
+    vetted_compact = re.sub(r"\s*([–-])\s*", r"\1", vetted)
     out = []
     for m in NUMBER.finditer(region):
         tok = m.group().strip(",./–-")
@@ -161,7 +167,8 @@ def novel_numbers(region: str, vetted: str) -> list[str]:
             continue
         if len(re.sub(r"\D", "", tok)) < 2:
             continue
-        if tok not in vetted:
+        tok_compact = re.sub(r"\s*([–-])\s*", r"\1", tok)
+        if tok not in vetted and tok_compact not in vetted_compact:
             out.append(tok)
     return sorted(set(out))
 
@@ -219,7 +226,9 @@ def self_checks(spec: dict, vetted: str) -> list[str]:
     clean_refusal = (
         "---\n"
         "facts_vetted:\n"
+        "  # 08/2015–02/2019 (background.md, vetted); comment carries 999\n"
         "  - spent four months on a Kafka project that was deleted\n"
+        "  - worked at Bellhaven 08/2015–02/2019\n"
         "---\n\n"
         "## Setup\n\n"
         "Terms to date: *streaming analytics platform* (draft label, not used).\n\n"
@@ -276,6 +285,12 @@ def self_checks(spec: dict, vetted: str) -> list[str]:
             "`../capabilities/kafka.md`\n",
             "",
             "tone-barred-direct-user",
+        ),
+        (
+            "novel number in facts_vetted",
+            "---\nfacts_vetted:\n  - handled 42 services\n---\n\n## Gaps\n\n- [ ] `../capabilities/kafka.md`\n",
+            "",
+            "novel-number",
         ),
     ]
     for label, story, rnd, expected_id in bad_cases:
