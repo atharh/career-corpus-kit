@@ -28,6 +28,8 @@ echo
 python3 evals/application_checks.py || status=1
 echo
 python3 evals/corpus_status_checks.py || status=1
+echo
+python3 evals/render_checker_checks.py || status=1
 
 echo
 if [ $status -eq 0 ]; then

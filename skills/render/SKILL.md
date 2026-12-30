@@ -85,5 +85,5 @@ Do not pick a stance in advance. Extract the role's real requirements (not boile
 3. **Read the corpus:** `profile.md`, `through-lines.md`, relevant `background.md` and story files, relevant `capabilities/` files, `RENDERING DECISION` notes, and (for tailored renders) the closest baseline for voice only. Read every story file you claim from to its end; `sources:` lists only files read in full.
 4. **Select** the 2–4 strongest stories; leave the rest out.
 5. **Render** using [REFERENCE.md](REFERENCE.md) and [templates/artifact-frontmatter.md](templates/artifact-frontmatter.md), respecting `[LENGTH-IS-THEIRS]`.
-6. **Present a reviewable diff** with decisions flagged before applying.
+6. **Check and present a reviewable diff:** run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/check_render.py" <artifact.md>` (if written) to catch barred corpus phrases and bad `sources:` paths, then present the diff with decisions flagged before applying.
 7. **On approval, apply.** If a PDF pipeline exists, rebuild, confirm page count, and verify the text layer (`[TEXT-LAYER]`).

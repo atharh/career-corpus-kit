@@ -387,6 +387,17 @@ corpus is pinned
 to what it demonstrates: one uncovered term sitting beside its forward pointer,
 and nothing untagged.
 
+## Tier 3c — the post-render checker
+
+`render_checker_checks.py`, asserting over `tools/check_render.py`. Checks rendered Markdown
+against vetted corpus constraints (`never_render:` frontmatter lists and double-quoted phrases
+following `never` inside `⚠️` paragraphs or `never render` lines, leaving allowed phrases before
+`never` untouched and keeping `_inbox/` out of the barred list), verifies `sources:` paths exist
+and never cite `_inbox/` or `benchmarks/`, skips frontmatter during phrase scanning, and prints
+cover-letter body word count as information only. Pins all four committed example artifacts clean
+and checks that injected `"Kubernetes expertise"`, `"architected"`, and `"built replication"`
+each fail with the owning corpus file citation.
+
 ## Ablation — does the prose change anything?
 
 `ablation.py`, over tier 2's cases. Every tier above asks whether a rule held with the
