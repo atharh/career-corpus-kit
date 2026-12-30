@@ -36,13 +36,13 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import appthread as at  # noqa: E402
+
 CASES = ROOT / "evals" / "cases" / "application-lane.json"
 
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LOG_LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) — \*\*([a-z-]+)\*\* — \S")
-# One `events:` entry. Anchored and closed on purpose: the whole point of the
-# format is that a reader without a YAML library is still correct about it.
-EVENT = re.compile(r"(\d{4}-\d{2}-\d{2}) ([a-z-]+)")
 PLACEHOLDER = re.compile(r"^<.*>$")
 
 BEGIN = "<!-- BEGIN VERBATIM POSTING -->"
@@ -74,13 +74,21 @@ class Report:
 # --------------------------------------------------------------------------- #
 
 
-def frontmatter(text: str) -> str | None:
-    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
-    if m:
-        return m.group(1)
+def frontmatter_lines(text: str) -> list[str] | None:
+    parts = at.split_frontmatter(text)
+    if parts is not None:
+        return parts[0]
     # An HTML artifact (prep's `06`) carries the same block inside a comment in <head>.
-    m = re.search(r"<!--\n---\n(.*?)\n---\n-->", text.split("</head>")[0], re.S)
-    return m.group(1) if m else None
+    m = re.search(r"<!--\n(---\n.*?\n---\n)-->", text.split("</head>")[0], re.S)
+    if not m:
+        return None
+    parts = at.split_frontmatter(m.group(1))
+    return parts[0] if parts is not None else None
+
+
+def frontmatter(text: str) -> str | None:
+    lines = frontmatter_lines(text)
+    return "\n".join(lines) if lines is not None else None
 
 
 def top_level_keys(fm: str) -> list[str]:
@@ -105,13 +113,17 @@ def scalar(fm: str, key: str) -> str | None:
 
 
 def list_block(fm: str, key: str) -> list[str]:
-    # `[ \t]*` so a nested key (`sent.artifacts`) is readable too. Trailing `# …`
-    # is stripped below, because a corpus annotates its frontmatter and a grammar
-    # that calls that a syntax error pushes the annotation out of the file.
+    # Trailing `# …` is stripped via `appthread.strip_comment` so the comment
+    # rule lives in one place.
     m = re.search(rf"^[ \t]*{key}:[^\n]*\n((?:[ \t]+-[^\n]*\n?)+)", fm, re.M)
     if not m:
         return []
-    return [ln.strip().lstrip("- ").split("#")[0].strip() for ln in m.group(1).splitlines() if ln.strip()]
+    out = []
+    for ln in m.group(1).splitlines():
+        cleaned = at.strip_comment(ln).strip()
+        if cleaned.startswith("-"):
+            out.append(cleaned[1:].strip())
+    return out
 
 
 def section(text: str, heading: str) -> str:
@@ -194,9 +206,22 @@ def check_event_vocabulary(r: Report, spec: dict, fixture: Path) -> None:
     ):
         return
     r.check("the event vocabulary is small", len(vocab) <= 12, f"{len(vocab)} events")
+    r.check(
+        "the application.md template event vocabulary matches appthread.EVENTS",
+        vocab == set(at.EVENTS),
+        f"template has {sorted(vocab)}, appthread.EVENTS has {sorted(at.EVENTS)}",
+    )
+    skill_text = (ROOT / "skills" / "apply" / "SKILL.md").read_text()
+    skill_table = section(skill_text, "## The event vocabulary")
+    skill_vocab = set(re.findall(r"^\|[ \t]*`([a-z-]+)`[ \t]*\|", skill_table, re.M))
+    r.check(
+        "apply SKILL.md event vocabulary matches appthread.EVENTS",
+        skill_vocab == set(at.EVENTS),
+        f"SKILL.md has {sorted(skill_vocab)}, appthread.EVENTS has {sorted(at.EVENTS)}",
+    )
 
     text = (fixture / "application.md").read_text()
-    fm = frontmatter(text) or ""
+    fm_lines = frontmatter_lines(text) or []
 
     # `[STATE-FIRST]`: the state is at the top because `events:` is at the top,
     # and no other surface restates it. The heading is the one that tempts — the
@@ -221,7 +246,15 @@ def check_event_vocabulary(r: Report, spec: dict, fixture: Path) -> None:
         "and is fine, and 'may restate the stage' would send them hunting for nothing",
     )
 
-    entries = list_block(fm, "events")
+    try:
+        entries = at.parse_events(fm_lines)
+    except at.ThreadFormatError as e:
+        r.check(
+            "the fixture's events: block parses via appthread.parse_events",
+            False,
+            str(e),
+        )
+        return
 
     # An unmigrated thread must report as unmigrated. Reporting it as a thread
     # with no events is the failure this whole format exists to remove.
@@ -232,22 +265,12 @@ def check_event_vocabulary(r: Report, spec: dict, fixture: Path) -> None:
     ):
         return
 
-    seen_dates: list[str] = []
-    used: set[str] = set()
-    for entry in entries:
-        m = EVENT.fullmatch(entry)
-        if not r.check(
-            f"events entry parses: {entry[:56]!r}",
-            m is not None,
-            "want `<YYYY-MM-DD> <event>` — one plain string, never a mapping",
-        ):
-            continue
-        assert m is not None
-        seen_dates.append(m.group(1))
-        used.add(m.group(2))
+    seen_dates = [d for d, _ in entries]
+    used = {ev for _, ev in entries}
+    for _, ev in entries:
         r.check(
-            f"event {m.group(2)!r} is in the vocabulary",
-            m.group(2) in vocab,
+            f"event {ev!r} is in the vocabulary",
+            ev in vocab,
             f"vocabulary is {sorted(vocab)}",
         )
     r.check(
@@ -278,10 +301,21 @@ def check_event_vocabulary(r: Report, spec: dict, fixture: Path) -> None:
 def lifecycle_of(path: Path) -> str | None:
     if not path.is_file():
         return None
-    return scalar(frontmatter(path.read_text()) or "", "lifecycle")
+    text = path.read_text()
+    life = at.lifecycle_of(text)
+    if life is not None:
+        return life
+    lines = frontmatter_lines(text)
+    if lines is None:
+        return None
+    for line in lines:
+        m = at.LIFECYCLE.match(line)
+        if m:
+            return m.group(1)
+    return None
 
 
-def sent_violations(fm: str, lifecycles: dict[str, str | None]) -> list[str]:
+def sent_violations(fm_lines: list[str], lifecycles: dict[str, str | None]) -> list[str]:
     """What is wrong with a `sent:` block, given each candidate file's lifecycle.
 
     `apply`'s `[SENT-NAMES-WHAT-WENT]`, and the two invariants only work as a
@@ -289,14 +323,15 @@ def sent_violations(fm: str, lifecycles: dict[str, str | None]) -> list[str]:
     `lifecycles` as an argument rather than a folder is what lets the exemption
     below be asserted rather than merely omitted.
     """
+    try:
+        sent = at.parse_sent(fm_lines)
+    except at.ThreadFormatError as e:
+        return [str(e)]
+    if sent is None:
+        return []
     out: list[str] = []
-    if "sent:" not in fm:
-        return out
-    date = re.search(r"^sent:[^\n]*\n(?:[ \t]+[^\n]*\n)*?[ \t]+date:[ \t]*(\S+)", fm, re.M)
-    if not date or not DATE.match(date.group(1)):
-        out.append("sent: has no `date:` in YYYY-MM-DD form")
-    artifacts = list_block(fm, "artifacts")
-    if not artifacts and "baselines:" not in fm:
+    artifacts = sent["artifacts"]
+    if not artifacts and not sent["baselines"]:
         out.append("sent: names nothing — an empty list reads as `nothing was sent`, which is a claim")
     for name in artifacts:
         life = lifecycles.get(name)
@@ -313,17 +348,24 @@ def sent_violations(fm: str, lifecycles: dict[str, str | None]) -> list[str]:
 
 def check_sent_block(r: Report, spec: dict, fixture: Path) -> None:
     """`sent:` names what the employer received, and the pair of checks it enables."""
-    fm = frontmatter((fixture / "application.md").read_text()) or ""
-    events = [e.split()[-1] for e in list_block(fm, "events") if EVENT.fullmatch(e)]
+    fm_lines = frontmatter_lines((fixture / "application.md").read_text()) or []
+    try:
+        events = [ev for _, ev in at.parse_events(fm_lines)]
+    except at.ThreadFormatError:
+        events = []
+    try:
+        has_sent = at.parse_sent(fm_lines) is not None
+    except at.ThreadFormatError:
+        has_sent = at.block(fm_lines, "sent") is not None
 
     r.check(
         "a thread that reached `sent` carries a sent: block",
-        ("sent" in events) == ("sent:" in fm),
+        ("sent" in events) == has_sent,
         "one without the other — apply `[SENT-NAMES-WHAT-WENT]`",
     )
 
     lifecycles = {n: lifecycle_of(fixture / n) for n in spec["artifacts"]}
-    problems = sent_violations(fm, lifecycles)
+    problems = sent_violations(fm_lines, lifecycles)
     r.check("the fixture's sent: block is consistent", not problems, "; ".join(problems))
 
     # The exemption, pinned. `sent.baselines` entries are NOT held to
@@ -332,8 +374,19 @@ def check_sent_block(r: Report, spec: dict, fixture: Path) -> None:
     # asymmetry with `artifacts:` and be tempted to "fix" it; these two
     # assertions are what makes that a failing change rather than a tidy-up.
     unfrozen = {"resume.md": "baseline"}
-    as_baseline = "sent:\n  date: 2026-04-09\n  artifacts: []\n  baselines:\n    - resume.md\n"
-    as_artifact = "sent:\n  date: 2026-04-09\n  artifacts:\n    - resume.md\n"
+    as_baseline = [
+        "sent:",
+        "  date: 2026-04-09",
+        "  artifacts: []",
+        "  baselines:",
+        "    - resume.md",
+    ]
+    as_artifact = [
+        "sent:",
+        "  date: 2026-04-09",
+        "  artifacts:",
+        "    - resume.md",
+    ]
     r.check(
         "sent.baselines does not require `lifecycle: submitted`",
         not sent_violations(as_baseline, unfrozen),
@@ -436,6 +489,11 @@ def check_artifact_frontmatter(r: Report, spec: dict, fixture: Path) -> None:
     """Every rendered artifact records what cannot be reconstructed later."""
     required = required_keys((ROOT / spec["artifact_template"]).read_text())
     lifecycles = set(spec["lifecycle_states"])
+    r.check(
+        "application-lane.json lifecycle_states matches appthread.LIFECYCLES",
+        lifecycles == set(at.LIFECYCLES),
+        f"case has {sorted(lifecycles)}, appthread.LIFECYCLES has {sorted(at.LIFECYCLES)}",
+    )
     source_root = ROOT / spec["source_root"]
 
     for name in spec["artifacts"]:
@@ -452,7 +510,7 @@ def check_artifact_frontmatter(r: Report, spec: dict, fixture: Path) -> None:
         for key in spec["banned_frontmatter_keys"]:
             r.check(f"{name} has no {key!r} rollup field", key not in keys, "apply `[NO-ROLLUP]`")
 
-        life = scalar(fm, "lifecycle")
+        life = lifecycle_of(path)
         r.check(
             f"{name} lifecycle is one of {sorted(lifecycles)}",
             life in lifecycles,
@@ -689,6 +747,10 @@ BROKEN_THREADS = {
     "bad-lifecycle": (FM.format(SENT_OK), "unknown lifecycle"),
     "sent-pdf-untracked": (FM.format(SENT_OK), "went out but is not in git"),
     "orphan-binary": (FM.format(SENT_OK), "nothing accounts for it"),
+    "submitted-without-sent": (
+        FM.format("events:\n  - 2026-01-01 opened\n"),
+        "submitted-without-sent — resume.md is frozen but nobody sent it",
+    ),
 }
 
 
@@ -801,6 +863,53 @@ def check_status_tool(r: Report, spec: dict) -> None:
         )
         # A value the lifecycle regex must return as *unknown*, not skip.
         (apps / "bad-lifecycle" / "extra.md").write_text(ART.format("Submitted"))
+        # Missing file listed in sent.artifacts.
+        missing_art = apps / "missing-sent-artifact"
+        missing_art.mkdir()
+        (missing_art / "application.md").write_text(FM.format(
+            "events:\n  - 2026-01-01 opened\n  - 2026-01-02 sent\n"
+            "sent:\n  date: 2026-01-02\n  artifacts:\n    - missing.md\n"
+        ))
+        # Missing sent PDF with no sha256 pin on its Markdown sibling.
+        missing_pdf = apps / "missing-sent-pdf"
+        missing_pdf.mkdir()
+        (missing_pdf / "application.md").write_text(FM.format(
+            "events:\n  - 2026-01-01 opened\n  - 2026-01-02 sent\n"
+            "sent:\n  date: 2026-01-02\n  artifacts:\n    - resume.pdf\n"
+        ))
+        (missing_pdf / "resume.md").write_text(ART.format("submitted"))
+        # Sanctioned sha256 opt-out where the sent PDF is no longer on disk.
+        opted_no_pdf = apps / "hash-opt-out-no-pdf"
+        opted_no_pdf.mkdir()
+        (opted_no_pdf / "application.md").write_text(FM.format(
+            "events:\n  - 2026-01-01 opened\n  - 2026-01-02 sent\n"
+            "sent:\n  date: 2026-01-02\n  artifacts:\n    - resume.pdf\n"
+        ))
+        (opted_no_pdf / "resume.md").write_text(
+            "---\nartifact: resume\nlifecycle: submitted\ngenerated: 2026-01-02\n"
+            "submitted:\n  date: 2026-01-02\n  as: resume.pdf\n  sha256: 0f0f0f0f\n"
+            "---\n\nbody\n"
+        )
+        # Sent Markdown artifact with no lifecycle: key at all.
+        no_life = apps / "missing-lifecycle"
+        no_life.mkdir()
+        (no_life / "application.md").write_text(FM.format(SENT_OK))
+        (no_life / "resume.md").write_text("---\nartifact: resume\ngenerated: 2026-01-02\n---\n\nbody\n")
+        # sent: block with empty artifacts: [] and no baselines:.
+        empty_sent = apps / "empty-sent"
+        empty_sent.mkdir()
+        (empty_sent / "application.md").write_text(FM.format(
+            "events:\n  - 2026-01-01 opened\n  - 2026-01-02 sent\n"
+            "sent:\n  date: 2026-01-02\n  artifacts: []\n"
+        ))
+        # sent: block recording only a baseline.
+        baseline_only = apps / "sent-baseline-only"
+        baseline_only.mkdir()
+        (baseline_only / "application.md").write_text(FM.format(
+            "events:\n  - 2026-01-01 opened\n  - 2026-01-02 sent\n"
+            "sent:\n  date: 2026-01-02\n  artifacts: []\n"
+            "  baselines:\n    - rendered/resume.md\n  baseline_pin: a3f19c2\n"
+        ))
         # A tool's scratch folder is not a thread. A `sent/` folder is, and stays
         # reported: `applications/` is flat, so a stage folder is a broken thread.
         (apps / ".playwright-mcp").mkdir()
@@ -892,6 +1001,48 @@ def check_status_tool(r: Report, spec: dict) -> None:
             re.search(r"inbound-only\s+no stage yet", got.stdout) is not None,
             "a recruiter-outreach thread holding only an inbound event is readable; "
             f"'unreadable' is reserved for grammar failures\n{got.stdout}",
+        )
+        r.check(
+            "a missing file in sent.artifacts is reported",
+            "missing-sent-artifact — sent.artifacts names missing.md, which is not in the folder."
+            in got.stdout,
+            f"expected missing-sent-artifact finding\n{got.stdout}",
+        )
+        r.check(
+            "a missing sent PDF without sha256 pin is reported",
+            "missing-sent-pdf — sent.artifacts names resume.pdf, which is not in the folder."
+            in got.stdout,
+            f"expected missing-sent-pdf finding\n{got.stdout}",
+        )
+        needs_block = re.search(
+            r"^NEEDS ATTENTION[^\n]*\n(.*?)(?=^QUIET|\nStage is )",
+            got.stdout, re.M | re.S,
+        )
+        needs = needs_block.group(1) if needs_block else ""
+        r.check(
+            "the sha256 opt-out permits a deleted sent PDF",
+            "hash-opt-out-no-pdf —" not in needs,
+            f"unexpected finding for hash-opt-out-no-pdf\n{needs}",
+        )
+        r.check(
+            "a sent Markdown artifact without lifecycle: is reported",
+            "missing-lifecycle — resume.md went out but has no lifecycle: field" in got.stdout,
+            f"expected missing-lifecycle finding\n{got.stdout}",
+        )
+        r.check(
+            "an empty sent: block with no baselines is reported",
+            "empty-sent — sent: names nothing" in got.stdout,
+            f"expected empty-sent finding\n{got.stdout}",
+        )
+        r.check(
+            "a baseline-only sent: block is valid",
+            "sent-baseline-only —" not in needs,
+            f"unexpected finding for sent-baseline-only\n{needs}",
+        )
+        r.check(
+            "sent-no-block does not emit a contradictory unsent-frozen duplicate",
+            "sent-no-block — resume.md is frozen but nobody sent it" not in got.stdout,
+            f"unexpected duplicate finding on sent-no-block\n{got.stdout}",
         )
 
 

@@ -86,30 +86,14 @@ not as diagnosis. If a fifth arrives, write the narrow answer into `CLAUDE.md`: 
 the corpus repo's `.claude/` or `tools/` is intake when a brief names it; `corpus/` never is.
 
 
-## The eval suite's private parsers, and the vocabulary's four copies
+## One corpus-file predicate shared by corpus_status and corpus_doctor
 
-**Deferred 2026-08-17**, out of the review pass over 1.24.0–1.30.5. Two findings from that
-pass were confirmed and deliberately not fixed inline, because both are consolidation work
-rather than a patch:
+**Added 2026-09-03.** What counts as a corpus file and where `_inbox/` stops is defined in
+`tools/corpus_status.py` and, four times over, in `tools/corpus_doctor.py`. They agree today
+only because 1.31.1 aligned them by hand after the status tool shipped counting `_inbox/`
+checkboxes as corpus gaps. One `corpus_files` helper both import is the fix.
 
-- `evals/application_checks.py` carries its own frontmatter/event parsers, and they already
-  disagree with `tools/appthread.py` at the edges (comment stripping, lifecycle capture —
-  both of which just produced real defects in the tools). Green evals therefore do not attest
-  that the fixture is *tool*-parseable, only that it satisfies the evals' private grammar.
-  The fix is the evals importing `appthread`, or an assertion that the two parsers agree on
-  the fixture; either way one grammar, stated once.
-- The nine-event vocabulary exists in four unsynced copies (appthread, the application
-  template, apply's SKILL.md, the examples README) and nothing pins them to
-  `appthread.EVENTS`. A tenth event added to one copy drifts silently.
-
-
-**Added 2026-09-03.** A third copy of a different predicate: what counts as a corpus file and
-where `_inbox/` stops is now defined in `tools/corpus_status.py` and, four times over, in
-`tools/corpus_doctor.py`. They agree today only because 1.31.1 aligned them by hand after the
-status tool shipped counting `_inbox/` checkboxes as corpus gaps. One `corpus_files` helper
-both import is the fix; same shape as the `appthread` item above.
-
-**Reopens on:** the next change to the event vocabulary or to either parser.
+**Reopens on:** the next change to how either tool walks `corpus/` or filters `_inbox/`.
 
 ---
 

@@ -206,6 +206,20 @@ def findings(t: dict, folder: Path) -> list[str]:
             f"{t['name']} — a sent: block but no sent event. The frontmatter claims files "
             f"went out and the thread's events never say so."
         )
+    if t["sent"] is not None:
+        if not t["sent"]["artifacts"] and not t["sent"]["baselines"]:
+            out.append(
+                f"{t['name']} — sent: names nothing. List the files the employer received "
+                f"under artifacts: or baselines:."
+            )
+        for name in t["sent"]["artifacts"]:
+            target = folder / name
+            if not target.is_file():
+                sibling = target.with_suffix(".md") if name.endswith((".pdf", ".docx")) else None
+                if not (sibling is not None and sibling.is_file() and hash_pinned(sibling)):
+                    out.append(
+                        f"{t['name']} — sent.artifacts names {name}, which is not in the folder."
+                    )
 
     listed = listed_markdown(set(t["sent"]["artifacts"])) if t["sent"] else set()
     for f in artifact_files(folder):
@@ -216,6 +230,11 @@ def findings(t: dict, folder: Path) -> list[str]:
         rel = str(f.relative_to(folder))
         life = at.lifecycle_of(f.read_text())
         if life is None:
+            if rel in listed:
+                out.append(
+                    f"{t['name']} — {rel} went out but has no lifecycle: field "
+                    f"(expected lifecycle: submitted)."
+                )
             continue
         if life not in at.LIFECYCLES:
             out.append(
@@ -224,7 +243,7 @@ def findings(t: dict, folder: Path) -> list[str]:
             )
         elif rel in listed and life != "submitted":
             out.append(f"{t['name']} — {rel} went out but is not lifecycle: submitted.")
-        elif rel not in listed and life == "submitted" and t["sent"]:
+        elif rel not in listed and life == "submitted" and (t["sent"] is not None or not reached_sent):
             # Deliberately does not say which way to resolve it. The file is
             # frozen, so "unfreeze it" is not a tidy-up a checker may propose;
             # and if it did go out, the missing record is in application.md,
