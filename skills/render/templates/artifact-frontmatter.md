@@ -4,7 +4,7 @@ application: <company>-<role>   # optional — absent on a baseline, which belon
 lifecycle: <baseline | in-flight | submitted>
 generated: <YYYY-MM-DD>
 corpus_pin: <the corpus commit this render read>
-sources:                        # the files this drew on, repo-root-relative
+sources:                        # the files this drew on, each read in full, repo-root-relative
   - corpus/<company>/<story>.md
   - applications/<company>-<role>/jd.md
 submitted:                      # optional — present only once lifecycle is `submitted`

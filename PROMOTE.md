@@ -37,6 +37,11 @@ left three things open, neither ported nor declined: the corpus's local audit sk
 one-instance lessons (look up the user's commits by author before matching a change to a
 release note; rehearse three openers before a screening call).
 
+**Nor on 2026-12-30.** That pass had `render` read each story file it claims from in full
+(1.46.0), from a request a corpus session raised after one render, reading no intake. It fails
+the recurrence gate: one instance. It went in for review because `[OBEY-DECISIONS]` already
+depends on the whole file being read.
+
 ## Declined — do not re-propose
 
 A rule rejected on purpose leaves no trace in the skills, so without this list every pass

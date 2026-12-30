@@ -311,7 +311,9 @@ Whether a reader can read the artifact is a fact about the reader, like the page
 3. **Read the corpus:** `profile.md`, `through-lines.md`, the relevant `background.md` and story files, any
    `capabilities/` files the role's stack touches, and any `RENDERING DECISION` notes. For a
    tailored render, also read the closest baseline for voice, but source facts from the corpus,
-   not from it.
+   not from it. Read every story file you render a claim from to its end: limits and rendering
+   decisions often sit below the facts they bind, and a capability file or `through-lines.md`
+   only points to that file. `sources:` lists only files read in full.
 4. **Select** the 2–4 stories that are the strongest evidence: for the JD if tailored, in
    general if baseline. Leave the rest out; a résumé cuts as much as it adds.
 5. **Render** in the artifact's shape. See [REFERENCE.md](REFERENCE.md) for résumé, cover

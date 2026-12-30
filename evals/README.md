@@ -499,6 +499,9 @@ confirm it fires, and revert.
   the user does now, in terms of this role's work rather than as a résumé bullet,
   is a reading of the letter; a live render case could at most check that the
   current employer is named.
+- **Reading each source in full has no case.** Whether a render opened a story file to its
+  end before claiming from it shows in the session's tool calls, not in the artifact, and
+  a `sources:` line looks the same either way.
 - **`fit.md` re-rendering itself has no case.** Whether a session that closed a
   gap `fit.md` named went on to re-render it, in its own commit after the corpus
   commit, and logged `fit-checked`, is a judgement about a whole session, not a
