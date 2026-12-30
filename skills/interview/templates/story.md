@@ -14,8 +14,8 @@ period: <what's actually known. "?" is a legitimate value. Don't guess.>
 status: <seed | drafted, partially fact-checked | drafted>
 related:
   - <other-story.md (why they must be read together)>
-technologies:        # what this arc evidences the user doing, or being asked about —
-                     # `[TECHNOLOGIES-DECLARED]`. Canonical lowercase slugs, hyphenated
+technologies:        # what this arc evidences the user doing, or being asked about.
+                     # Canonical lowercase slugs, hyphenated
                      # (`kubernetes`, not `k8s`; aliases live in a capability file's
                      # `covers:`). Written at capture, grown when a later round surfaces
                      # one; a withdrawn technology comes off. `[]` when the arc evidences none.

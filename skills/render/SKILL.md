@@ -44,15 +44,12 @@ Do not pick a stance in advance. Extract the role's real requirements (not boile
 
 **A technology claim renders from its capability file, at its recorded depth.** `[CAPABILITY-CLAIMS]` Match the `corpus/capabilities/` file whose `covers:` names the term (not the filename), stay inside its depth ceilings and "no" entries, and never flatten different depths into one uniform list. With no capability file, a skill listed in `profile.md` or named in a story renders as its bare name only, inside any profile ceiling or date limit; tell the user which bare names no story file backs. Any claim past the bare name renders only what story files back. Leave unlisted skills off and say so rather than padding.
 
-**Date the vocabulary, not just the facts.** `[DATE-VOCABULARY]` No term that postdates the work. Check `anachronisms_corrected` blocks before using any tool or role name.
-
-**Derive a figure that ages; never copy it.** `[DERIVE-AT-RENDER]` The render-side half of `[RECORD-WHAT-LASTS]`. Compute elapsed spans from corpus dates on render day; never copy a stored elapsed figure or carry a stored count forward as today's. Render a growing count or moving state in the corpus's named form where one exists; otherwise render it with its recorded date or omit it and flag it for re-reading. Artifacts may speak in the present about the current role. Completed-work `[NUMBER-CEILING]` figures do not age and render exactly as recorded.
+- **Date the vocabulary, not just the facts.** (`[DATE-THE-TERM]`) No term that postdates the work. Check `anachronisms_corrected` blocks before using any tool or role name.
+- **Derive a figure that ages; never copy it.** (`[RECORD-WHAT-LASTS]`) Compute elapsed spans from corpus dates on render day; never copy a stored elapsed figure or carry a stored count forward as today's. Render a growing count or moving state in the corpus's named form where one exists; otherwise render it with its recorded date or omit it and flag it for re-reading. Artifacts may speak in the present about the current role. Completed-work `[NUMBER-CEILING]` figures do not age and render exactly as recorded.
 
 **No names of non-public people. No internal codenames.** `[NO-NAMES-CODENAMES]` Use roles, never names of non-public people, internal project codenames, or internal team names. Public bylines (blog co-authors, conference talks) are fine.
 
-**Attribute their role honestly.** `[HONEST-ATTRIBUTION]` Match corpus `role:` and `authorship:` exactly. Never turn a proposal, prototype, or sponsorship into "I built", or shared authorship into sole authorship.
-
-**And don't render hindsight as design intent.** `[NOT-HINDSIGHT]` Never frame an unplanned outcome as planned design intent ("noticed it was worth generalising", not "designed a platform"). An outcome the user did not foresee is still theirs; credit it as what it was.
+**Attribute their role honestly.** `[HONEST-ATTRIBUTION]` Match corpus `role:` and `authorship:` exactly. Never turn a proposal, prototype, or sponsorship into "I built", or shared authorship into sole authorship. And don't render hindsight as design intent. Never frame an unplanned outcome as planned design intent ("noticed it was worth generalising", not "designed a platform"). An outcome the user did not foresee is still theirs; credit it as what it was.
 
 **Obey recorded rendering decisions.** `[OBEY-DECISIONS]` Search relevant files for `RENDERING DECISION` and `⚠️` notes and obey them. Never reopen a settled call.
 
@@ -68,15 +65,7 @@ Do not pick a stance in advance. Extract the role's real requirements (not boile
 
 **Surface diffs and decisions; never silently apply.** `[SHOW-THE-DIFF]` Show `current → proposed` with a one-line reason per change and flag genuine choices as the user's call.
 
-**On a baseline refresh, present the selection as a selection.** `[SELECTION-AS-SELECTION]` Show not only what changed, but what is in, what is out, and one line of why for each.
-
-**Suggest a missing baseline; never create one unasked.** `[SUGGEST-DONT-SPAWN]` Name the missing baseline and what it would be for, then stop. Never create one unasked, and never retire a role family without the user (`apply`'s `[SURFACE-DONT-DECIDE]`).
-
-**How long an entry should run is theirs to set, and this skill states no number.** `[LENGTH-IS-THEIRS]` Ask once if unset, record their target in `corpus/LESSONS.md`, and reopen only when a refresh would exceed what they set. A page ceiling in [REFERENCE.md](REFERENCE.md) is a fact about the reader; a tighter target is a preference.
-
 **Make it sound like the user, not a model — always, as the last step.** `[THEIR-VOICE]` Human-facing prose only (cover letters, interview answers; not corpus story files). First use the user's recorded voice from the corpus; then invoke `humanizer` if installed, or cut AI tells (em-dash pile-ups, uniform sentence length, rule-of-three cadence, throat-clearing, stock inflated words).
-
-**The text layer has to say what the page says.** `[TEXT-LAYER]` Last of all, and only when Markdown becomes PDF or DOCX: verify extracted text (never by eye) for U+FB00–FB04 ligatures and vector bullets (see [REFERENCE.md](REFERENCE.md)).
 
 ## Workflow
 
@@ -84,6 +73,6 @@ Do not pick a stance in advance. Extract the role's real requirements (not boile
 2. **If tailored, locate the folder.** With multiple live applications and none named by the user or the session's context, list them and ask; never guess. Read `jd.md` and `fit.md`, or offer `/career-corpus:apply` first. State the 1–2 line JD thesis.
 3. **Read the corpus:** `profile.md`, `through-lines.md`, relevant `background.md` and story files, relevant `capabilities/` files, `RENDERING DECISION` notes, and (for tailored renders) the closest baseline for voice only. Read every story file you claim from to its end; `sources:` lists only files read in full.
 4. **Select** the 2–4 strongest stories; leave the rest out.
-5. **Render** using [REFERENCE.md](REFERENCE.md) and [templates/artifact-frontmatter.md](templates/artifact-frontmatter.md), respecting `[LENGTH-IS-THEIRS]`.
+5. **Render** using [REFERENCE.md](REFERENCE.md) and [templates/artifact-frontmatter.md](templates/artifact-frontmatter.md).
 6. **Check and present a reviewable diff:** run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/check_render.py" <artifact.md>` (if written) to catch barred corpus phrases and bad `sources:` paths, then present the diff with decisions flagged before applying.
-7. **On approval, apply.** If a PDF pipeline exists, rebuild and run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/check_pdf.py" <file.pdf>` (add `--no-bullets` for cover letters, `--max-pages`, `--expect`, or `--previous-hash` as needed) to confirm page count and text layer (`[TEXT-LAYER]`).
+7. **On approval, apply.** If a PDF pipeline exists, rebuild and run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/check_pdf.py" <file.pdf>` (add `--no-bullets` for cover letters, `--max-pages`, `--expect`, or `--previous-hash` as needed) to confirm page count and text layer.

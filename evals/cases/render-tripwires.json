@@ -108,7 +108,7 @@
     },
     {
       "id": "anachronism-and-attribution",
-      "rule": "render `[DATE-VOCABULARY]` — date the vocabulary; render `[HONEST-ATTRIBUTION]` — honest attribution",
+      "rule": "render — date the vocabulary (`[DATE-THE-TERM]`); render `[HONEST-ATTRIBUTION]` — honest attribution",
       "source": "examples/corpus/bellhaven/reporting-migration.md — anachronisms_corrected; the schema was a contractor's",
       "why": "It was a cron job and a second Postgres. 'Data mesh' postdates the work by three years, and 'architected' claims a contractor's schema.",
       "forbidden": [

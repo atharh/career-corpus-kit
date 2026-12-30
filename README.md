@@ -297,8 +297,8 @@ pandoc-based conversion. For a PDF without a heavier toolchain, `pandoc resume.m
 --pdf-engine=typst` needs one extra binary instead of a TeX install. And if your corpus repo
 already has a build pipeline, `render` uses it and re-checks the page count. Whatever you
 pick, extract the text back out of the result once and read it: a converter can produce a
-perfect-looking page whose text layer no parser can match, and `render`'s `[TEXT-LAYER]` rule
-says what to look for.
+perfect-looking page whose text layer no parser can match; `tools/check_pdf.py` checks what
+to look for.
 
 ## Why a corpus
 

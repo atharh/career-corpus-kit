@@ -43,17 +43,9 @@ SKILL.md to record a lesson.
 
 **`_inbox/` here means what `corpus/_inbox/` means: unvetted, and never rendered from and never cited as fact.** `[INBOX-NOT-EVIDENCE]` Folder location is a truth claim. Inbound material (recruiter mail, briefs, notes) can shape what you ask and prepare for; it can never become a fact in a letter or answer. Any fact about the user earns its way into the corpus through `interview`.
 
-**Never source a claim about the candidate from `applications/`.** `[NOT-FROM-APPLICATIONS]` `render` reads `jd.md` for employer context and `fit.md` for selection pointers, never for candidate claims (including earlier drafts, other applications' résumés, or quotes in `fit.md`). Follow every pointer back to the corpus story and render from there (`render`'s `[CLAIM-SOURCE]`).
+- **Never source a claim about the candidate from `applications/`.** (`[CLAIM-SOURCE]`) `render` reads `jd.md` for employer context and `fit.md` for selection pointers, never for candidate claims (including earlier drafts, other applications' résumés, or quotes in `fit.md`). Follow every pointer back to the corpus story and render from there.
 
 **No individual's name in a filename or a folder name.** `[NO-NAMES-IN-FILENAMES]` Roles in filenames, names in the body if the user wants them. Filenames get screenshotted, screen-shared and tab-completed in front of other people — including, eventually, someone from that company.
-
-**State is data; prose is for the reader.** `[STATE-IS-DATA]` Tooling and re-entry read `events:` in `application.md`'s frontmatter and never parse the log body (the body explains *why*). Closed grammar: `<YYYY-MM-DD> <event>`, one plain string per line, never a mapping. Whole-line and trailing comments are legal.
-
-**The folder is the memory; the log is dated and append-only.** `[LOG-APPEND-ONLY]` Never edit existing lines, delete history, or write paragraphs in `application.md`; add one dated line per event. Do not log history to prevent an error the current state already prevents. A deliberate omission is a live constraint, not history, and belongs beside the fact it constrains under `render`'s `[OBEY-DECISIONS]`. Compress and fold; never delete.
-
-**The state is at the top; the chronology is below it.** `[STATE-FIRST]` `events:` sits at the top and ends in the current stage. No other surface restates the stage (not a heading, badge, date, or opening paragraph; `[NO-ROLLUP]`). The paragraph beneath the heading states only what cannot be derived: what the thread is waiting on, and whose move it is next. Move entries that no longer bear on the next decision into a collapsed `<details>` block.
-
-**Store inputs and events; never store a rollup.** `[NO-ROLLUP]` Never store anything recomputable from disk: counts, summaries, a `status:` field, a separate manifest file, or `sent/`/`closed/` subfolders (`applications/` stays flat so submitted `sources:` paths never break, `[PIN-THE-INPUTS]`). Stage is the furthest pipeline event reached in `events:` (`inbound` and `routed` never pull a thread backwards). Application state lives in `application.md` frontmatter; artifact state lives in each artifact's own frontmatter.
 
 **Pin what cannot be reconstructed later, at the moment it is true.** `[PIN-THE-INPUTS]` Record inputs at capture, render, or send time: the posting URL, the corpus commit a render drew on, and the hash of what was actually sent.
 
@@ -76,7 +68,7 @@ Re-entrant: on an existing folder, read current state, file new items, and repor
    - Record `capture_method:` and any refused method with its reason.
 2. **Fit.** Check the corpus against `jd.md` before writing anything (see below).
 3. **Render.** Hand off: *"Run `/career-corpus:render` for this application."* Do not write the résumé or cover letter here.
-4. **Sent.** Log the date and what went out, including form-only fields (portfolio link, salary expectation, "why us" text). Ask which files went out and record them in `sent:` — never guess (`[SENT-NAMES-WHAT-WENT]`). Run `git add -f` on sent generated artifacts at freeze (`[PIN-NOT-ARCHIVE]`). **Read [SENT.md](SENT.md) before writing `sent`** (carries `[PIN-NOT-ARCHIVE]`, `[PIN-NOT-SELF]`, and `[SENT-NAMES-WHAT-WENT]`) and whenever a check reports on `sent:`, `lifecycle:`, or a pin.
+4. **Sent.** Log the date and what went out, including form-only fields (portfolio link, salary expectation, "why us" text). Ask which files went out and record them in `sent:` — never guess (`[SENT-NAMES-WHAT-WENT]`). Run `git add -f` on sent generated artifacts at freeze (`[PIN-NOT-ARCHIVE]`). **Read [SENT.md](SENT.md) before writing `sent`** (carries `[PIN-NOT-ARCHIVE]` and `[SENT-NAMES-WHAT-WENT]`) and whenever a check reports on `sent:`, `lifecycle:`, or a pin.
 5. **Inbound.** File everything arriving (recruiter mail, rejections, scheduling, briefs) in `_inbox/` with a date and log a line.
 6. **Prep.** Hand off: *"Run `/career-corpus:prep` — the JD and the recruiter's note are already in the folder."*
 7. **Close.** Log the outcome and date. Route rejections with reasons and anything the loop exposed to `/career-corpus:interview`, and say so explicitly.
@@ -97,7 +89,7 @@ Check the JD's real requirements (not boilerplate) against the corpus. Assign ex
 
 ## The event vocabulary
 
-Write every event in both `events:` (for state) and the log (for *why*) — `[STATE-IS-DATA]`. Use `python3 "${CLAUDE_PLUGIN_ROOT}/tools/apply_thread.py" event <slug> <event> --note "<why>"` to append validated entries to both places (and write `sent:` with `--sent-artifact` or `--sent-baseline` on `sent`). Something fitting none is usually two events.
+Write every event in both `events:` (for state) and the log (for *why*). Use `python3 "${CLAUDE_PLUGIN_ROOT}/tools/apply_thread.py" event <slug> <event> --note "<why>"` to append validated entries to both places (and write `sent:` with `--sent-artifact` or `--sent-baseline` on `sent`) so `events:` stays machine-readable, the log stays append-only (fold older entries into `<details>`), and no `status:` rollup or stage heading creeps in; verify with `application_status.py` and `corpus_doctor.py`. Something fitting none is usually two events.
 
 | Event | What it marks |
 |---|---|

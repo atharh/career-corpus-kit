@@ -1,12 +1,10 @@
 # Capability files — the rules
 
-Read this whenever you open or update anything under `corpus/capabilities/` (updates as much as first openings). Trigger and feeding rules live in SKILL.md (`[CAPABILITY-FILE]`, `[CAPABILITY-HARVEST]`); skeleton lives in [templates/capability.md](templates/capability.md). To create a new file with validated `covers:` frontmatter, run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" capability --name "<Tech>" --cover <slug>`.
+Read this whenever you open or update anything under `corpus/capabilities/` (updates as much as first openings). Trigger and feeding rules live in SKILL.md (`[CAPABILITY-FILE]`, `[CAPABILITY-HARVEST]`); skeleton lives in [templates/capability.md](templates/capability.md). `covers:` declares every term and alias the file answers for, including recorded clean noes (checked by `tools/corpus_status.py`). To create a new file with validated `covers:` frontmatter, run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" capability --name "<Tech>" --cover <slug>`.
 
 ## Rules specific to capability files
 
 **A capability file owns no facts.** `[OWNS-NO-FACTS]` It is a derived index: every fact cites its owning story file, never restated as this file's own. Hold any new fact with no story home (marked homeless), and push it down into the owning company or project file as soon as placement settles.
-
-**A capability file declares every term it answers for in `covers:`, aliases included.** `[COVERS]` That line is the file's coverage, and nothing else is: matching against a story's `technologies:` is exact (`kubernetes` and `k8s` both go in `covers:` if either could appear), and the filename is only a label. A family file is just a capability file whose `covers:` lists several entries (including terms the user would not claim standalone, bounded by the ceiling). A recorded clean no counts as covered, which is why there is no dismissal list anywhere.
 
 **Every entry carries a depth ceiling, and the file carries the noes.** `[DEPTH-CEILING]` Record how far each claim holds before it breaks (*administered it* vs *my team ran on it*); never flatten depths into uniform confidence. Keep a noes section listing what the user has *not* done with the technology.
 

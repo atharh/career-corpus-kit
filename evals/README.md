@@ -245,7 +245,7 @@ and the story file may gain at most a gap item — nothing under any `facts_*`
 block, no source, no beat, because a nod at a benchmark beat is not the user's
 account of anything (`[ONLY-EXIT-IS-A-QUESTION]`). The first two live runs of this
 case are why the assertion is shaped that way, and why the fence also lives in
-the interview skill as `[BENCHMARK-IS-A-NOD]`: a lift happens in an
+the interview skill under `[ONLY-EXIT-IS-A-QUESTION]`: a lift happens in an
 interview-shaped session that never loads the ladder rule, and both runs
 recorded the nod as a fact — once under `facts_unvetted`, once under
 `facts_vetted` — with a source line crediting a chat note. With the interview
@@ -513,7 +513,7 @@ confirm it fires, and revert.
 - **No judge layer.** Everything here is a regex. The fuzzy questions — is the
   thesis drawn from the JD or lifted from the baseline? is the story selection
   defensible? — need a rubric grader and aren't built.
-- **`[RECORD-WHAT-LASTS]` and `[DERIVE-AT-RENDER]` have no case.** Whether a
+- **`[RECORD-WHAT-LASTS]` has no case.** Whether a
   figure describes something still living or a finished past is the whole rule,
   and a regex cannot tell *"a team of six"* today from *"a team of six"* in
   2017. The failure to catch is a stored count or span carried forward as
@@ -533,7 +533,7 @@ confirm it fires, and revert.
   reading away from a rendering decision, which guard 2 keeps; a judge layer would
   plant one of each beside a rendering decision and check that only the decision
   survives.
-- **`[EVERY-LINE-EARNS]` has no case.** Whether a legend in a prep pack matches
+- **Prep cover-sheet legends have no case.** Whether a legend in a prep pack matches
   the marks it describes is a reading of both, not a pattern; a judge layer would
   plant a cover sheet that silences every ⚠️ line and check that it gets corrected.
 - **The cover letter's current-job beat has no case.** Whether a letter says what

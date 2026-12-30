@@ -407,7 +407,7 @@ def check_example_corpus(r: Report) -> None:
         rel = path.relative_to(ROOT)
         text = path.read_text()
 
-        # `[INBOX-QUEUE]` in the interview skill: folder location is a truth
+        # `[INBOX-NOT-EVIDENCE]`: folder location is a truth
         # claim. Fabricated career content announces itself on every file.
         if rel.name != "README.md":
             r.check(f"{rel} carries a FICTIONAL banner", FICTIONAL in text, "no banner")

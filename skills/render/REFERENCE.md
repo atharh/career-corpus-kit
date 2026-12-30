@@ -32,7 +32,7 @@ Open every artifact (baseline, tailored, and `prep` pack files) with [`templates
 
 ## Deriving the family list
 
-Derive role families on the spot from what `applications/` has targeted and what the corpus can evidence. Report which baseline artifacts exist and which are missing. Never store the family list.
+Derive role families on the spot from what `applications/` has targeted and what the corpus can evidence. Report which baseline artifacts exist and which are missing. Never store the family list. Suggest a missing baseline and stop; never create one unasked or retire a role family without the user. On a baseline refresh, show what is in, what is out, and one line of why.
 
 ## Résumé entry
 
@@ -43,6 +43,7 @@ Derive role families on the spot from what `applications/` has targeted and what
 - Put sourced numbers early, within their ceiling.
 - Propose what comes out whenever adding a bullet.
 - Keep detailed narrative out; save it for interview prep.
+- Entry length is the user's call, recorded in `corpus/LESSONS.md`; reopen only if a refresh would exceed their target.
 
 ## Cover letter
 

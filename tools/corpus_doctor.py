@@ -7,7 +7,7 @@ constraint is the whole shape of the tool, and every design call below follows
 from it.
 
 **Nothing records which guidance version a corpus has reached.** A `kit_version:`
-marker would be a stored copy of derivable state — `[NO-ROLLUP]` — and it goes
+marker would be a stored copy of derivable state and it goes
 stale the first time a file is hand-edited. Every rule is checked on every run,
 which is cheap, and it is the same argument that made application status derived
 rather than stored.
@@ -62,7 +62,7 @@ from application_status import (  # noqa: E402
 )
 
 # A log entry that has grown into session narration. The number is a heuristic
-# for finding silt, not a rule about length — `[LENGTH-IS-THEIRS]` — so the
+# for finding silt, not a rule about length, so the
 # report says so and the user judges.
 LOG_ENTRY_LINES = 6
 
@@ -134,7 +134,7 @@ def log_lines(body: str) -> list[str]:
     """Every line under a Log heading, across however many headings that takes.
 
     Only bullets in the log are log entries — a resolved gap item under Open
-    questions is `compact`'s territory, not `[LOG-APPEND-ONLY]`'s. But matching
+    questions is `compact`'s territory, not the append-only log rule's. But matching
     `## Log` exactly is how that scoping goes wrong: a long log outgrows one
     heading and picks up `## Log (continued)`, and everything after the first
     continuation goes invisible. That reproduces the same failure the blocking
@@ -154,7 +154,7 @@ def log_lines(body: str) -> list[str]:
 
 
 def check_thread_shape(f: Findings, name: str, text: str) -> None:
-    """`[STATE-FIRST]` and `[LOG-APPEND-ONLY]`, on one application.md.
+    """State-first and append-only-log checks on one application.md.
 
     Both checks read the *body* and neither needs a stage, so this runs on
     unmigrated and unparseable threads too. Suppressing it with the rest of a
@@ -172,8 +172,8 @@ def check_thread_shape(f: Findings, name: str, text: str) -> None:
     if hits:
         f.mechanical.append(
             f"{name} — the heading contains {hits}: {head.strip()[:60]!r}. A stage there is "
-            f"recomputable from events:, so it goes stale the next time the thread moves "
-            f"(`[STATE-FIRST]`). If the term is part of the role's own name, ignore this."
+            f"recomputable from events:, so it goes stale the next time the thread moves. "
+            f"If the term is part of the role's own name, ignore this."
         )
 
     # The state paragraph: prose between the `# ` heading and the first `## `.
@@ -183,7 +183,7 @@ def check_thread_shape(f: Findings, name: str, text: str) -> None:
         if not any(ln.strip() and not ln.startswith(">") for ln in upto):
             f.editorial.append(
                 f"{name} — no paragraph under the heading saying what the thread is waiting on "
-                f"and whose move it is next (`[STATE-FIRST]`). Only the user knows that, so "
+                f"and whose move it is next. Only the user knows that, so "
                 f"nothing here can write it."
             )
 
@@ -196,7 +196,7 @@ def check_thread_shape(f: Findings, name: str, text: str) -> None:
         if entry and count > LOG_ENTRY_LINES:
             f.editorial.append(
                 f"{name} — a log entry runs {count} lines: {entry[:60]!r}…. One dated line "
-                f"per event (`[LOG-APPEND-ONLY]`), and this compresses rather than being "
+                f"per event, and this compresses rather than being "
                 f"deleted. The line count is a heuristic for finding silt, not a rule about "
                 f"length; whether this entry still earns its space is a judgement."
             )
@@ -540,7 +540,7 @@ def check_additive(f: Findings, root: Path) -> None:
             f"baseline families in this repo: {', '.join(families)}. Each maintained family "
             f"wants a résumé baseline as well as a letter; a family with a letter and no résumé "
             f"is the gap nothing else surfaces. Suggest a missing member and stop — a baseline "
-            f"is upkeep, and creating one nobody asked for manufactures it (`[SUGGEST-DONT-SPAWN]`)."
+            f"is upkeep, and creating one nobody asked for manufactures it."
         )
 
 

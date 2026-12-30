@@ -2,7 +2,7 @@
 """Read an application thread's state out of `application.md` frontmatter.
 
 The grammar is closed on purpose, and nothing here infers: anything outside it
-raises. That is `apply`'s `[STATE-IS-DATA]` in code. A reader that recovers
+raises. That is `apply`'s state-is-data rule in code. A reader that recovers
 state by grepping the log body cannot tell *this thread has no events* from
 *this thread has events I could not read* — both present as an empty stage — so
 one malformed line makes a sent application look like it is still being written

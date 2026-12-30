@@ -1,12 +1,10 @@
 # Apply — the sent stage
 
-Read at stage 4 of [SKILL.md](SKILL.md), before writing the `sent` event, and whenever a check reports on a `sent:` block, a `lifecycle:` value, or a pin. `[PIN-THE-INPUTS]` and `[NO-ROLLUP]` live in SKILL.md.
+Read at stage 4 of [SKILL.md](SKILL.md), before writing the `sent` event, and whenever a check reports on a `sent:` block, a `lifecycle:` value, or a pin. `[PIN-THE-INPUTS]` lives in SKILL.md.
 
 ## Rules specific to the sent stage
 
-**A pin is a fingerprint, not a copy — so keep the copy.** `[PIN-NOT-ARCHIVE]` A `sha256` verifies whether a file you still hold matches what went out; it never recovers lost bytes, and PDF/DOCX writers usually cannot be rebuilt identically. Run `git add -f <what went out>` at freeze (the `sent` event, when `lifecycle:` becomes `submitted`), never before freeze. This covers kit-generated files from committed source only; inbound binaries never qualify (`[FOLDER-IS-SENSITIVE]`), and leave `.gitignore` alone. Keep `sha256` for bytes that genuinely cannot be tracked (sent from another machine, portal upload with no copy, or user opts out — warn that opting out makes the sent bytes unrecoverable).
-
-**Never pin a hash inside the file it hashes.** `[PIN-NOT-SELF]` Writing the hash changes the file and invalidates the pin. Hash a different file, hash a delimited block and say where it begins and ends (for example, pasted form text), or record the commit instead and skip the hash.
+**A pin is a fingerprint, not a copy — so keep the copy.** `[PIN-NOT-ARCHIVE]` A `sha256` verifies whether a file you still hold matches what went out; it never recovers lost bytes, and PDF/DOCX writers usually cannot be rebuilt identically. Run `git add -f <what went out>` at freeze (the `sent` event, when `lifecycle:` becomes `submitted`), never before freeze. This covers kit-generated files from committed source only; inbound binaries never qualify (`[FOLDER-IS-SENSITIVE]`), and leave `.gitignore` alone. Keep `sha256` for bytes that genuinely cannot be tracked (sent from another machine, portal upload with no copy, or user opts out — warn that opting out makes the sent bytes unrecoverable). Never pin a hash inside the file it hashes — hash a separate file or delimited block, or record the commit instead.
 
 **Record which files the employer actually received.** `[SENT-NAMES-WHAT-WENT]` `sent:` names them; ask for the list and never infer it from the folder. There is no fourth `lifecycle:` value for *prepared and not sent* (it is absence from `artifacts:`). Two paired invariants apply: every file in `artifacts:` carries `lifecycle: submitted`, and nothing outside it does. Use `baselines:` for sent files living outside the folder; baselines are never set to `lifecycle: submitted`, and one `baseline_pin` repo commit covers all of them (`git show <pin>:<path>`), never per-file pins.
 

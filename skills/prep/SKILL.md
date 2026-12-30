@@ -28,15 +28,15 @@ SKILL.md to record a lesson.
 
 - **Every claim about the candidate comes from the vetted corpus, and from nothing else.** (`[CLAIM-SOURCE]`) `_inbox/` is not the corpus.
 - **Numbers carry their source and their ceiling.** (`[NUMBER-CEILING]`) A figure in `facts_disputed` is spoken at neither value.
-- **Date the vocabulary, not just the facts.** (`[DATE-VOCABULARY]`) No term that postdates the work; check `anachronisms_corrected` blocks before using any tool or role name.
-- **Attribute their role honestly.** (`[HONEST-ATTRIBUTION]`) Match corpus `role:` / `authorship:` exactly. And don't render hindsight as design intent. (`[NOT-HINDSIGHT]`)
+- **Date the vocabulary, not just the facts.** (`[DATE-THE-TERM]`) No term that postdates the work; check `anachronisms_corrected` blocks before using any tool or role name.
+- **Attribute their role honestly.** (`[HONEST-ATTRIBUTION]`) Match corpus `role:` / `authorship:` exactly. And don't render hindsight as design intent.
 - **Prefer the true version.** (`[TRUE-VERSION]`) It survives depth three.
 - **No names of non-public people. No internal codenames.** (`[NO-NAMES-CODENAMES]`) In pack prose, not only filenames.
 - **Obey recorded rendering decisions.** (`[OBEY-DECISIONS]`) Never reopen a settled call.
 - **Surface diffs and decisions; never silently apply.** (`[SHOW-THE-DIFF]`) Genuine choices are the user's call, not yours.
 - **Make it sound like the user, not a model — always, as the last step.** (`[THEIR-VOICE]`) Use their recorded voice first; finish with a humanizing pass, which finishes and does not invent.
 
-`[PROVENANCE-NOT-PROSE]` is omitted on purpose here: a pack is study material and *should* show its seams (`[NAME-THE-WEAK]`).
+`[PROVENANCE-NOT-PROSE]` is omitted on purpose here: a pack is study material and *should* show its seams.
 
 - **Not every doubt is a blocker.** (`[NOT-EVERY-DOUBT-IS-A-BLOCKER]`) Most uncertainty is not a blocker. The test is whether being wrong would be expensive or hard to undo — if it would not, say it once, in a clause, and carry on. Three things still earn a gate: editing a frozen artifact, putting an unsourced claim in front of an employer, and anything the user has said is theirs to decide. Name a weakness once; do not repeat it across four files.
 - **A constraint has one home.** (`[CONSTRAINT-HAS-ONE-HOME]`) A limit on a claim lives in the corpus file that owns the claim, and an application thread never repeats it. A pack may cite a ceiling to prepare an answer, never restate it as a standing rule the folder owns. **Grep the corpus before writing a constraint into an application thread.**
@@ -65,7 +65,7 @@ Write into `applications/<company>-<role>/`, numbered in preparation order:
 | `05-questions-to-ask.md` | What to ask them, and what not to. |
 | `06-interview-script.html` | Live page for the room: round order, clock, spoken lines copied from `01`–`05`. |
 
-Skip files that do not apply and note which were skipped in `interview-prep.md`. Open every pack file with [`../render/templates/artifact-frontmatter.md`](../render/templates/artifact-frontmatter.md) (inside an HTML comment in `06`). Packs are `in-flight`: re-render rather than editing when the corpus moves.
+Skip files that do not apply and note which were skipped in `interview-prep.md`. Name weak sections and dated homework in `interview-prep.md`, and verify any `⚠️` legend does not silence material that only carries a phrasing ceiling. Open every pack file with [`../render/templates/artifact-frontmatter.md`](../render/templates/artifact-frontmatter.md) (inside an HTML comment in `06`). Packs are `in-flight`: re-render rather than editing when the corpus moves.
 
 ## `03` — map to their criteria, never to generic categories
 
@@ -113,12 +113,6 @@ Default shape (behavioural / hiring-manager / unpublished): open, their question
 **Carry the mistake into the room.** `[CARRY-MISTAKE]` Prep the failure in each story as an answer, not damage control.
 
 **Prep the follow-up, not just the answer.** `[DEPTH-THREE]` Answer each story's follow-ups (usually its logged gaps) down to depth three.
-
-**The homework is part of the pack.** `[HOMEWORK-IN-PACK]` Put take-homes, presentations, and case prep inside `interview-prep.md` with dates.
-
-**Say what you don't have.** `[NAME-THE-WEAK]` Name weak sections at the top of `interview-prep.md`.
-
-**Every line changes what is said or how.** `[EVERY-LINE-EARNS]` Cut reassurance (*"everything here is sourced from the corpus"*) and copied repo rules. Check legends and cover-sheet notes against actual `⚠️` marks before shipping: most `⚠️` marks limit *how* material is said, not *whether*, so never write a note like *"say nothing marked ⚠️"* that silences strong material.
 
 ## After the interview — this is half the skill
 

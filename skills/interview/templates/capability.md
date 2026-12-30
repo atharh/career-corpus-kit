@@ -1,7 +1,7 @@
 ---
 title: <technology> — what they can actually be asked about
 kind: capability file — one technology, whole career. See `[CAPABILITY-FILE]`.
-covers:              # every term this file answers for, aliases included — `[COVERS]`.
+covers:              # every term this file answers for, aliases included.
                      # A file with several is a family file; nothing else defines one.
   - <technology>
   - <alias>

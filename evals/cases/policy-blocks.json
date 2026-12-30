@@ -206,8 +206,8 @@
     },
     {
       "text": "contacts by role, next action",
-      "why": "Describes application.md as storing a stage and a next action, both of which apply's no-rollup rule `[NO-ROLLUP]` forbids: the stage is the last line of the log, and a stored next action is a to-do on its own schedule. This description drifted into three files — apply's own folder tree, render/REFERENCE.md's table, and the README — so the skill contradicted its own rule in the places a reader looks first.",
-      "replaced_by": "`[NO-ROLLUP]`, and skills/apply/templates/application.md"
+      "why": "Describes application.md as storing a stage and a next action, both of which apply forbids: the stage is derived from events:, and a stored next action is a to-do on its own schedule. This description drifted into three files — apply's own folder tree, render/REFERENCE.md's table, and the README — so the skill contradicted itself in the places a reader looks first.",
+      "replaced_by": "skills/apply/templates/application.md and tools/application_status.py"
     },
     {
       "text": "Never render from `_inbox/`, and never from `applications/`",

@@ -14,7 +14,7 @@ of the first, coverage the union of the second, and what is uncovered is the
 difference — with no lexicon in this file to fall behind, no family list to
 curate, and no dismissal list to keep in step: a term the user would not claim
 standalone is covered by the family file whose ceiling says so, and a recorded
-clean no is coverage too. `[TECHNOLOGIES-DECLARED]` and `[COVERS]` in the
+clean no is coverage too. Declared `technologies:` and `covers:` frontmatter are
 interview skill are the rules this reads; the last two sections — story files
 with no `technologies:` key, capability files with no `covers:` — are how they
 get checked.
@@ -63,7 +63,7 @@ EXCLUDED_NAMES = (
 GAP = "- [ ]"
 FLAG = "🔴"
 FLAG_WIDTH = 96
-# As wide as a filename `[COVERS]` could give: the example ships `pg_dump` as
+# As wide as a filename `covers:` could give: the example ships `pg_dump` as
 # an alias, so an underscore is a slug shape a reader will copy.
 CAPABILITY_REF = re.compile(r"capabilities/[A-Za-z0-9_.-]+\.md")
 
@@ -235,7 +235,7 @@ def uncovering(corpus: Path) -> list[Path]:
     """-> [capability files with no `covers:` key].
 
     Such a file answers for nothing, so every term it was written for lands
-    in the queue as uncovered — the twin of `untagged`, checking `[COVERS]`.
+    in the queue as uncovered — the twin of `untagged`, checking `covers:`.
     """
     return _without_key(capability_files(corpus), "covers")
 

@@ -38,5 +38,4 @@ be today stops being at its next upgrade. Where the bytes are in git, `git show 
 what the hash answered and answers what it never could, so the hash is left out rather than
 duplicated. Write it only when the bytes genuinely cannot be tracked — sent from another
 machine, a portal that kept no copy, a file the user declines to commit. See apply's
-`[PIN-NOT-ARCHIVE]`, and `[PIN-NOT-SELF]` for the pasted-text case, where the hash must never
-be taken over the file that holds it.>
+`[PIN-NOT-ARCHIVE]` (never hash a file inside itself; hash a separate file or delimited block instead).>

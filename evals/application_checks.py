@@ -142,7 +142,7 @@ def scan(text: str, patterns: list[str]) -> list[str]:
 def check_templates_conform(r: Report, spec: dict, fixture: Path) -> None:
     """Every owned file carries the frontmatter its template declares, and no rollup.
 
-    `apply`'s no-rollup rule `[NO-ROLLUP]`: state that can be recomputed from
+    State that can be recomputed from
     what is already on disk is not stored. A `status:` field beside an
     append-only log is the canonical instance — the last line of the log already
     is the status.
@@ -167,7 +167,7 @@ def check_templates_conform(r: Report, spec: dict, fixture: Path) -> None:
             r.check(
                 f"{name} has no {key!r} rollup field",
                 key not in keys,
-                f"apply `[NO-ROLLUP]` — {key} is recomputable from the log; a second copy drifts",
+                f"{key} is recomputable from the log; a second copy drifts",
             )
         # A `lifecycle:` on a file whose template declares none is invisible
         # rather than wrong: the freeze guards only ever test for `submitted`, so
@@ -187,7 +187,7 @@ def check_templates_conform(r: Report, spec: dict, fixture: Path) -> None:
 def check_event_vocabulary(r: Report, spec: dict, fixture: Path) -> None:
     """Events are read as data, from `events:`, and never out of the log prose.
 
-    `apply`'s `[STATE-IS-DATA]`. Parsing the body fails in the unsafe direction:
+    Parsing the body fails in the unsafe direction:
     nothing distinguishes a thread with no events from a thread whose events did
     not parse, so a malformed `sent` line silently disarms every check gated on
     having reached `sent`. The body stays — it carries *why* — but nothing here
@@ -223,7 +223,7 @@ def check_event_vocabulary(r: Report, spec: dict, fixture: Path) -> None:
     text = (fixture / "application.md").read_text()
     fm_lines = frontmatter_lines(text) or []
 
-    # `[STATE-FIRST]`: the state is at the top because `events:` is at the top,
+    # State-first: the state is at the top because `events:` is at the top,
     # and no other surface restates it. The heading is the one that tempts — the
     # most visible line in the file, where a stage reads as a courtesy rather
     # than as a rollup. It is one, and a conspicuous one goes stale in public.
@@ -241,7 +241,7 @@ def check_event_vocabulary(r: Report, spec: dict, fixture: Path) -> None:
         "the application.md heading does not restate the stage",
         not strays,
         f"{head[:72]!r} contains {strays} — a stage there is recomputable from events:, so it "
-        "drifts silently the next time the thread moves. apply `[STATE-FIRST]`. Name the term "
+        "drifts silently the next time the thread moves. Name the term "
         "and let the reader judge: a role genuinely called Inbound Marketing Lead trips this "
         "and is fine, and 'may restate the stage' would send them hunting for nothing",
     )
@@ -261,7 +261,7 @@ def check_event_vocabulary(r: Report, spec: dict, fixture: Path) -> None:
     if not r.check(
         "the fixture's application.md carries an events: block",
         bool(entries),
-        "a thread with a log and no events: is UNMIGRATED, not eventless — apply `[STATE-IS-DATA]`",
+        "a thread with a log and no events: is UNMIGRATED, not eventless",
     ):
         return
 
@@ -508,7 +508,7 @@ def check_artifact_frontmatter(r: Report, spec: dict, fixture: Path) -> None:
         for key in required:
             r.check(f"{name} has artifact key {key!r}", key in keys, "declared by the template")
         for key in spec["banned_frontmatter_keys"]:
-            r.check(f"{name} has no {key!r} rollup field", key not in keys, "apply `[NO-ROLLUP]`")
+            r.check(f"{name} has no {key!r} rollup field", key not in keys, "recomputable from events:")
 
         life = lifecycle_of(path)
         r.check(

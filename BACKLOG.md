@@ -326,11 +326,9 @@ expected phrases, and stale hashes).
 
 **Still open:**
 
-- **Further rule-ID collapse:** once scripts enforce the mechanical checks, decide whether to
-  reduce the remaining rule IDs across skills down to the core judgment rules (every claim needs a
-  corpus source; keep user work separate from the team's; record limits and clean noes in the
-  user's words; no names of non-public people; nothing sent or changed without the user; generated
-  example answers stay marked as examples).
+- **Further rule-ID collapse:** consolidated from 104 canonical rules to 72 (removed
+  cross-skill duplicates, craft-tip IDs, low-signal IDs, and script-enforced IDs). The
+  remaining 72 hold core judgment, privacy, and trip-wired rules.
 - **Real-corpus verification:** test the shortened `render` on a frozen copy of a real corpus via
   `ablation.py --corpus` (kept outside this repo). The nine-packet blind set is still a scratch
   script; `ablation.py --blind` writes three.

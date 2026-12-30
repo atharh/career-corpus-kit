@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify a rendered PDF's text layer before sending it.
 
-Implements `render`'s `[TEXT-LAYER]` check from `skills/render/REFERENCE.md`:
+Implements `render`'s text-layer check from `skills/render/REFERENCE.md`:
 
   - Computes SHA-256 so a rebuilt PDF can be checked against `--previous-hash`.
   - Extracts text via `pdftotext -enc UTF-8` when installed, or a stdlib-only

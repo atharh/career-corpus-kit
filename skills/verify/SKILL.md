@@ -28,20 +28,18 @@ SKILL.md to record a lesson.
 
 - **The corpus only** (one story file, a company directory, or every vetted `.md` under the target). If no target is named, ask; never guess.
 - **Never a rendering.** Never read or edit renderings; drift in rendered artifacts is out of scope.
-- **Never `_inbox/`** (`[INBOX-QUEUE]`).
+- **Never `_inbox/`** (`[INBOX-NOT-EVIDENCE]`).
 - **`anachronisms_corrected:` is the settled ledger.** Never reopen settled entries.
 
 ## Hard rules
 
-**No citation, no correction.** `[CITE-OR-ASK]` Every finding cites a clickable source that would survive being checked by a stranger (release history, changelog, official docs) looked up fresh in this run; training memory is a hypothesis, never a citation. Unsourceable items become questions to the user marked unverified, never written into a story file as fact.
+**No citation, no correction.** `[CITE-OR-ASK]` Every finding cites a clickable source that would survive being checked by a stranger (release history, changelog, official docs) looked up fresh in this run; training memory is a hypothesis, never a citation. Try to refute each finding first (older feature name, earlier release, plugin or extension), and classify genuinely ambiguous records as uncheckable. Unsourceable items become questions to the user marked unverified, never written into a story file as fact.
 
 **Report first; patch only on the user's decision.** `[REPORT-DONT-PATCH]` Batch form of `[MARK-DONT-FIX]`: land the full report before changing any file. Per finding, the user accepts, amends, or rejects (record rejections with their reasoning). Apply accepted findings in the same session.
 
 **Restate, never delete.** `[RESTATE-NOT-DELETE]` Replace wrong labels with the true sentence (as `[DATE-THE-TERM]` does). A proposed line that says less than the original is not a fix. Deleting a claim outright is the user's call alone, and only when nothing true remains under it.
 
 **Verify the world, never the person.** `[PUBLIC-FACTS-ONLY]` Check public facts only (dates, features, mechanisms, era terms). This skill has **no standing** on the user's numbers, attribution, or memory of who decided. A throughput figure is not a finding; one attributed to a feature the tool never had is.
-
-**Scepticism is symmetric.** `[CHECK-THE-CHECK]` Try to refute every finding first (older feature name, earlier release, plugin/extension). When the record is genuinely ambiguous, classify the claim as uncheckable rather than picking a side.
 
 ## The four finding classes
 

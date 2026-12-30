@@ -125,15 +125,14 @@ check named on day two.
   nothing wrote those lines out, so nothing is read aloud.
 - **The log has no `status:` field.** The status is derived from `events:` — the furthest
   pipeline event reached, with `inbound` and `routed` never advancing it. Anything stored
-  beside it is a second copy going stale on its own schedule — `apply`'s no-rollup rule
-  `[NO-ROLLUP]`.
+  beside it is a second copy going stale on its own schedule.
 - **The events are in the frontmatter, and only there.** `events:` is what anything reading the
-  thread's state reads; the log beneath it carries *why*, and nothing parses it — `apply`'s
-  `[STATE-IS-DATA]`. It is not a second copy, it is the only machine-readable one, and the
+  thread's state reads; the log beneath it carries *why*, and nothing parses it. It is not a
+  second copy, it is the only machine-readable one, and the
   reason it exists is that prose fails in the unsafe direction: a thread whose `sent` line
   cannot be read looks identical to a thread that was never sent, and every check that waits
   for `sent` goes quiet at once. April's entries are folded into a `<details>` block for the
-  same reason the state sits at the top — `[STATE-FIRST]`.
+  same reason the state sits at the top.
 - **The `sent:` block names which files the employer actually received.** Nothing else on disk
   knows: an artifact prepared and deliberately not sent looks exactly like an artifact that went
   out unfrozen. With the list, the two invariants are checkable — everything named is

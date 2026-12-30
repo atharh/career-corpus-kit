@@ -15,7 +15,7 @@ was never frozen, one frozen that nobody sent, a `lifecycle:` outside the three
 sent PDF that never entered git and so cannot be recovered. It is portable
 because it parses nothing the kit did not define.
 
-Nothing it prints is stored anywhere — `[NO-ROLLUP]`.
+Nothing it prints is stored anywhere.
 
     python3 "${CLAUDE_PLUGIN_ROOT}/tools/application_status.py" [corpus-repo-root]
 
