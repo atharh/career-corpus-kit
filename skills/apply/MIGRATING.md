@@ -1,24 +1,10 @@
 # Apply — migrating a thread that has no `events:` block
 
-A thread opened before the frontmatter existed still has all its events, in prose. Offer to
-migrate it when you next touch the folder, and run the migration like this:
+For threads opened before `events:` existed, offer assisted migration when you next touch the folder:
 
-- **Find them with the checker first**, rather than one at a time as you happen to open a
-  folder: `python3 "${CLAUDE_PLUGIN_ROOT}/tools/corpus_doctor.py"` reports every thread that is
-  behind the current guidance, sorted by what blocks what, and writes nothing.
-- **Assisted, never automatic.** Propose the block, report what you could not resolve, and let
-  the user confirm before writing — report-then-patch, the shape `verify` already uses.
-- **The mechanical half only.** Lift the events into `events:` and fold the existing body into
-  the collapsed block **verbatim**. Don't rewrite paragraphs into one-liners and don't decide
-  what still binds: auto-summarising provenance is a silent lossy edit, and compression is a
-  judgement the user makes thread by thread, possibly never for a closed one.
-- **Ask for `sent.artifacts`, and read [SENT.md](SENT.md) before writing the `sent:` block.**
-  Which files an employer received is not on disk anywhere, which is the whole reason the block
-  exists; a plausible guess here is indistinguishable from a fact. A thread this old usually
-  sent a baseline from outside its folder, and `baselines:` — described there — is how it says
-  so, where an empty `artifacts:` would read as *nothing was sent*.
-- **A log older than the vocabulary is expected to defeat you.** Say which lines you could not
-  parse and leave them alone. A confident wrong answer here is worse than an unmigrated thread,
-  because the unmigrated one reports itself as unmigrated and this one reports itself as done.
-- **Touch `application.md` and nothing else**, so a migration can never collide with a frozen
-  artifact, and run it twice safely.
+- **Find them with the checker first:** `python3 "${CLAUDE_PLUGIN_ROOT}/tools/corpus_doctor.py"` reports every thread behind current guidance, sorted by what blocks what, and writes nothing.
+- **Assisted, never automatic.** Propose the `events:` block, report unresolved lines, and wait for confirmation before writing.
+- **Mechanical half only.** Lift events into `events:` and fold the existing body into the collapsed `<details>` block **verbatim**. Never rewrite paragraphs or decide what still binds.
+- **Ask for `sent.artifacts`, and read [SENT.md](SENT.md) before writing `sent:`.** Never guess what went out. Old threads often sent baselines from outside the folder; use `baselines:` so empty `artifacts:` does not read as *nothing was sent*.
+- **Flag unparseable lines and leave them alone.** Never invent an event for a log predating the vocabulary.
+- **Touch `application.md` and nothing else**, so migration never collides with a frozen artifact, and run it twice safely.
