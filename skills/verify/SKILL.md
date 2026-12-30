@@ -5,24 +5,7 @@ description: Fact-check the user's vetted corpus story files against the public 
 
 # Career corpus — verify
 
-The corpus vouches for **provenance** — *the user said this, here, on this date* — and
-deliberately not for truth; see "What 'vetted' means" in the interview skill. Nothing in the
-capture lane vouches for the **public record**: that the tool existed in that year, that the
-feature is real, that the mechanism works the way the sentence says. An interviewer checks
-exactly those things, in the room, with nothing at stake for them and everything at stake for
-the user. This skill runs that check first, on disk, with citations.
-
-The interview skill makes this check in conversation, while the user can still answer
-(`[CHECK-THE-CLAIM]`, `[DATE-THE-TERM]`); this skill makes it on material already on disk, with
-nobody in the room.
-
-It exists for two outcomes at once, and the second is not optional decoration:
-
-1. **The corpus stays technically pristine** — no claim survives that one search by an
-   interviewer would kill.
-2. **The user learns the correction.** Every finding teaches: what is actually true, why, and
-   what the defensible sentence is. Surfacing the gap here is cheaper than surfacing it in an
-   interview loop.
+The corpus vouches for **provenance**, not truth. This skill checks the **public record** — release dates, feature sets, how mechanisms actually work — with citations, so the corpus stays technically sound and the user learns every correction. It is the batch version of `interview`'s `[CHECK-THE-CLAIM]` and `[DATE-THE-TERM]`.
 
 ## Lessons — how this skill personalises to you
 
@@ -41,96 +24,52 @@ SKILL.md to record a lesson.
   of why>` — is never applied again. Delete an absorbed one only once nothing local remains in
   it, trimming it to that residue if any does.
 
-## Where this sits — and where it must not reach
+## Scope — where it must not reach
 
-- **The corpus only.** Point it at one story file, a company directory, or the whole corpus —
-  every vetted `.md` under the target. With no target named, ask; don't guess.
-- **Never a rendering.** This skill never reads or edits renderings. A résumé still carrying a
-  claim the corpus has since corrected is *drift*, a different defect, deliberately out of
-  scope.
-- **Never `_inbox/`.** Unvetted material isn't worth verifying — extraction may redo it from
-  scratch (`[INBOX-QUEUE]`), and a correction filed against a queue entry evaporates with it.
-- **`anachronisms_corrected:` is the settled ledger.** Settled entries are not reopened, which
-  is what makes re-running on a checked file cheap and safe.
+- **The corpus only** (one story file, a company directory, or every vetted `.md` under the target). If no target is named, ask; never guess.
+- **Never a rendering.** Never read or edit renderings; drift in rendered artifacts is out of scope.
+- **Never `_inbox/`** (`[INBOX-QUEUE]`).
+- **`anachronisms_corrected:` is the settled ledger.** Never reopen settled entries.
 
 ## Hard rules
 
-**No citation, no correction.** `[CITE-OR-ASK]` The fact-checker is the same machine that
-invents facts, and a wrong correction is worse than a wrong claim — it arrives carrying
-authority and provenance the original never had. Every finding cites a source that would
-survive being clicked by a stranger: a release history, a changelog, official documentation.
-Look it up fresh, in this run — training memory is a hypothesis, never a citation. What cannot
-be sourced becomes a **question addressed to the user**, clearly marked as unverified, and is
-never written into a story file as fact.
+**No citation, no correction.** `[CITE-OR-ASK]` Every finding cites a clickable source that would survive being checked by a stranger (release history, changelog, official docs) looked up fresh in this run; training memory is a hypothesis, never a citation. Unsourceable items become questions to the user marked unverified, never written into a story file as fact.
 
-**Report first; patch only on the user's decision.** `[REPORT-DONT-PATCH]` This is
-`[MARK-DONT-FIX]` applied to a batch audit: the full report lands before any file changes.
-Per finding the user accepts, amends, or rejects — and a rejection is recorded *with their
-reasoning*, because a refuted finding is usually better material than the finding was: what
-reads as a wrong claim is often the user's own shorthand, and only they can say which. Then
-apply what they accepted **in the same session** — an accepted finding left unapplied is a
-recorded decision that never reached the file.
+**Report first; patch only on the user's decision.** `[REPORT-DONT-PATCH]` Batch form of `[MARK-DONT-FIX]`: land the full report before changing any file. Per finding, the user accepts, amends, or rejects (record rejections with their reasoning). Apply accepted findings in the same session.
 
-**Restate, never delete.** `[RESTATE-NOT-DELETE]` The fix for a wrong label is the sentence
-that is true — the restatement move `[DATE-THE-TERM]` prescribes for anachronisms, applied
-here to every class of finding. If a proposed line says less than the line it replaces, it is
-not a fix. Deleting a claim outright is the user's call alone, and only when nothing true is
-left under it.
+**Restate, never delete.** `[RESTATE-NOT-DELETE]` Replace wrong labels with the true sentence (as `[DATE-THE-TERM]` does). A proposed line that says less than the original is not a fix. Deleting a claim outright is the user's call alone, and only when nothing true remains under it.
 
-**Verify the world, never the person.** `[PUBLIC-FACTS-ONLY]` This skill checks claims where
-the public record is the authority: dates, feature sets, how a technology works, what a term
-meant in a given year. It has **no standing** on the user's numbers, their attribution, their
-memory of who decided — those belong to the capture lane, with its own rules and its own
-interviewer. A throughput figure is not a finding; a throughput figure *attributed to a
-feature the tool never had* is.
+**Verify the world, never the person.** `[PUBLIC-FACTS-ONLY]` Check public facts only (dates, features, mechanisms, era terms). This skill has **no standing** on the user's numbers, attribution, or memory of who decided. A throughput figure is not a finding; one attributed to a feature the tool never had is.
 
-**Scepticism is symmetric.** `[CHECK-THE-CHECK]` Before reporting a finding, try to refute
-the finding itself: an older feature under a different name, an earlier release, a plugin or
-extension that existed then. A finding that dies under its own check was never a finding.
-When the record is genuinely ambiguous, say so and classify the claim uncheckable rather than
-picking a side.
+**Scepticism is symmetric.** `[CHECK-THE-CHECK]` Try to refute every finding first (older feature name, earlier release, plugin/extension). When the record is genuinely ambiguous, classify the claim as uncheckable rather than picking a side.
 
 ## The four finding classes
 
-Every finding is exactly one of these, because they demand different handling:
-
 | Class | Looks like | Handling |
 |---|---|---|
-| **Anachronism** — true work, wrong-era word | a tool or feature named in a year before it shipped | Cite the release history. Restate as precedence per `[DATE-THE-TERM]` — the user had the idea before the tooling named it — and log it in `anachronisms_corrected:` |
-| **Wrong about the technology** | a mechanism described the way it doesn't work; a feature attributed to a version that never had it | Cite the docs. The only class that is flatly an error. Correct the sentence; the tutor note carries why |
-| **Compressed, not false** — shorthand that fails a follow-up | *"the broker gave us retries"* when the retry logic sat on top of it | The commonest and the most valuable. Not an error — a restatement that survives the room. Expect *"I knew that, I compressed it"*, and record it as the user's shorthand, not their gap |
-| **Uncheckable** | internal systems, private metrics, the user's own designs | Named explicitly in the report, with no opinion attached — silence would read as verified |
+| **Anachronism** — true work, wrong-era word | tool or feature named before it shipped | Cite release history. Restate as doing what the modern term later formalised (`[DATE-THE-TERM]`), log in `anachronisms_corrected:` |
+| **Wrong about the technology** | mechanism wrong, or feature attributed to a version without it | Cite docs. Correct the sentence; tutor note explains why |
+| **Compressed, not false** — shorthand that fails a follow-up | *"the broker gave us retries"* when retries sat above it | Not an error: cite docs and restate to survive the room (record as shorthand, not a gap) |
+| **Uncheckable** | internal systems, private metrics, user's own designs | Name explicitly with no opinion attached |
 
 ## The report
 
-Findings ranked by what an interviewer would catch first, each carrying:
+Rank findings by what an interviewer would catch first. Each carries:
 
-1. **The claim, quoted**, with `file:line`.
-2. **Its class**, from the table.
-3. **What the record says** — with the citation.
-4. **The tutor note** — *why* the true version is true, in enough depth to be learned from
-   rather than merely complied with. This is the half that compounds.
-5. **The proposed restatement** — the sentence that survives a follow-up, usually stronger
-   than the original because it is more specific.
+1. **Quoted claim** with `file:line`.
+2. **Class** from the table.
+3. **What the record says** with citation.
+4. **Tutor note** explaining *why* the true version holds.
+5. **Proposed restatement** (defensible and specific).
 
-Close the report with the clean bill: which claims were checked and held. A report that only
-lists problems teaches nothing about what is already defensible — and the checked-and-held
-list is what makes re-runs meaningful.
+Close with the **clean bill**: claims checked and held.
 
 ## Applying accepted findings
 
-- The correction lands **in the story file that owns the claim**: the body restated, and one
-  dated entry in `anachronisms_corrected:` carrying the old wording, the new wording, and the
-  citation — so the wrong word cannot creep back and the next run knows it is settled.
-- **A correction here never authorises touching a rendering.** If the corrected claim is
-  already in a rendered artifact, say so, name the artifact and the line, and stop — the
-  session owes the marker, never the fix (`[MARK-DONT-FIX]`), and the artifact's lifecycle
-  rules in the render and apply skills govern what happens next.
+- Edit only the owning story file: restate the body and add a dated `anachronisms_corrected:` entry (old wording, new wording, citation).
+- **Never touch a rendering.** If a corrected claim appears in a rendered artifact, name the artifact and line and stop — you owe the marker, never the fix (`[MARK-DONT-FIX]`).
 
 ## What this skill is not
 
-- **Not the interviewer.** It asks the user nothing except what it could not source — no
-  frontier rounds, no story-shaping. One question class only: *"this is uncheckable; do you
-  want it flagged or left?"*
-- **Not a style pass.** Prose quality, story shape, ceilings and attribution belong to the
-  capture lane. A sentence that is technically right and badly written is out of scope here.
+- **Not the interviewer.** Only asks about unsourceable/uncheckable claims (*"this is uncheckable; do you want it flagged or left?"*); no frontier rounds or story-shaping.
+- **Not a style pass.** Prose, story shape, ceilings, and attribution are out of scope.
