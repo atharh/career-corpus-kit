@@ -27,32 +27,7 @@ Create nothing else: `applications/` belongs to `apply`; `corpus/capabilities/`,
 
 Run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/scaffold.py" bootstrap` from the repo root to create missing `.gitignore` entries, `corpus/_inbox/`, and empty starter files without overwriting anything already on disk.
 
-1. **Create `.gitignore` before anything is pasted.** If one exists, add only missing lines and show the diff; never overwrite it.
-
-   ```gitignore
-   # Raw inbound — unvetted, and the most sensitive material here: an employer's
-   # take-home brief, a recruiter thread with other people's names and contact
-   # details, an old performance review. A queue to be drained into vetted story
-   # files, not storage. Matches at any depth, so it covers corpus/_inbox/ and
-   # every applications/<app>/_inbox/ alike.
-   #
-   # To keep one file deliberately:  git add -f <path>
-   _inbox/
-
-   # Rendered output. Working state while a draft is still moving, and it carries
-   # contact details in a form that's easy to mis-attach. Re-rendering gives you
-   # the document again, never the bytes you sent — PDF and DOCX writers stamp a
-   # creation time, so the same markdown builds differently every run.
-   #
-   # So force-add the one that went out, at the moment it freezes:
-   #   git add -f <what went out>
-   *.pdf
-   *.docx
-
-   .DS_Store
-   ```
-
-   Explain it in one line and link `PRIVACY.md` in the kit. If not a git repo yet, write it anyway and tell the user to run `git init`.
+1. **Ensure `.gitignore` is written before anything is pasted.** `scaffold.py bootstrap` creates it with `_inbox/` (at any depth), `*.pdf`, `*.docx`, and `.DS_Store`, or appends only missing lines without overwriting existing rules. Show the diff if one already existed, explain it in one line, and link `PRIVACY.md` in the kit. If not a git repo yet, tell the user to run `git init`.
 2. **Gather existing material** (résumé, LinkedIn, CV, brag docs, reviews) into `_inbox/` as raw material (never rendered from). **Say once:** a private repo is not a private computer — reading a file sends it to the model provider, so anything too sensitive for a model stays out.
 3. **Write `profile.md` from vetted text only:** years, education, contact, skills line, and one-paragraph summary. Mark uncertain items as gaps.
 4. **Build `QUEUE.md` as a checklist:** one item per real arc (side projects go under `corpus/personal-projects/`), ranked by interview value (decision, opposition, number), flagging headline claims.

@@ -73,6 +73,6 @@ Do not pick a stance in advance. Extract the role's real requirements (not boile
 2. **If tailored, locate the folder.** With multiple live applications and none named by the user or the session's context, list them and ask; never guess. Read `jd.md` and `fit.md`, or offer `/career-corpus:apply` first. State the 1–2 line JD thesis.
 3. **Read the corpus:** `profile.md`, `through-lines.md`, relevant `background.md` and story files, relevant `capabilities/` files, `RENDERING DECISION` notes, and (for tailored renders) the closest baseline for voice only. Read every story file you claim from to its end; `sources:` lists only files read in full.
 4. **Select** the 2–4 strongest stories; leave the rest out.
-5. **Render** using [REFERENCE.md](REFERENCE.md) and [templates/artifact-frontmatter.md](templates/artifact-frontmatter.md).
+5. **Render** using [REFERENCE.md](REFERENCE.md) and [templates/artifact-frontmatter.md](templates/artifact-frontmatter.md), finishing human-facing prose with the voice pass (`[THEIR-VOICE]`).
 6. **Check and present a reviewable diff:** run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/check_render.py" <artifact.md>` (if written) to catch barred corpus phrases and bad `sources:` paths, then present the diff with decisions flagged before applying.
 7. **On approval, apply.** If a PDF pipeline exists, rebuild and run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/check_pdf.py" <file.pdf>` (add `--no-bullets` for cover letters, `--max-pages`, `--expect`, or `--previous-hash` as needed) to confirm page count and text layer.

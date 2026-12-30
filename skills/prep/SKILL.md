@@ -45,7 +45,7 @@ SKILL.md to record a lesson.
 
 Trigger: *"I have an interview"* (not *"I'm applying"*). Inputs: the JD, recruiter email or scheduling note (format, rounds, interviewers' roles, criteria), published hiring criteria (if any), and loop structure/dates.
 
-**Read `applications/<company>-<role>/` before asking:** `jd.md`, `_inbox/`, `fit.md`, and `application.md`. With multiple live applications and none named by the user or session context, list them and ask — never guess. Use the application the user named or the session has already established; with multiple live applications and none named by the user or session context, list them and ask — never guess. Ask only for what is missing and file anything the user hands you now into `_inbox/`. If no folder exists, offer `/career-corpus:apply`.
+**Read `applications/<company>-<role>/` before asking:** `jd.md`, `_inbox/`, `fit.md`, and `application.md`. Use the application the user named or the session has already established; with multiple live applications and none named by the user or session context, list them and ask — never guess. Ask only for what is missing and file anything the user hands you now into `_inbox/`. If no folder exists, offer `/career-corpus:apply`.
 
 **`_inbox/` is unvetted** (`apply`'s `[INBOX-NOT-EVIDENCE]`). Use it to aim the pack, never as a claim in the user's mouth.
 
