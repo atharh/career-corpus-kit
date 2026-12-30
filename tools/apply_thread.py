@@ -38,6 +38,13 @@ NEXT_H2 = re.compile(r"^## ")
 
 BEGIN_MARKER = "<!-- BEGIN VERBATIM POSTING -->"
 END_MARKER = "<!-- END VERBATIM POSTING -->"
+ALLOWED_CAPTURE_METHODS = (
+    "rendered in a browser",
+    "pasted by the user",
+    "transcribed from a screenshot",
+)
+HTML_TAG_RE = re.compile(r"</?[a-z][a-z0-9]*(?:\s[^>]*)?/?>", re.I)
+CAPTURE_METHOD_RE = re.compile(r"^capture_method:\s*(.*)$")
 
 
 class ThreadActionError(ScaffoldError):
@@ -361,6 +368,102 @@ def cmd_event(args: argparse.Namespace) -> int:
     return 0
 
 
+def _resolve_jd(target: str, root_arg: str | None) -> Path:
+    candidate = Path(target)
+    if candidate.is_file():
+        return candidate.resolve()
+    if candidate.is_dir() and (candidate / "jd.md").is_file():
+        return (candidate / "jd.md").resolve()
+    root = Path(root_arg).resolve() if root_arg else Path.cwd()
+    jd_path = root / "applications" / target / "jd.md"
+    if not jd_path.is_file():
+        raise ThreadActionError(
+            f"no jd.md found for {target!r} (checked {candidate} and {jd_path})."
+        )
+    return jd_path.resolve()
+
+
+def _extract_capture_method(text: str) -> str:
+    parts = at.split_frontmatter(text)
+    if parts is None:
+        return ""
+    for raw in parts[0]:
+        cleaned = at.strip_comment(raw)
+        m = CAPTURE_METHOD_RE.match(cleaned)
+        if m:
+            val = m.group(1).strip()
+            if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+                val = val[1:-1].strip()
+            return val
+    return ""
+
+
+def check_jd_text(text: str, *, diff_text: str | None = None) -> list[str]:
+    findings: list[str] = []
+    nb, ne = text.count(BEGIN_MARKER), text.count(END_MARKER)
+    if nb != 1:
+        findings.append(f"jd.md must have exactly one BEGIN marker (found {nb}).")
+    if ne != 1:
+        findings.append(f"jd.md must have exactly one END marker (found {ne}).")
+    if nb == 1 and ne == 1:
+        i, j = text.index(BEGIN_MARKER), text.index(END_MARKER)
+        if i >= j:
+            findings.append("jd.md BEGIN marker appears after END marker.")
+        else:
+            body = text[i + len(BEGIN_MARKER) : j]
+            if len(body.strip()) <= 200:
+                findings.append("jd.md verbatim block is empty or a stub (<= 200 chars).")
+            if text[j + len(END_MARKER) :].strip() != "":
+                findings.append("jd.md has trailing text after END marker; move commentary to fit.md.")
+            tags = HTML_TAG_RE.findall(body)
+            if tags:
+                findings.append(
+                    f"jd.md verbatim block contains HTML markup ({tags[:3]}); capture rendered innerText."
+                )
+            if diff_text is not None:
+                got_words = body.split()
+                exp_words = diff_text.split()
+                if got_words != exp_words:
+                    idx = next(
+                        (k for k, (a, b) in enumerate(zip(got_words, exp_words)) if a != b),
+                        min(len(got_words), len(exp_words)),
+                    )
+                    got_w = got_words[idx] if idx < len(got_words) else "<EOF>"
+                    exp_w = exp_words[idx] if idx < len(exp_words) else "<EOF>"
+                    findings.append(
+                        f"jd.md word-level diff mismatch at word {idx + 1}: "
+                        f"jd.md has {got_w!r}, raw file has {exp_w!r}."
+                    )
+
+    method = _extract_capture_method(text)
+    if not any(method.startswith(prefix) for prefix in ALLOWED_CAPTURE_METHODS):
+        findings.append(
+            f"jd.md capture_method {method!r} must start with one of {list(ALLOWED_CAPTURE_METHODS)}."
+        )
+    return findings
+
+
+def cmd_check_jd(args: argparse.Namespace) -> int:
+    jd_path = _resolve_jd(args.target, args.root)
+    diff_text: str | None = None
+    if args.diff is not None:
+        diff_path = Path(args.diff)
+        if not diff_path.is_file():
+            raise ThreadActionError(f"--diff file does not exist: {diff_path}")
+        diff_text = diff_path.read_text()
+
+    findings = check_jd_text(jd_path.read_text(), diff_text=diff_text)
+    print(jd_path)
+    if findings:
+        for item in findings:
+            print(f"  ✗ {item}")
+        print(f"\ncheck-jd: FAIL ({len(findings)} findings)")
+        return 1
+    print("  ok")
+    print("\ncheck-jd: PASS")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         description="Scaffold application threads and append validated events."
@@ -389,6 +492,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--baseline-pin", default=None, help="Commit SHA covering --sent-baseline entries.")
     p_ev.add_argument("--root", default=None, help="Corpus repo root (defaults to cwd).")
 
+    p_jd = sub.add_parser("check-jd", help="Verify jd.md verbatim markers, capture_method, and optional word diff.")
+    p_jd.add_argument("target", help="Application slug, folder path, or jd.md file path.")
+    p_jd.add_argument("--diff", default=None, help="Raw captured posting file for word-level comparison.")
+    p_jd.add_argument("--root", default=None, help="Corpus repo root (defaults to cwd).")
+
     return ap
 
 
@@ -400,6 +508,8 @@ def main(argv: list[str]) -> int:
             return cmd_open(args)
         if args.command == "event":
             return cmd_event(args)
+        if args.command == "check-jd":
+            return cmd_check_jd(args)
     except ScaffoldError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

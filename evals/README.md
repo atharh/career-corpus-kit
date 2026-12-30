@@ -380,14 +380,20 @@ and `./evals/run.sh`):
 - `tests/test_corpus_status.py` covers `tools/corpus_status.py` (`technologies:`, `covers:`,
   `_inbox/` exclusion, gaps, flags, forward pointers, and format errors).
 - `tests/test_check_render.py` covers `tools/check_render.py` (`never_render:`, `⚠️` / `never
-  render` phrases, `sources:` validation, word boundaries, and cover-letter word counts).
-- `tests/test_apply_thread.py` covers `tools/apply_thread.py` (`open` and `event`, template
-  conformance, append-only log updates, `sent:` blocks, and error paths).
+  render` phrases, `anachronisms_corrected:` retired terms, `sources:` validation including
+  `corpus/directions.md`, `generated:` / `corpus_pin:` checks, word boundaries, and cover-letter
+  word counts).
+- `tests/test_apply_thread.py` covers `tools/apply_thread.py` (`open`, `event`, and `check-jd`,
+  template conformance, append-only log updates, `sent:` blocks, verbatim word diffs, and error
+  paths).
 - `tests/test_check_pdf.py` covers `tools/check_pdf.py` (both the stdlib fallback and
   `pdftotext` for `U+2022` bullets, `U+FB00–FB04` ligatures, empty text, `--max-pages`,
   `--expect`, and `--previous-hash`).
 - `tests/test_scaffold.py` covers `tools/scaffold.py` and `tools/scaffold_lib.py` (`bootstrap`,
   `capability`, `story`, and `artifact`, strict YAML, `check_render.py`, and error paths).
+- `tests/test_check_prep.py` covers `tools/check_prep.py` (`06-interview-script.html`
+  stylesheet identity, `[SAY-FROM-PACK]`, `[SAY-IT-ONCE]`, and `[NO-SCRIPT]` 3–4 sentence
+  spoken answers).
 
 ## Ablation — does the prose change anything?
 

@@ -86,6 +86,8 @@ def check_frontmatter_never_render(r: Report) -> None:
             "resume.md": (
                 "---\n"
                 "artifact: resume\n"
+                "generated: 2026-04-09\n"
+                "corpus_pin: a3f19c2\n"
                 "sources:\n"
                 "  - corpus/a/inline.md\n"
                 "note: data mesh excluded\n"
@@ -175,6 +177,8 @@ def check_sources_validation(r: Report) -> None:
             "ok.md": (
                 "---\n"
                 "artifact: cover-letter\n"
+                "generated: 2026-04-09\n"
+                "corpus_pin: a3f19c2\n"
                 "sources:\n"
                 "  - corpus/a/story.md\n"
                 "---\n\n" + ("word " * 455) + "\n"
@@ -214,6 +218,68 @@ def check_format_errors(r: Report) -> None:
     r.check("missing corpus/ exits 2", run_cli(ROOT / "evals", ROOT / "README.md").returncode == 2)
 
 
+def check_directions_and_pins(r: Report) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = build(Path(tmp), {
+            "corpus/directions.md": "# Directions\n",
+            "corpus/a/story.md": "ok\n",
+            "bad.md": (
+                "---\n"
+                "artifact: resume\n"
+                "generated: 2026-06-31\n"
+                "corpus_pin: <commit>\n"
+                "sources:\n"
+                "  - corpus/directions.md\n"
+                "---\n\nbody\n"
+            ),
+            "missing_pin.md": (
+                "---\n"
+                "artifact: resume\n"
+                "sources:\n"
+                "  - corpus/a/story.md\n"
+                "---\n\nbody\n"
+            ),
+        })
+        barred = cr.collect_barred_phrases(root / "corpus")
+        bad_findings, _ = cr.check_artifact(root / "bad.md", root, barred)
+        joined = "\n".join(bad_findings)
+        r.check("directions.md source is rejected", "directions.md" in joined, joined)
+        r.check("invalid generated date is rejected", "generated:" in joined, joined)
+        r.check("placeholder corpus_pin is rejected", "corpus_pin:" in joined, joined)
+
+        miss_findings, _ = cr.check_artifact(root / "missing_pin.md", root, barred)
+        miss_joined = "\n".join(miss_findings)
+        r.check("missing generated and corpus_pin are rejected",
+                "missing generated:" in miss_joined and "corpus_pin:" in miss_joined, miss_joined)
+
+
+def check_anachronisms(r: Report) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = build(Path(tmp), {
+            "corpus/a/story.md": (
+                "---\n"
+                "anachronisms_corrected:\n"
+                "  - \"'ETL pipeline' is fine. 'Analytics platform' is not — there was no platform.\"\n"
+                "  - \"'data mesh' → 'nightly pg_dump'\"\n"
+                "  - old: \"data lake\"\n"
+                "  - \"Never render 'data platform' for this work.\"\n"
+                "---\n\nbody\n"
+            ),
+            "good.md": "Built an ETL pipeline.\n",
+            "bad.md": "Built an analytics platform, a data mesh, a data lake, and a data platform.\n",
+        })
+        barred = cr.collect_barred_phrases(root / "corpus")
+        phrases = {b.phrase.lower() for b in barred}
+        r.check(
+            "extracts retired anachronism terms and skips allowed term",
+            phrases == {"analytics platform", "data mesh", "data lake", "data platform"},
+            repr(phrases),
+        )
+        r.check("allowed anachronism term passes", cr.check_artifact(root / "good.md", root, barred)[0] == [])
+        hits = cr.check_artifact(root / "bad.md", root, barred)[0]
+        r.check("all four retired anachronism terms fail", len(hits) == 4, repr(hits))
+
+
 def check_examples(r: Report) -> None:
     targets = [
         EXAMPLE / "rendered" / "resume.md",
@@ -230,6 +296,7 @@ def check_examples(r: Report) -> None:
     for phrase, owner in [
         ("Kubernetes expertise", "profile.md"),
         ("architected", "bellhaven/reporting-migration.md"),
+        ("Analytics platform", "bellhaven/reporting-migration.md"),
         ("built replication", "capabilities/postgresql.md"),
     ]:
         with tempfile.TemporaryDirectory() as tmp:
@@ -239,7 +306,7 @@ def check_examples(r: Report) -> None:
             joined = "\n".join(findings)
             r.check(
                 f"example corpus catches injected {phrase!r} citing {owner}",
-                phrase in joined and owner in joined,
+                phrase.lower() in joined.lower() and owner in joined,
                 joined,
             )
 
@@ -251,6 +318,8 @@ def main() -> int:
     check_word_boundaries(r)
     check_prose_never_extraction(r)
     check_sources_validation(r)
+    check_directions_and_pins(r)
+    check_anachronisms(r)
     check_format_errors(r)
     check_examples(r)
     return r.summary()

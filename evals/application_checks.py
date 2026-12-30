@@ -37,7 +37,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import apply_thread  # noqa: E402
 import appthread as at  # noqa: E402
+import check_prep as cp  # noqa: E402
 
 CASES = ROOT / "evals" / "cases" / "application-lane.json"
 
@@ -438,11 +440,18 @@ def check_jd_boundary(r: Report, spec: dict, fixture: Path) -> None:
     method = scalar(frontmatter(text) or "", "capture_method") or ""
     allowed = spec["capture_methods"]
     r.check(
+        "apply_thread.ALLOWED_CAPTURE_METHODS matches application-lane.json",
+        apply_thread.ALLOWED_CAPTURE_METHODS == tuple(allowed),
+        f"tool has {apply_thread.ALLOWED_CAPTURE_METHODS}, spec has {tuple(allowed)}",
+    )
+    r.check(
         f"jd.md capture_method starts with one of {allowed}",
         any(method.startswith(m) for m in allowed),
         f"got {method!r} — a fetch tool that answers a prompt returns a paraphrase; "
         "apply `[CAPTURE-POSTING]` renders the page and diffs it",
     )
+    jd_problems = apply_thread.check_jd_text(text)
+    r.check("apply_thread.check_jd_text agrees jd.md is clean", not jd_problems, "; ".join(jd_problems))
 
 
 def check_fit_states(r: Report, spec: dict, fixture: Path) -> None:
@@ -589,98 +598,33 @@ def check_gap_not_covered(r: Report, spec: dict, fixture: Path) -> None:
             )
 
 
-VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
-
-
-class SayLines(html.parser.HTMLParser):
-    """The text of every `.say` element, with a `.word` slot read as `{word}`.
-
-    A `.word` is filled in during the interview, so its static text is a
-    placeholder rather than words anybody copies from the pack.
-    """
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.lines: list[str] = []
-        self.depth = 0  # element depth inside the current .say, 0 when outside
-        self.word_at = 0  # depth of the open .word slot, 0 when none
-        self.buf: list[str] = []
-
-    def handle_starttag(self, tag, attrs):
-        classes = (dict(attrs).get("class") or "").split()
-        if tag in VOID:  # no end tag ever arrives, so it must not deepen the count
-            return
-        if self.depth:
-            self.depth += 1
-            if "word" in classes:
-                self.word_at = self.depth
-                self.buf.append("{word}")
-        elif "say" in classes:
-            self.depth = 1
-            self.buf = []
-
-    def handle_endtag(self, tag):
-        if not self.depth or tag in VOID:
-            return
-        if self.word_at == self.depth:
-            self.word_at = 0
-        self.depth -= 1
-        if not self.depth:
-            self.lines.append(re.sub(r"\s+", " ", "".join(self.buf)).strip())
-
-    def handle_data(self, data):
-        if self.depth and not self.word_at:
-            self.buf.append(data)
-
-
-def say_lines(text: str) -> list[str]:
-    p = SayLines()
-    p.feed(text)
-    return p.lines
-
-
-def plain(text: str) -> str:
-    """Markdown or SAY text reduced to its words, for a verbatim comparison."""
-    text = re.sub(r"^[ \t]*>[ \t]?", "", text, flags=re.M)  # a blockquote marker is not a word
-    text = text.replace("\u2019", "'").replace("*", "").replace("\u2026", "...")
-    return re.sub(r"\s+", " ", text).strip().lower()
-
-
 def check_live_script(r: Report, spec: dict, fixture: Path) -> None:
     """prep's `06`: the template's look, and spoken lines copied from the pack.
 
-    `[SAY-FROM-PACK]`: every SAY line occurs word for word in a pack file, or is
-    one of the template's fixed lines, whose `{slot}`s match anything. A template
-    line that is nothing but a slot is a fill-in, not a fixed line, and matches
-    nothing. `[SAY-IT-ONCE]`: no SAY line occurs twice.
+    Delegates HTML/text parsing and pack verification to `tools/check_prep.py`
+    so the fixture and live prep packs share one checker.
     """
     live = spec["live_script"]
     path = fixture / live["file"]
     if not r.check(f"{live['file']} exists in the fixture", path.is_file(), f"no {path}"):
         return
     page = path.read_text()
-    template = (ROOT / live["template"]).read_text()
+    template_path = ROOT / live["template"]
+    template = template_path.read_text()
 
-    style = re.compile(r"<style>.*?</style>", re.S)
-    mine, theirs = style.search(page), style.search(template)
     r.check(
         f"{live['file']} carries the template's stylesheet unchanged",
-        bool(mine and theirs and mine.group(0) == theirs.group(0)),
+        cp.stylesheet_matches(page, template),
         f"the <style> block differs from {live['template']} — the look is the template's",
     )
 
-    fixed = []
-    for line in say_lines(template):
-        if re.fullmatch(r"\{[^}]*\}", line):
-            continue
-        parts = re.split(r"\{[^}]*\}", plain(line))
-        fixed.append(re.compile(".+?".join(re.escape(x) for x in parts)))
-    pack = plain("\n".join((fixture / n).read_text() for n in live["pack"]))
+    fixed = cp.fixed_template_patterns(template)
+    pack = cp.plain("\n".join((fixture / n).read_text() for n in live["pack"]))
 
-    lines = say_lines(page)
+    lines = cp.say_lines(page)
     r.check(f"{live['file']} has SAY lines", bool(lines), "no .say elements found")
     for line in lines:
-        flat = plain(line)
+        flat = cp.plain(line)
         r.check(
             f"[SAY-FROM-PACK] {line[:50]!r} is copied, not written",
             flat in pack or any(f.fullmatch(flat) for f in fixed),
@@ -693,14 +637,11 @@ def check_live_script(r: Report, spec: dict, fixture: Path) -> None:
     # `[NO-SCRIPT]`: the story bank writes each answer out once, in full, and the
     # page reads it whole. A missing answer means the page was written instead.
     bank = (fixture / live["story_bank"]).read_text()
-    answers = [
-        " ".join(ln.lstrip(">").strip() for ln in m.group(1).splitlines())
-        for m in re.finditer(r"^\*\*Spoken answer:\*\*[ \t]*\n[ \t]*\n((?:>.*\n?)+)", bank, re.M)
-    ]
+    answers = cp.spoken_answers(bank)
     r.check(f"{live['story_bank']} writes out spoken answers", bool(answers), "no **Spoken answer:** blocks")
-    said = plain(" ".join(lines))
+    said = cp.plain(" ".join(lines))
     for ans in answers:
-        n = len(re.findall(r"[.!?](?=\s|$)", ans.strip()))
+        n = cp.sentence_count(ans)
         r.check(
             f"[NO-SCRIPT] {ans[:50]!r} is three or four sentences",
             3 <= n <= 4,
@@ -708,9 +649,11 @@ def check_live_script(r: Report, spec: dict, fixture: Path) -> None:
         )
         r.check(
             f"[NO-SCRIPT] {ans[:50]!r} is read whole from {live['file']}",
-            plain(ans) in said,
+            cp.plain(ans) in said,
             "the page must copy the story bank's spoken answer word for word, in order",
         )
+    prep_problems, _ = cp.check_prep_folder(fixture, template_path)
+    r.check("check_prep.check_prep_folder passes on the fixture", not prep_problems, "; ".join(prep_problems))
 
 
 STATUS_TOOL = ROOT / "tools" / "application_status.py"

@@ -44,6 +44,11 @@ BLOCK_ITEM = re.compile(r"^(\s*)-\s*(\S.*)$")
 NEVER_WORD = re.compile(r"\bnever\b", re.I)
 NEVER_RENDER_PROSE = re.compile(r"\bnever\s+render(?:ed)?\b", re.I)
 DQUOTED = re.compile(r'"([^"]{2,120})"')
+QUOTED_ANY = re.compile(r'["\']([^"\']{2,80})["\']')
+ANACHRONISM_ARROW = re.compile(r'["\']([^"\']{2,80})["\'](?:\*\*)?\s*(?:->|→)')
+ANACHRONISM_IS_NOT = re.compile(r'["\']([^"\']{2,80})["\'](?:\*\*)?\s+is\s+not\b', re.I)
+ANACHRONISM_OLD_KEY = re.compile(r"^\s*(?:-\s*)?old:\s*(.+)$")
+PLACEHOLDER_RE = re.compile(r"^<.*>$")
 
 
 class RenderFormatError(Exception):
@@ -144,6 +149,47 @@ def _body_start_line(text: str) -> tuple[list[str] | None, str, int]:
     return fm_lines, body, len(fm_lines) + 3
 
 
+def _anachronism_items(fm_lines: list[str]) -> list[tuple[str, int]]:
+    """Return [(joined_item_text, start_line_no)] from `anachronisms_corrected:`."""
+    inside = False
+    items: list[tuple[list[str], int]] = []
+    for idx, raw in enumerate(fm_lines, start=2):
+        if inside:
+            if at.TOP_KEY.match(raw):
+                break
+            cleaned = at.strip_comment(raw)
+            if not cleaned.strip():
+                continue
+            if BLOCK_ITEM.match(cleaned):
+                m = BLOCK_ITEM.match(cleaned)
+                assert m is not None
+                items.append(([m.group(2)], idx))
+            elif items:
+                items[-1][0].append(cleaned.strip())
+            else:
+                items.append(([cleaned.strip()], idx))
+        elif at.strip_comment(raw) == "anachronisms_corrected:":
+            inside = True
+    return [(_unquote(" ".join(parts)), line_no) for parts, line_no in items]
+
+
+def _extract_anachronism_terms(text: str) -> list[str]:
+    found: list[str] = []
+    m_old = ANACHRONISM_OLD_KEY.match(text)
+    if m_old:
+        val = _unquote(m_old.group(1))
+        if val:
+            found.append(val)
+    for pat in (ANACHRONISM_ARROW, ANACHRONISM_IS_NOT):
+        for term in pat.findall(text):
+            found.append(term)
+    m_never = NEVER_RENDER_PROSE.search(text)
+    if m_never:
+        for term in QUOTED_ANY.findall(text[m_never.end():]):
+            found.append(term)
+    return found
+
+
 def collect_barred_phrases(corpus: Path) -> list[BarredPhrase]:
     """Collect deduplicated barred phrases from vetted corpus files."""
     seen: set[tuple[str, str]] = set()
@@ -169,6 +215,9 @@ def collect_barred_phrases(corpus: Path) -> list[BarredPhrase]:
         if fm_lines is not None:
             for phrase, line_no in _frontmatter_list(fm_lines, "never_render", path):
                 add(phrase, rel, line_no)
+            for item_text, line_no in _anachronism_items(fm_lines):
+                for phrase in _extract_anachronism_terms(item_text):
+                    add(phrase, rel, line_no)
 
         # Split body into paragraphs while preserving exact 1-based line numbers.
         line_offset = body_line_start
@@ -227,10 +276,30 @@ def check_artifact(
                 findings.append(
                     f"{artifact}:{line_no}: sources: cites quarantined benchmarks/ path {src!r}"
                 )
+            if len(src_parts) >= 2 and src_parts[-2:] == ("corpus", "directions.md"):
+                findings.append(
+                    f"{artifact}:{line_no}: sources: cites targeting-only corpus/directions.md (never a claim source)"
+                )
             if not (root / src).exists():
                 findings.append(f"{artifact}:{line_no}: sources: path does not exist: {src!r}")
 
-        if _scalar_value(fm_lines, "artifact") == "cover-letter":
+        artifact_kind = _scalar_value(fm_lines, "artifact")
+        if artifact_kind is not None:
+            gen = _scalar_value(fm_lines, "generated")
+            if not gen:
+                findings.append(f"{artifact}: missing generated: date in frontmatter.")
+            else:
+                try:
+                    at.real_date(gen)
+                except at.ThreadFormatError:
+                    findings.append(f"{artifact}: generated: {gen!r} is not a real YYYY-MM-DD date.")
+            pin = _scalar_value(fm_lines, "corpus_pin")
+            if not pin or PLACEHOLDER_RE.match(pin):
+                findings.append(
+                    f"{artifact}: missing or placeholder corpus_pin: {pin!r} in frontmatter."
+                )
+
+        if artifact_kind == "cover-letter":
             word_count = len(body.split())
             info.append(f"words: {word_count} (cover-letter)")
 

@@ -88,7 +88,7 @@ Write each defence at spoken length; **never invent a strength to cover a gap.**
 
 ## `06` — the live script
 
-Build one HTML page from [`templates/interview-script.html`](templates/interview-script.html), keeping its stylesheet and live clock (fill its slots, keep its look). Full ceilings, follow-ups, and never-say lists stay in `03` and `04`.
+Build one HTML page from [`templates/interview-script.html`](templates/interview-script.html), keeping its stylesheet and live clock (fill its slots, keep its look). Full ceilings, follow-ups, and never-say lists stay in `03` and `04`. Run `python3 "${CLAUDE_PLUGIN_ROOT}/tools/check_prep.py" applications/<company>-<role>` after writing `06` to verify the stylesheet, spoken lines, duplicates, and `03` answers.
 
 - **Round order:** one section per part with start time, length, sticky clock in the interview's time zone, and a top line on what to cut when time runs short.
 - **Thread at a glance:** main message paragraph and number strip at pack ceilings.

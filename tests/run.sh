@@ -15,6 +15,8 @@ echo
 python3 tests/test_check_pdf.py || status=1
 echo
 python3 tests/test_scaffold.py || status=1
+echo
+python3 tests/test_check_prep.py || status=1
 
 echo
 if [ $status -eq 0 ]; then

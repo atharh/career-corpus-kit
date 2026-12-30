@@ -328,6 +328,55 @@ def check_event_errors(r: Report) -> None:
                 p_unmig.returncode == 2 and unmig_app.read_text() == unmig_text)
 
 
+def check_jd_command(r: Report) -> None:
+    example_jd = ROOT / "examples" / "applications" / "kestrel-freight-engineering-lead" / "jd.md"
+    p = run_cli("check-jd", str(example_jd))
+    r.check("check-jd passes on example jd.md", p.returncode == 0, p.stdout + p.stderr)
+
+    long_body = (
+        "We are hiring a backend engineer to run reliable nightly batch pipelines, "
+        "maintain contractual morning delivery targets, collaborate across scheduler "
+        "and platform teams, and improve on-call ergonomics with clear runbooks and "
+        "evidence-based alert tuning."
+    )
+
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        good_jd = base / "good.md"
+        good_jd.write_text(
+            "---\nsource_url: https://example.com/j\ncaptured: 2026-04-01\n"
+            "capture_method: rendered in a browser, innerText\n---\n\n"
+            "# Role\n\n<!-- BEGIN VERBATIM POSTING -->\n\n"
+            f"{long_body}\n\n<!-- END VERBATIM POSTING -->\n"
+        )
+        raw_same = base / "raw-same.txt"
+        raw_same.write_text("\n\n".join(long_body.split("  ")) + "\n")
+        p = run_cli("check-jd", str(good_jd), "--diff", str(raw_same))
+        r.check("check-jd --diff passes on matching word sequence", p.returncode == 0, p.stdout + p.stderr)
+
+        raw_diff = base / "raw-diff.txt"
+        raw_diff.write_text(long_body.replace("reliable", "realtime"))
+        p = run_cli("check-jd", str(good_jd), "--diff", str(raw_diff))
+        r.check("check-jd --diff fails on mismatched word", p.returncode == 1 and "mismatch" in p.stdout, p.stdout)
+
+        bad_cases = {
+            "missing END marker": "---\ncapture_method: pasted by the user\n---\n<!-- BEGIN VERBATIM POSTING -->\n" + long_body,
+            "duplicate BEGIN marker": "---\ncapture_method: pasted by the user\n---\n<!-- BEGIN VERBATIM POSTING -->\n<!-- BEGIN VERBATIM POSTING -->\n" + long_body + "\n<!-- END VERBATIM POSTING -->\n",
+            "inverted markers": "---\ncapture_method: pasted by the user\n---\n<!-- END VERBATIM POSTING -->\n" + long_body + "\n<!-- BEGIN VERBATIM POSTING -->\n",
+            "short stub": "---\ncapture_method: pasted by the user\n---\n<!-- BEGIN VERBATIM POSTING -->\ntoo short\n<!-- END VERBATIM POSTING -->\n",
+            "trailing commentary": "---\ncapture_method: pasted by the user\n---\n<!-- BEGIN VERBATIM POSTING -->\n" + long_body + "\n<!-- END VERBATIM POSTING -->\nSummary here.\n",
+            "HTML tag in verbatim block": "---\ncapture_method: pasted by the user\n---\n<!-- BEGIN VERBATIM POSTING -->\n<p>" + long_body + "</p>\n<!-- END VERBATIM POSTING -->\n",
+            "disallowed capture_method": "---\ncapture_method: WebFetch summary\n---\n<!-- BEGIN VERBATIM POSTING -->\n" + long_body + "\n<!-- END VERBATIM POSTING -->\n",
+        }
+        for label, content in bad_cases.items():
+            f = base / (label.replace(" ", "-") + ".md")
+            f.write_text(content)
+            proc = run_cli("check-jd", str(f))
+            r.check(f"check-jd rejects {label}", proc.returncode == 1, f"rc={proc.returncode} out={proc.stdout}")
+
+        r.check("check-jd missing file exits 2", run_cli("check-jd", str(base / "absent.md")).returncode == 2)
+
+
 def main() -> int:
     print(f"apply thread scaffolder — {ROOT}\n")
     r = Report()
@@ -335,6 +384,7 @@ def main() -> int:
     check_open_errors(r)
     check_event_happy(r)
     check_event_errors(r)
+    check_jd_command(r)
     return r.summary()
 
 

@@ -64,7 +64,7 @@ Re-entrant: on an existing folder, read current state, file new items, and repor
 1. **Open.** From a URL, render in a browser; from pasted text, take as given; from a screenshot, transcribe. Derive kebab-case `<company>-<role>` from the posting (not user shorthand), short enough to tab-complete. Scaffold `jd.md`, `application.md`, and `_inbox/` with `python3 "${CLAUDE_PLUGIN_ROOT}/tools/apply_thread.py" open --company "<Company>" --role "<Role>"` (add `--posting-file`, `--url`, `--capture-method`, and `--found-via` when known). URL capture rules:
    - Never use a tool that answers a prompt about the page (such as `WebFetch`), which paraphrases even when asked for verbatim text.
    - Render the page and take the description element's `innerText` whole (not a hand-written DOM walker, never regex over raw HTML).
-   - Diff at word level (one word per line, blank lines dropped) against browser output before committing (empty diff proves verbatim).
+   - Diff at word level (one word per line, blank lines dropped) against browser output before committing (empty diff proves verbatim); `python3 "${CLAUDE_PLUGIN_ROOT}/tools/apply_thread.py" check-jd <slug> --diff <raw.txt>` checks markers, HTML, `capture_method:`, and word-level equality.
    - Record `capture_method:` and any refused method with its reason.
 2. **Fit.** Check the corpus against `jd.md` before writing anything (see below).
 3. **Render.** Hand off: *"Run `/career-corpus:render` for this application."* Do not write the résumé or cover letter here.
