@@ -69,7 +69,7 @@ SKILL.md to record a lesson.
 
 Re-entrant: on an existing folder, read current state, file new items, and report where the thread stands; never recreate what is already there. If `application.md` has a log and no `events:` block, offer assisted migration per [MIGRATING.md](MIGRATING.md) — never automatic.
 
-1. **Open.** From a URL, render in a browser; from pasted text, take as given; from a screenshot, transcribe. Derive kebab-case `<company>-<role>` from the posting (not user shorthand), short enough to tab-complete. Write `jd.md` and `application.md`. URL capture rules:
+1. **Open.** From a URL, render in a browser; from pasted text, take as given; from a screenshot, transcribe. Derive kebab-case `<company>-<role>` from the posting (not user shorthand), short enough to tab-complete. Scaffold `jd.md`, `application.md`, and `_inbox/` with `python3 "${CLAUDE_PLUGIN_ROOT}/tools/apply_thread.py" open --company "<Company>" --role "<Role>"` (add `--posting-file`, `--url`, `--capture-method`, and `--found-via` when known). URL capture rules:
    - Never use a tool that answers a prompt about the page (such as `WebFetch`), which paraphrases even when asked for verbatim text.
    - Render the page and take the description element's `innerText` whole (not a hand-written DOM walker, never regex over raw HTML).
    - Diff at word level (one word per line, blank lines dropped) against browser output before committing (empty diff proves verbatim).
@@ -97,7 +97,7 @@ Check the JD's real requirements (not boilerplate) against the corpus. Assign ex
 
 ## The event vocabulary
 
-Write every event in both `events:` (for state) and the log (for *why*) — `[STATE-IS-DATA]`. Something fitting none is usually two events.
+Write every event in both `events:` (for state) and the log (for *why*) — `[STATE-IS-DATA]`. Use `python3 "${CLAUDE_PLUGIN_ROOT}/tools/apply_thread.py" event <slug> <event> --note "<why>"` to append validated entries to both places (and write `sent:` with `--sent-artifact` or `--sent-baseline` on `sent`). Something fitting none is usually two events.
 
 | Event | What it marks |
 |---|---|

@@ -398,6 +398,17 @@ cover-letter body word count as information only. Pins all four committed exampl
 and checks that injected `"Kubernetes expertise"`, `"architected"`, and `"built replication"`
 each fail with the owning corpus file citation.
 
+## Tier 3d — the application thread scaffolder
+
+`apply_thread_checks.py`, asserting over `tools/apply_thread.py`. Checks that `open` creates
+conformant `application.md`, `jd.md`, and `_inbox/` matching the templates (verbatim posting
+markers, YAML-special quoting, no `status:` or `lifecycle:` keys) and passing both
+`tools/application_status.py` and `tools/corpus_doctor.py`. Checks that `event` appends validated
+events to both `events:` and `## Log` while preserving existing lines and comments, writes `sent:`
+blocks for artifact, baseline-only, and hash-pinned PDF submissions, and rejects invalid slugs,
+dates, backwards dates, missing artifacts, duplicate `sent:` blocks, and unmigrated threads
+without modifying disk.
+
 ## Ablation — does the prose change anything?
 
 `ablation.py`, over tier 2's cases. Every tier above asks whether a rule held with the

@@ -316,12 +316,13 @@ to 16,012 words (52% cut) while keeping all rule IDs, policy-block invariants, a
 Every offline suite passes, and live `render`, `interview`, `verify`, and `ladder` checks pass on
 `claude-sonnet-5-6` (`render` also passed both Opus 5.5 loads at 35–36% lower cost).
 `tools/check_render.py` adds the first deterministic post-render checker (barred phrases from
-`never_render:` and `⚠️`/`never render` corpus lines, plus `sources:` validation).
+`never_render:` and `⚠️`/`never render` corpus lines, plus `sources:` validation), and
+`tools/apply_thread.py` scaffolds `applications/<slug>/` folders and appends validated events.
 
 **Still open:**
 
-- **Deterministic scripts under `tools/`:** `apply` folder/event scaffolding, PDF text-layer
-  verification (`U+2022` present, `U+FB00–FB04` absent), and résumé shape templates.
+- **Deterministic scripts under `tools/`:** PDF text-layer verification (`U+2022` present,
+  `U+FB00–FB04` absent), and résumé shape templates.
 - **Further rule-ID collapse:** once scripts enforce the mechanical checks, decide whether to
   reduce the remaining rule IDs across skills down to the core judgment rules (every claim needs a
   corpus source; keep user work separate from the team's; record limits and clean noes in the
