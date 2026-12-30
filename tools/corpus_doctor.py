@@ -546,10 +546,18 @@ def check_benchmark_quarantine(f: Findings, root: Path) -> None:
                 f"(`[FICTION-IS-QUARANTINED]`)."
             )
         rel = b.relative_to(bench)
-        parent_dir = root / "corpus" / rel.parent
-        mirrored = parent_dir.is_dir() and any(
-            cand.stem == rel.stem or rel.stem.startswith(cand.stem + "-")
-            for cand in parent_dir.glob("*.md")
+        if rel.parts[0] == "postings":
+            continue
+        mirror_dirs = [root / "corpus" / rel.parent]
+        if len(rel.parts) >= 3:
+            # Handle benchmarks/<company>/<level>/<story>.md mirroring corpus/<company>/<story>.md
+            mirror_dirs.append(root / "corpus" / Path(*rel.parts[:-2]))
+        mirrored = any(
+            parent_dir.is_dir() and any(
+                cand.stem == rel.stem or rel.stem.startswith(cand.stem + "-")
+                for cand in parent_dir.glob("*.md")
+            )
+            for parent_dir in mirror_dirs
         )
         if not mirrored:
             f.editorial.append(

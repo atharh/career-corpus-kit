@@ -79,6 +79,13 @@ def check_benchmark_quarantine(r: Report) -> None:
         (bench / "no-banner.md").write_text("---\ntitle: missing banner\n---\n\nbody\n")
         (bench / "late-banner.md").write_text("\n" * 11 + "SYNTHETIC BENCHMARK\n")
         (bench / "orphan.md").write_text("---\nstatus: SYNTHETIC BENCHMARK\n---\n\nbody\n")
+        nested = bench / "principal"
+        nested.mkdir(parents=True)
+        (nested / "batch.md").write_text("---\nstatus: SYNTHETIC BENCHMARK\n---\n\nbody\n")
+        postings = root / "benchmarks" / "postings"
+        postings.mkdir(parents=True)
+        (postings / "sample-role.md").write_text("---\nstatus: SYNTHETIC BENCHMARK\n---\n\nbody\n")
+        (postings / "unlabelled.md").write_text("---\ntitle: missing banner\n---\n\nbody\n")
         (root / "benchmarks" / "README.md").write_text("# Benchmarks\n")
 
         out = run_cli(root).stdout
@@ -92,6 +99,12 @@ def check_benchmark_quarantine(r: Report) -> None:
                 "benchmarks/tidewater/batch.md" not in out, out)
         r.check("clean level-suffix mirror passes quarantine checks",
                 "benchmarks/tidewater/batch-staff.md" not in out, out)
+        r.check("clean level-nested mirror passes quarantine checks",
+                "benchmarks/tidewater/principal/batch.md" not in out, out)
+        r.check("labelled posting benchmark skips mirror check",
+                "benchmarks/postings/sample-role.md" not in out, out)
+        r.check("unlabelled posting benchmark is MECHANICAL",
+                "benchmarks/postings/unlabelled.md" in mechanical, out)
         r.check("missing banner in benchmarks/ is MECHANICAL",
                 "benchmarks/tidewater/no-banner.md" in mechanical, out)
         r.check("banner past line 10 in benchmarks/ is MECHANICAL",
