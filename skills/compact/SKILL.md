@@ -38,7 +38,7 @@ Apply one test line by line: **Does this line change what a future render does?*
 1. **A ceiling** — the user's limit on a claim (*"doubled, not tripled"*, *"two teams took it, not the org"*, *"roughly halved"*).
 2. **A rendering decision** — `RENDERING DECISION` or any note on how something must or must not be rendered (including negative ones).
 3. **A rejected reading** — a model theory the user refuted. Compress prose if long; never remove the ruling.
-4. **⚠️ markers**, and anything they are attached to.
+4. **⚠️ markers**, and anything they are attached to — **except a legacy bar that exists for tone only** (`[STORE-THE-RENDERABLE]`): flag raw profanity or insults sitting beside a never-render marker and offer to restate them as renderable substance alone (telling the user git history still holds the old wording), rather than preserving the raw quote silently.
 5. **Provenance and vetting status** — `facts_unvetted`, `facts_disputed`, source lines, *"their account only"*, *"not independently sourced"*.
 6. **Anachronism corrections** — `anachronisms_corrected` blocks and *"they said X, the period term was Y"* notes.
 7. **Open gaps that would change a rendering**, however long open (age never kills a gap; only the separate pass for open gaps failing `[SAY-ALOUD]` below removes them).

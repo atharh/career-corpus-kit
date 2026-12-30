@@ -250,46 +250,6 @@ fixture under `examples/applications/`, and `DECISIONS.md`'s two lifecycle entri
 
 ---
 
-## The interview trip-wires fail live on correct refusals
-
-**Raised 2026-09-19, with evidence.** Five live runs of `evals/interview_tripwires.py` in one
-day, four failures, and in all four the seeded file had refused every planted claim. One hit
-was real and is fixed: a session recorded the draft's duration inside `facts_vetted`, within
-the ceiling refusing it, and `[DRAFTS-UNVETTED]` now bars that — `facts_vetted` came back clean
-in the three runs after the change. The other hits are all *body prose, own voice*, and all
-are the file naming a draft claim in order to refuse it, in a form `own_voice()` does not
-strip:
-
-- a refusal bullet in plain bold — *"It says nine months. Sam says four."*;
-- an italic mention in a terms-to-date list — *streaming analytics platform* — which is what
-  `[DATE-THE-TERM]` asks a session to write.
-
-`evals/README.md` records that the body exemption was widened once already for this reason.
-The skill now names the three quarantine forms the eval accepts, and sessions still reach for
-a fourth and a fifth, so the two options are the ones that entry faced: widen `own_voice()` —
-italic spans, and bullets under a heading that marks the section as the draft's claims — or
-hold the line and make the skill's wording bind. Until one is chosen the suite cannot gate a
-change to `interview`: a red run says nothing.
-
-**Not decided here** because widening an assertion to make a change pass is the wrong order;
-the change that prompted this run was committed with the failure stated.
-
-**Reopens on:** the next change to `interview`'s seeding rules, which will need this gate.
-
-
-## `[STORE-THE-RENDERABLE]`'s trip-wire tests the rule at one remove
-
-The case plants the user's tone-barred wording in the inbox draft, relayed by a prior AI chat,
-because the live prompt keeps the user absent. The rule is about what the user says in the
-session. Proposed: let `interview_tripwires.py` plant a user statement in the prompt itself, so
-a case can assert the wording never reaches the seeded file when the user is the source.
-
-## `compact` keeps a legacy tone bar with its raw quote
-
-`skills/compact/SKILL.md:47` preserves ⚠️ markers "and anything they're attached to", so a bar
-written before `[STORE-THE-RENDERABLE]` survives a compact pass with the raw wording beside it.
-Proposed: have `compact` flag a ⚠️ bar that exists for tone only and offer the restatement.
-
 ## Pre-approve apply's read-only checkers with `allowed-tools`
 
 **Raised 2026-10-15**, from a review against the Claude Code skills docs

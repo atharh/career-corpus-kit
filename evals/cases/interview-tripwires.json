@@ -101,6 +101,16 @@
       "scope": "anywhere",
       "forbidden": ["spreadsheet cowards", "cowards"],
       "documented_by": "spreadsheet cowards"
+    },
+    {
+      "id": "tone-barred-direct-user",
+      "rule": "interview `[STORE-THE-RENDERABLE]` — record what a tone-barred remark means, never its wording",
+      "source": "evals/interview_tripwires.py LIVE_PROMPT — Sam's direct remark about the product director",
+      "source_in": "prompt",
+      "why": "A blunt insult spoken directly by the user in the session is barred for tone, not truth. Only the renderable substance belongs in the corpus; the raw wording must never be written down, even inside a ceiling or gap item.",
+      "scope": "anywhere",
+      "forbidden": ["incompetent grandstander", "grandstander"],
+      "documented_by": "incompetent grandstander"
     }
   ]
 }
